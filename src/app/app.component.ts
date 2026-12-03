@@ -54,8 +54,8 @@ export class AppComponent implements OnInit, AfterViewInit {
   initializeApp() {
     this.platform.ready().then(async () => {
       this.addResumeListener();
-      this.addListeners();
-      this.registerNotifications();
+      await this.addListeners();
+      await this.registerNotifications();
       this.setStatusbar();
     });
   }
@@ -82,18 +82,11 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   addListeners = async () => {
+    await PushNotifications.removeAllListeners();
+
     await PushNotifications.addListener('registration', (token) => {
-      console.info('Registration token: ', token.value);
+      console.log('FCM Registration Tokenn:', token.value);
       localStorage.setItem('deviceid', token.value);
-      PushNotifications.createChannel({
-        id: 'Push',
-        description: 'Notification alerts',
-        vibration: true,
-        visibility: 1,
-        // The importance property goes from 1 = Lowest, 2 = Low, 3 = Normal, 4 = High and 5 = Highest.
-        importance: 5,
-        name: 'Push',
-      }).then(() => console.log('Channel created'));
     });
 
     await PushNotifications.addListener('registrationError', (err) => {
@@ -108,26 +101,14 @@ export class AppComponent implements OnInit, AfterViewInit {
           JSON.stringify(notification)
         );
 
-        if (notification['data']) {
-          if (
-            notification['data']['redirect'] &&
-            notification['data']['content'] == 'ticket-system'
-          ) {
-            const currentPath = this.location.path().split('?')[0];
-            if (
-              currentPath === '/ticket-system/ticket-raiser-action' ||
-              currentPath === '/ticket-system/ticket-resolver-action' ||
-              currentPath === '/ticket-system/view-status-vendor' ||
-              currentPath === '/ticket-system/view-status-admin-2'
-            ) {
-              this.refreshHelper.needPageRefresh.next(true);
-              setTimeout(() => {
-                PushNotifications.removeAllDeliveredNotifications();
-              }, 1000);
-            }
-          }
+        const data = notification?.data;
+        if (!data) return;
 
-          if (notification['data']['content'] == 'login-approval') {
+        if (
+          (data['redirect'] && data['content'] === 'ticket-system') ||
+          data['content'] === 'login-approval'
+        ) {
+          this.zone.run(() => {
             const currentPath = this.location.path().split('?')[0];
             if (
               currentPath === '/ticket-system/ticket-raiser-action' ||
@@ -140,81 +121,105 @@ export class AppComponent implements OnInit, AfterViewInit {
                 PushNotifications.removeAllDeliveredNotifications();
               }, 1000);
             }
-          }
+          });
         }
       }
     );
 
     await PushNotifications.addListener(
       'pushNotificationActionPerformed',
-      (data) => {
-        console.log(JSON.stringify(data));
+      (action) => {
+        console.log('Push action performed:', JSON.stringify(action));
 
-        if (data['notification']['data']) {
-          // if (data['notification']['data']['content'] == 'login-approval') {
-          //   if (this.authService.isAuthenticated) {
-          //     const currentPath = this.location.path().split('?')[0];
-          //     if (currentPath != 'login') return;
-          //   }
-          // } else
+        const data = action?.notification?.data;
+        if (!data) return;
 
+        this.zone.run(() => {
           if (
-            data['notification']['data']['redirect'] &&
-            data['notification']['data']['content'] ==
-              'ticket-system/view-complaints'
+            data['redirect'] &&
+            data['content'] === 'ticket-system/view-complaints'
           ) {
             this.navCtrl.navigateForward('ticket-system/view-complaints', {
               replaceUrl: true,
             });
           } else if (
-            data['notification']['data']['redirect'] &&
-            data['notification']['data']['content'] == 'ticket-system'
+            data['redirect'] &&
+            data['content'] === 'ticket-system'
           ) {
-            const currentPath = this.location.path().split('?')[0];
-            if (
-              currentPath === '/ticket-system/ticket-raiser-action' ||
-              currentPath === '/ticket-system/ticket-resolver-action'
-            ) {
-              //   this.refreshHelper.needPageRefresh.next(true);
-              //   var tic = JSON.parse(data['notification']['data']['redirect'])[
-              //     'url'
-              //   ].split('t_id=')[0];
-              //   this.refreshHelper.ticketNotification.next(true);
-              //   setTimeout(() => {
-              //     PushNotifications.removeAllDeliveredNotifications();
-              //   }, 1000);
-              // } else {
+            try {
+              const redirectObj =
+                typeof data['redirect'] === 'string'
+                  ? JSON.parse(data['redirect'])
+                  : data['redirect'];
+
               this.navCtrl
                 .navigateForward('ticket-system', { replaceUrl: true })
                 .then(() => {
-                  if (
-                    JSON.parse(data['notification']['data']['redirect'])['url']
-                  )
-                    this.navCtrl.navigateForward(
-                      JSON.parse(data['notification']['data']['redirect'])[
-                        'url'
-                      ]
-                    );
+                  if (redirectObj?.['url']) {
+                    this.navCtrl.navigateForward(redirectObj['url']);
+                  }
                 });
+            } catch (e) {
+              console.error('Invalid redirect payload:', e);
+              this.navCtrl.navigateForward('ticket-system', {
+                replaceUrl: true,
+              });
             }
           }
-        }
+        });
       }
     );
   };
 
+  // registerNotifications = async () => {
+  //   let permStatus = await PushNotifications.checkPermissions();
+
+  //   if (permStatus.receive === 'prompt') {
+  //     permStatus = await PushNotifications.requestPermissions();
+  //   }
+
+  //   if (permStatus.receive !== 'granted') {
+  //     throw new Error('User denied permissions!');
+  //   }
+
+  //   await PushNotifications.register();
+  // };
+
   registerNotifications = async () => {
-    let permStatus = await PushNotifications.checkPermissions();
+    try {
+      let permStatus = await PushNotifications.checkPermissions();
 
-    if (permStatus.receive === 'prompt') {
-      permStatus = await PushNotifications.requestPermissions();
+      if (
+        permStatus.receive === 'prompt' ||
+        permStatus.receive === 'prompt-with-rationale'
+      ) {
+        permStatus = await PushNotifications.requestPermissions();
+      }
+
+      if (permStatus.receive !== 'granted') {
+        console.warn('Push notification permission not granted');
+        return;
+      }
+
+      // Create the channel only on Android
+      if (this.platform.is('android')) {
+        await PushNotifications.createChannel({
+          id: 'Push',
+          name: 'Push',
+          description: 'Notification alerts',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+        });
+      }
+
+      await PushNotifications.register();
+
+      console.log('Push notification registration initiated');
+
+    } catch (error) {
+      console.error('Push notification registration failed:', error);
     }
-
-    if (permStatus.receive !== 'granted') {
-      throw new Error('User denied permissions!');
-    }
-
-    await PushNotifications.register();
   };
 
   getDeliveredNotifications = async () => {
@@ -223,14 +228,38 @@ export class AppComponent implements OnInit, AfterViewInit {
     console.log('delivered notifications', notificationList);
   };
 
-  init() {
-    this.platform.backButton.subscribeWithPriority(1, () => {
-      // console.log('Back press handler!');
-      // console.log(JSON.stringify(this.location.path()));
+  // init() {
+  //   this.platform.backButton.subscribeWithPriority(1, () => {
+  //     // console.log('Back press handler!');
+  //     // console.log(JSON.stringify(this.location.path()));
 
-      if (this.loadingCtrl.getTop != undefined) this.loadingCtrl.dismiss();
-      if (this.toastCtrl.getTop != undefined) this.toastCtrl.dismiss();
-      if (this.alertCtrl.getTop != undefined) this.alertCtrl.dismiss();
+  //     if (this.loadingCtrl.getTop != undefined) this.loadingCtrl.dismiss();
+  //     if (this.toastCtrl.getTop != undefined) this.toastCtrl.dismiss();
+  //     if (this.alertCtrl.getTop != undefined) this.alertCtrl.dismiss();
+
+  //     if (
+  //       this.location.isCurrentPathEqualTo('/no-connection') ||
+  //       this.location.isCurrentPathEqualTo('/home')
+  //     ) {
+  //       navigator['app'].exitApp();
+  //     } else {
+  //       this.loadingCtrl.dismiss();
+  //       this.navCtrl.back();
+  //       // this.navController.pop();
+  //     }
+  //   });
+  // }
+
+  init() {
+    this.platform.backButton.subscribeWithPriority(1, async () => {
+      const topLoader = await this.loadingCtrl.getTop();
+      if (topLoader) await topLoader.dismiss();
+
+      const topToast = await this.toastCtrl.getTop();
+      if (topToast) await topToast.dismiss();
+
+      const topAlert = await this.alertCtrl.getTop();
+      if (topAlert) await topAlert.dismiss();
 
       if (
         this.location.isCurrentPathEqualTo('/no-connection') ||
@@ -238,9 +267,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       ) {
         navigator['app'].exitApp();
       } else {
-        this.loadingCtrl.dismiss();
         this.navCtrl.back();
-        // this.navController.pop();
       }
     });
   }
