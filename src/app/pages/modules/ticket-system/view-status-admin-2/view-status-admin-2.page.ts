@@ -510,6 +510,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.getunassignedTickets(null);
   }
 
+
   // getOverallTickets(event, dis_id) {
   //   if (this.no_more_data[4]) {
   //     this.clearEvent(event);
@@ -519,29 +520,15 @@ export class ViewStatusAdmin2Page implements OnInit {
   //     d_id: dis_id,
   //     page: this.current_page[4],
   //   };
-  //   console.log(params);
 
-  //   if (this.role == 'ven_master') {
-  //     this.api
-  //       .get_cw_tickets_districtwise_ven(params)
-  //       .subscribe((data: any) => {
-  //         if (data.length == 0 && !this.loading_overall_tickets) {
-  //           this.no_more_data[4] = true;
-  //           this.current_page[4] = 0;
-  //           this.loading_overall_tickets = false;
-  //           this.clearEvent(event);
-  //           return;
-  //         }
+  //   const req$ =
+  //     this.role == 'ven_master'
+  //       ? this.api.get_cw_tickets_districtwise_ven(params)
+  //       : this.api.get_cw_tickets_districtwise(params);
 
-  //         this.overall_tickets = this.overall_tickets.concat(data);
-  //         this.loading_overall_tickets = false;
-  //         console.log('overall tickets are..', this.overall_tickets);
-  //         this.current_page[4]++;
-  //         this.clearEvent(event);
-  //       });
-  //   } else {
-  //     this.api.get_cw_tickets_districtwise(params).subscribe((data: any) => {
-  //       if (data.length == 0 && !this.loading_overall_tickets) {
+  //   req$.subscribe({
+  //     next: (data: any) => {
+  //       if (!Array.isArray(data) || data.length === 0) {
   //         this.no_more_data[4] = true;
   //         this.current_page[4] = 0;
   //         this.loading_overall_tickets = false;
@@ -551,11 +538,15 @@ export class ViewStatusAdmin2Page implements OnInit {
 
   //       this.overall_tickets = this.overall_tickets.concat(data);
   //       this.loading_overall_tickets = false;
-  //       console.log('overall tickets are..', this.overall_tickets);
   //       this.current_page[4]++;
   //       this.clearEvent(event);
-  //     });
-  //   }
+  //     },
+  //     error: () => {
+  //       this.no_more_data[4] = true;
+  //       this.loading_overall_tickets = false;
+  //       this.clearEvent(event);
+  //     },
+  //   });
   // }
 
   getOverallTickets(event, dis_id) {
@@ -563,10 +554,29 @@ export class ViewStatusAdmin2Page implements OnInit {
       this.clearEvent(event);
       return;
     }
-    let params = {
+
+    const requestId = this.districtSearchRequestId;
+
+    let params: any = {
       d_id: dis_id,
       page: this.current_page[4],
     };
+
+    // Attach Station filter if selected
+    if (this.selectedDistrictStation && this.selectedDistrictStation !== 'all') {
+      params.station_code = this.selectedDistrictStation;
+    }
+
+    // Attach Search term (send t_id for numeric/CWT queries, or search for general text)
+    const keyword = (this.searchTerm || '').trim();
+    if (keyword) {
+      if (/^cwt/i.test(keyword) || /^\d+$/.test(keyword)) {
+        const numericPart = keyword.replace(/^cwt/i, '');
+        params.t_id = 'CWT' + numericPart; // Change to 'CW-' if your DB uses CW- prefix
+      } else {
+        params.search = keyword;
+      }
+    }
 
     const req$ =
       this.role == 'ven_master'
@@ -575,6 +585,11 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     req$.subscribe({
       next: (data: any) => {
+        if (requestId !== this.districtSearchRequestId) {
+          this.clearEvent(event);
+          return;
+        }
+
         if (!Array.isArray(data) || data.length === 0) {
           this.no_more_data[4] = true;
           this.current_page[4] = 0;
@@ -589,8 +604,10 @@ export class ViewStatusAdmin2Page implements OnInit {
         this.clearEvent(event);
       },
       error: () => {
-        this.no_more_data[4] = true;
-        this.loading_overall_tickets = false;
+        if (requestId === this.districtSearchRequestId) {
+          this.no_more_data[4] = true;
+          this.loading_overall_tickets = false;
+        }
         this.clearEvent(event);
       },
     });
@@ -1010,10 +1027,30 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
   // Triggered whenever Station, From Date, or To Date changes
+  // async onDistrictFilterChange() {
+  //   this.filtering_district_tickets = true;
+  //   this.cdr.detectChanges();
+
+
+  //   if (
+  //     this.districtId &&
+  //     this.hasDistrictTabFilters &&
+  //     this.getFilteredDistrictTickets().length === 0 &&
+  //     !this.no_more_data[4]
+  //   ) {
+  //     await this.fetchRemainingDistrictPages();
+  //   }
+
+  //   setTimeout(() => {
+  //     this.filtering_district_tickets = false;
+  //     this.cdr.detectChanges();
+  //   }, 250);
+  // }
+
+
   async onDistrictFilterChange() {
     this.filtering_district_tickets = true;
     this.cdr.detectChanges();
-
 
     if (
       this.districtId &&
@@ -1030,20 +1067,76 @@ export class ViewStatusAdmin2Page implements OnInit {
     }, 250);
   }
 
+
+  // private fetchRemainingDistrictPages(): Promise<void> {
+  //   return new Promise((resolve) => {
+  //     const fetchNext = () => {
+  //       if (
+  //         this.no_more_data[4]
+  //       ) {
+  //         resolve();
+  //         return;
+  //       }
+
+  //       const params = {
+  //         d_id: this.districtId,
+  //         page: this.current_page[4],
+  //       };
+
+  //       const req$ =
+  //         this.role == 'ven_master'
+  //           ? this.api.get_cw_tickets_districtwise_ven(params)
+  //           : this.api.get_cw_tickets_districtwise(params);
+
+  //       req$.subscribe({
+  //         next: (data: any) => {
+  //           if (!Array.isArray(data) || data.length === 0) {
+  //             this.no_more_data[4] = true;
+  //             this.current_page[4] = 0;
+  //             resolve();
+  //             return;
+  //           }
+  //           this.overall_tickets = this.overall_tickets.concat(data);
+  //           this.current_page[4]++;
+  //           fetchNext();
+  //         },
+  //         error: () => resolve(),
+  //       });
+  //     };
+
+  //     fetchNext();
+  //   });
+  // }
+
   private fetchRemainingDistrictPages(): Promise<void> {
     return new Promise((resolve) => {
       const fetchNext = () => {
         if (
-          this.no_more_data[4]
+          this.no_more_data[4] ||
+          this.getFilteredDistrictTickets().length > 0
         ) {
           resolve();
           return;
         }
 
-        const params = {
+        const params: any = {
           d_id: this.districtId,
           page: this.current_page[4],
         };
+
+        if (this.selectedDistrictStation && this.selectedDistrictStation !== 'all') {
+          params.station_code = this.selectedDistrictStation;
+        }
+
+        const keyword = (this.searchTerm || '').trim();
+        if (keyword) {
+          if (/^cwt/i.test(keyword) || /^\d+$/.test(keyword)) {
+            const numericPart = keyword.replace(/^cwt/i, '');
+            params.t_id = 'CWT' + numericPart;
+          } else {
+            params.search = keyword;
+          }
+        }
 
         const req$ =
           this.role == 'ven_master'
@@ -1672,6 +1765,33 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
 
+  // fetchSearchResults(keyword: string) {
+  //   if (!this.districtId) {
+  //     this.districtId = '2';
+  //     this.districtName = 'Chennai';
+  //   }
+
+  //   const cleanKeyword = String(keyword).trim();
+  //   if (!cleanKeyword) {
+  //     this.resetSearch();
+  //     return;
+  //   }
+
+  //   const requestId = ++this.districtSearchRequestId;
+  //   this.loading_overall_tickets = true;
+  //   this.overall_tickets = [];
+  //   this.no_more_data[4] = false;
+  //   this.current_page[4] = 1;
+  //   this.cdr.detectChanges();
+
+
+  //   this.fetchRemainingDistrictPages().then(() => {
+  //     if (requestId !== this.districtSearchRequestId) return;
+  //     this.loading_overall_tickets = false;
+  //     this.cdr.detectChanges();
+  //   });
+  // }
+
   fetchSearchResults(keyword: string) {
     if (!this.districtId) {
       this.districtId = '2';
@@ -1684,19 +1804,15 @@ export class ViewStatusAdmin2Page implements OnInit {
       return;
     }
 
-    const requestId = ++this.districtSearchRequestId;
+    this.searchTerm = cleanKeyword;
+    this.districtSearchRequestId++;
     this.loading_overall_tickets = true;
     this.overall_tickets = [];
     this.no_more_data[4] = false;
     this.current_page[4] = 1;
     this.cdr.detectChanges();
 
-
-    this.fetchRemainingDistrictPages().then(() => {
-      if (requestId !== this.districtSearchRequestId) return;
-      this.loading_overall_tickets = false;
-      this.cdr.detectChanges();
-    });
+    this.getOverallTickets(null, this.districtId);
   }
 
   private formatSearchParam(rawQuery: string): string {

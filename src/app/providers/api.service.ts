@@ -662,14 +662,30 @@ export class ApiService {
   }
 
   //get cw tickets by resolver role admin 1
+  // get_cw_tickets_districtwise(param) {
+  //   return this.http.get(
+  //     `${this.base_url
+  //     }index.php/Api_mobile/Api_admin/cw_tickets_districtwise_get?page=${param.page ? param.page : ''
+  //     }&d_id=${param.d_id ? param.d_id : ''}
+  //      ${param['type'] ? '&type=' + param.type : ''}`
+  //   );
+  // }
+
+
   get_cw_tickets_districtwise(param) {
+    let query = `page=${param.page ?? ''}&d_id=${param.d_id ?? ''}`;
+
+    if (param.type) query += `&type=${encodeURIComponent(param.type)}`;
+    if (param.search) query += `&search=${encodeURIComponent(param.search)}`;
+    if (param.t_id) query += `&t_id=${encodeURIComponent(param.t_id)}`;
+    if (param.station_code) query += `&station_code=${encodeURIComponent(param.station_code)}`;
+    if (param.issue) query += `&issue=${encodeURIComponent(param.issue)}`;
+
     return this.http.get(
-      `${this.base_url
-      }index.php/Api_mobile/Api_admin/cw_tickets_districtwise_get?page=${param.page ? param.page : ''
-      }&d_id=${param.d_id ? param.d_id : ''}
-       ${param['type'] ? '&type=' + param.type : ''}`
+      `${this.base_url}index.php/Api_mobile/Api_admin/cw_tickets_districtwise_get?${query}`
     );
   }
+
 
   //get cw tickets by resolver role  ven
   get_cw_tickets_districtwise_ven(param) {
