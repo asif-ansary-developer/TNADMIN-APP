@@ -43,6 +43,12 @@ export class ViewClosuresPage implements OnInit {
   closedSearchTerm: string = '';
   closedSearchRequestId = 0;
   closedSearchSub: Subscription;
+
+
+
+  preview_modal_state = false;
+  preview_image_url: string = '';
+  preview_image_title: string = '';
   _moment;
   constructor(
     private router: Router,
@@ -427,5 +433,20 @@ export class ViewClosuresPage implements OnInit {
     if (_router) _router.unsubscribe();
     if (this.openSearchSub) this.openSearchSub.unsubscribe();
     if (this.closedSearchSub) this.closedSearchSub.unsubscribe();
+  }
+
+  openImagePreview(event: Event, imageUrl: string, title: string = 'Image Preview') {
+    if (event) {
+      event.stopPropagation(); // Prevents opening the ticket details modal
+    }
+    if (!imageUrl) return;
+    this.preview_image_url = imageUrl;
+    this.preview_image_title = title;
+    this.preview_modal_state = true;
+  }
+
+  closeImagePreview() {
+    this.preview_modal_state = false;
+    this.preview_image_url = '';
   }
 }

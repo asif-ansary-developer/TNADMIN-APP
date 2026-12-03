@@ -295,8 +295,7 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.current_page[0]++;
           this.clearEvent(event);
 
-          const isIdSearch = /^cwt\d+$/i.test(keyword);
-          if (this.current_page[0] === 2 && keyword && !isIdSearch) {
+          if (this.current_page[0] === 2 && keyword) {
             this.prefetchRemainingPagesInBackground();
           }
 
@@ -377,8 +376,7 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.current_page[1]++;
           this.clearEvent(event);
 
-          const isIdSearch = /^cwt\d+$/i.test(keyword);
-          if (this.current_page[1] === 2 && keyword && !isIdSearch) {
+          if (this.current_page[0] === 2 && keyword) {
             this.prefetchRemainingPagesInBackground();
           }
         },
@@ -486,8 +484,7 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.current_page[2]++;
           this.clearEvent(event);
 
-          const isIdSearch = /^cwt\d+$/i.test(keyword);
-          if (this.current_page[2] === 2 && keyword && !isIdSearch) {
+          if (this.current_page[0] === 2 && keyword) {
             this.prefetchRemainingPagesInBackground();
           }
         },
@@ -677,8 +674,7 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.current_page[5]++;
           this.clearEvent(event);
 
-          const isIdSearch = /^cwt\d+$/i.test(keyword);
-          if (this.current_page[5] === 2 && keyword && !isIdSearch) {
+          if (this.current_page[0] === 2 && keyword) {
             this.prefetchRemainingPagesInBackground();
           }
         },
@@ -691,36 +687,6 @@ export class ViewStatusAdmin2Page implements OnInit {
         }
       );
   }
-
-
-
-
-
-
-  // loadMore(event) {
-  //   switch (this.tab) {
-  //     case 'raised_tickets':
-  //       this.getRaisedTickets(event);
-  //       return;
-  //     case 'assigned_tickets':
-  //       this.getTickets(event);
-  //       return;
-  //     case 'unassigned_tickets':
-  //       this.getunassignedTickets(event);
-  //       return;
-  //     case 'others':
-  //       this.getAllTickets(event);
-  //       return;
-  //     case 'vendor_payment_tickets':
-  //       this.getPaymentTickets(event);
-  //       return;
-  //     case 'others_admin':
-  //       if (this.tab2 == 'district') {
-  //         if (this.districtId) this.getOverallTickets(event, this.districtId);
-  //       } else this.getAdminAllTickets(event);
-  //       return;
-  //   }
-  // }
 
   tab2Handler(e) {
     console.log(e.target.value);
@@ -743,48 +709,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
     return null;
   }
-
-  // async presentDistrictSelector() {
-  //   if (!this.modalState) {
-  //     this.modalState = true;
-  //     const modal = await this.modalCtrl.create({
-  //       component: DistrictSelectorPage,
-  //       cssClass: 'station-li-popup',
-  //     });
-
-  //     this.loading_overall_tickets = true;
-  //     this.overall_tickets = [];
-  //     this.no_more_data[4] = false;
-  //     this.current_page[4] = 1;
-
-  //     modal.onDidDismiss().then((dataReturned) => {
-  //       if (dataReturned != null) {
-  //         if (
-  //           dataReturned['data'] != undefined &&
-  //           dataReturned['data'] != null
-  //         ) {
-  //           if (dataReturned['data']['district'].length != 0) {
-  //             this.districtId = dataReturned.data['district'][0]['district_id'];
-  //             this.districtName =
-  //               dataReturned.data['district'][0]['district_name'];
-  //             console.log(this.districtName, this.districtId);
-
-  //             this.loading_overall_tickets = true;
-  //             this.overall_tickets = [];
-  //             if (!this.searchTerm)
-  //               this.getOverallTickets(null, this.districtId);
-  //             else this.fetchSearchResults(this.searchTerm);
-  //           }
-  //         } else {
-  //           this.districtId = null;
-  //           this.districtName = null;
-  //         }
-  //       }
-  //       this.modalState = false;
-  //     });
-  //     return await modal.present().then(() => { });
-  //   }
-  // }
 
 
   async presentDistrictSelector() {
@@ -970,28 +894,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
   }
 
-  // get hasActiveFilters(): boolean {
-  //   return (
-  //     this.selectedStatusFilter !== 'all' ||
-  //     this.selectedDistrictFilter !== 'all' ||
-  //     this.selectedTalukFilter !== 'all' ||
-  //     this.selectedIssueTypeFilter !== 'all' ||
-  //     this.selectedRaiserFilter !== 'all' ||
-  //     !!this.selectedFromDate ||
-  //     !!this.selectedToDate
-  //   );
-  // }
-
-  // get activeFilterCount(): number {
-  //   let count = 0;
-  //   if (this.selectedStatusFilter !== 'all') count++;
-  //   if (this.selectedDistrictFilter !== 'all') count++;
-  //   if (this.selectedTalukFilter !== 'all') count++;
-  //   if (this.selectedIssueTypeFilter !== 'all') count++;
-  //   if (this.selectedRaiserFilter !== 'all') count++;
-  //   if (this.selectedFromDate || this.selectedToDate) count++;
-  //   return count;
-  // }
 
 
   // Helper to get the latest status text from a ticket's threads
@@ -1037,157 +939,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
   }
 
-  // onDistrictFilterChange() {
-  //   this.selectedTalukFilter = 'all';
-  // }
-
-  // getProcessedTickets(sourceList: any[]): any[] {
-  //   if (!Array.isArray(sourceList)) return [];
-
-  //   const fromStr = this.normalizeDateOnly(this.selectedFromDate);
-  //   const toStr = this.normalizeDateOnly(this.selectedToDate);
-
-  //   const filtered = sourceList.filter((ticket) => {
-  //     const lastThread =
-  //       ticket.threads && ticket.threads.length > 0
-  //         ? ticket.threads[ticket.threads.length - 1]
-  //         : null;
-  //     const lastStatus = lastThread ? Number(lastThread.status) : null;
-
-
-  //     // 1. Dynamic Status Filter
-  //     if (
-  //       this.selectedStatusFilter !== 'all' &&
-  //       this.getTicketCurrentStatus(ticket).toLowerCase() !==
-  //       this.selectedStatusFilter.toLowerCase()
-  //     ) {
-  //       return false;
-  //     }
-
-  //     // 2. District Filter
-  //     if (
-  //       this.selectedDistrictFilter !== 'all' &&
-  //       (ticket.district || '').trim().toLowerCase() !==
-  //       this.selectedDistrictFilter.toLowerCase()
-  //     ) {
-  //       return false;
-  //     }
-
-  //     // 3. Taluk Filter
-  //     if (
-  //       this.selectedTalukFilter !== 'all' &&
-  //       (ticket.taluk || '').trim().toLowerCase() !==
-  //       this.selectedTalukFilter.toLowerCase()
-  //     ) {
-  //       return false;
-  //     }
-
-  //     // 4. Issue Type (difficulty) Filter
-  //     if (
-  //       this.selectedIssueTypeFilter !== 'all' &&
-  //       (ticket.difficulty || '').trim().toLowerCase() !==
-  //       this.selectedIssueTypeFilter.toLowerCase()
-  //     ) {
-  //       return false;
-  //     }
-
-  //     // 5. Raiser Name Filter
-  //     const raiser = (ticket.raiser_name || ticket.ticket_owner || '').trim().toLowerCase();
-  //     if (
-  //       this.selectedRaiserFilter !== 'all' &&
-  //       raiser !== this.selectedRaiserFilter.toLowerCase()
-  //     ) {
-  //       return false;
-  //     }
-  //     if (fromStr || toStr) {
-  //       const rawDate = ticket.threads?.[0]?.date || ticket.timestamp;
-  //       const ticketDateStr = this.normalizeDateOnly(rawDate);
-
-  //       if (!ticketDateStr) return false;
-  //       if (fromStr && ticketDateStr < fromStr) return false;
-  //       if (toStr && ticketDateStr > toStr) return false;
-  //     }
-
-  //     return true;
-  //   });
-
-  //   // 6. Safe cross-browser timestamp / ID sorting
-  //   return [...filtered].sort((a, b) => {
-  //     if (this.sortOrder === 'newest' || this.sortOrder === 'oldest') {
-  //       const timeA = a.timestamp ? new Date(String(a.timestamp).replace(' ', 'T')).getTime() : 0;
-  //       const timeB = b.timestamp ? new Date(String(b.timestamp).replace(' ', 'T')).getTime() : 0;
-  //       return this.sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
-  //     }
-  //     if (this.sortOrder === 'id_desc') {
-  //       return Number(b.id) - Number(a.id);
-  //     }
-  //     if (this.sortOrder === 'id_asc') {
-  //       return Number(a.id) - Number(b.id);
-  //     }
-  //     return 0;
-  //   });
-  // }
-
-  // async openSortOptions() {
-  //   const actionSheet = await this.actionSheetCtrl.create({
-  //     header: 'Sort Tickets By',
-  //     mode: 'ios',
-  //     cssClass: 'custom-sort-sheet',
-  //     buttons: [
-  //       {
-  //         text: 'Newest First',
-  //         cssClass: this.sortOrder === 'newest' ? 'sort-option-selected' : '',
-  //         handler: () => {
-  //           this.sortOrder = 'newest';
-  //           this.cdr.detectChanges();
-  //         },
-  //       },
-  //       {
-  //         text: 'Oldest First',
-  //         cssClass: this.sortOrder === 'oldest' ? 'sort-option-selected' : '',
-  //         handler: () => {
-  //           this.sortOrder = 'oldest';
-  //           this.cdr.detectChanges();
-  //         },
-  //       },
-  //       {
-  //         text: 'Ticket ID (High to Low)',
-  //         cssClass: this.sortOrder === 'id_desc' ? 'sort-option-selected' : '',
-  //         handler: () => {
-  //           this.sortOrder = 'id_desc';
-  //           this.cdr.detectChanges();
-  //         },
-  //       },
-  //       {
-  //         text: 'Ticket ID (Low to High)',
-  //         cssClass: this.sortOrder === 'id_asc' ? 'sort-option-selected' : '',
-  //         handler: () => {
-  //           this.sortOrder = 'id_asc';
-  //           this.cdr.detectChanges();
-  //         },
-  //       },
-  //       {
-  //         text: 'Cancel',
-  //         role: 'cancel',
-  //       },
-  //     ],
-  //   });
-  //   await actionSheet.present();
-  // }
-
-  // resetFilters() {
-  //   this.selectedStatusFilter = 'all';
-  //   this.selectedDistrictFilter = 'all';
-  //   this.selectedTalukFilter = 'all';
-  //   this.selectedIssueTypeFilter = 'all';
-  //   this.selectedRaiserFilter = 'all';
-  //   this.selectedFromDate = null;
-  //   this.selectedToDate = null;
-  // }
-
-
-
-
 
 
   get hasDistrictTabFilters(): boolean {
@@ -1205,17 +956,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     return count;
   }
 
-  // // Extract YYYY-MM-DD cleanly from any ISO datetime or DB string
-  // private normalizeDateOnly(value: any): string | null {
-  //   if (!value) return null;
-  //   const str = String(value).trim();
-  //   // If ISO string like "2026-10-28T14:30:00+05:30" or "2026-10-28 18:25:11"
-  //   const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
-  //   if (isoMatch) return isoMatch[1];
 
-  //   const parsed = moment(str, ['DD-MM-YYYY', 'YYYY/MM/DD', 'DD/MM/YYYY'], true);
-  //   return parsed.isValid() ? parsed.format('YYYY-MM-DD') : null;
-  // }
 
   getDistrictStationOptions(): string[] {
     if (!Array.isArray(this.overall_tickets)) return [];
@@ -1238,7 +979,7 @@ export class ViewStatusAdmin2Page implements OnInit {
         return false;
       }
 
-      // 1. Station-wise filter
+
       if (
         this.selectedDistrictStation !== 'all' &&
         (ticket.station_code || '').trim().toLowerCase() !==
@@ -1247,8 +988,6 @@ export class ViewStatusAdmin2Page implements OnInit {
         return false;
       }
 
-      // 2. Date-wise filter (compares pure YYYY-MM-DD strings: "2026-10-28")
-      // 2. Date-wise filter (excludes closed tickets and compares pure YYYY-MM-DD strings)
       if (fromStr || toStr) {
         const lastThread =
           Array.isArray(ticket.threads) && ticket.threads.length > 0
@@ -1275,8 +1014,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.filtering_district_tickets = true;
     this.cdr.detectChanges();
 
-    // If a date/station filter is active and no matches are in the currently loaded page,
-    // keep fetching remaining pages for this district until matches are found or data ends
+
     if (
       this.districtId &&
       this.hasDistrictTabFilters &&
@@ -1296,8 +1034,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     return new Promise((resolve) => {
       const fetchNext = () => {
         if (
-          this.no_more_data[4] ||
-          this.getFilteredDistrictTickets().length > 0
+          this.no_more_data[4]
         ) {
           resolve();
           return;
@@ -1345,23 +1082,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.districtDateTo = null;
     this.onDistrictFilterChange();
   }
-
-
-
-
-  // // Call this when clicking the Filter button in the header
-  // async openFilterModal() {
-  //   this.filterModalOpen = true;
-
-  //   // Fetch all remaining pages for the current tab so filter options & results include every page
-  //   if (!this.isCurrentTabFullyLoaded()) {
-  //     this.loading_filter_options = true;
-  //     this.cdr.detectChanges();
-  //     await this.fetchAllRemainingPagesForActiveTab();
-  //     this.loading_filter_options = false;
-  //     this.cdr.detectChanges();
-  //   }
-  // }
 
   private isCurrentTabFullyLoaded(): boolean {
     switch (this.tab) {
@@ -1468,140 +1188,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     });
   }
 
-  // async openFilterDistrictSelector() {
-  //   if (this.modalState) return;
-  //   this.modalState = true;
 
-  //   const modal = await this.modalCtrl.create({
-  //     component: DistrictSelectorPage,
-  //     cssClass: 'station-li-popup',
-  //   });
-
-  //   modal.onDidDismiss().then(async (dataReturned) => {
-  //     this.modalState = false;
-  //     const picked = dataReturned?.data?.district?.[0]?.district_name;
-  //     if (picked) {
-  //       this.selectedDistrictFilter = picked;
-  //       this.selectedTalukFilter = 'all';
-
-  //       // Ensure all pages are loaded so matches from later pages appear
-  //       if (!this.isCurrentTabFullyLoaded()) {
-  //         this.loading_filter_options = true;
-  //         this.cdr.detectChanges();
-  //         await this.fetchAllRemainingPagesForActiveTab();
-  //         this.loading_filter_options = false;
-  //         this.cdr.detectChanges();
-  //       }
-  //     }
-  //   });
-
-  //   await modal.present();
-  // }
-
-
-
-  // private prefetchRemainingPagesInBackground() {
-  //   if (this.prefetching_pages || this.isCurrentTabFullyLoaded()) {
-  //     return;
-  //   }
-
-  //   this.prefetching_pages = true;
-
-  //   const fetchNextSilently = () => {
-  //     if (this.isCurrentTabFullyLoaded()) {
-  //       this.prefetching_pages = false;
-  //       this.cdr.detectChanges();
-  //       return;
-  //     }
-
-  //     if (this.tab === 'raised_tickets') {
-  //       const params: any = { v_id: this.username, page: this.current_page[0] };
-  //       if (this.role == '1') params.type = '0';
-  //       if (this.raisedSearchTerm?.trim()) params.search = this.raisedSearchTerm.trim();
-
-  //       this.api.get_cw_tickets_by_raiser_id(params).subscribe({
-  //         next: (data: any) => {
-  //           if (!Array.isArray(data) || data.length === 0) {
-  //             this.no_more_data[0] = true;
-  //             this.current_page[0] = 0;
-  //             this.prefetching_pages = false;
-  //             return;
-  //           }
-  //           this.raised_tickets = this.raised_tickets.concat(data);
-  //           this.current_page[0]++;
-  //           fetchNextSilently();
-  //         },
-  //         error: () => {
-  //           this.prefetching_pages = false;
-  //         },
-  //       });
-  //     } else if (this.tab === 'assigned_tickets') {
-  //       const params: any = { r_id: this.username, page: this.current_page[1] };
-  //       if (this.assignedSearchTerm?.trim()) params.search = this.assignedSearchTerm.trim();
-
-  //       this.api.get_cw_tickets_by_resolver_id(params).subscribe({
-  //         next: (data: any) => {
-  //           if (!Array.isArray(data) || data.length === 0) {
-  //             this.no_more_data[1] = true;
-  //             this.current_page[1] = 0;
-  //             this.prefetching_pages = false;
-  //             return;
-  //           }
-  //           this.tickets = this.tickets.concat(data);
-  //           this.current_page[1]++;
-  //           fetchNextSilently();
-  //         },
-  //         error: () => {
-  //           this.prefetching_pages = false;
-  //         },
-  //       });
-  //     } else if (this.tab === 'unassigned_tickets') {
-  //       const params: any = { role: this.role + '_unassigned', page: this.current_page[2] };
-  //       if (this.unassignedSearchTerm?.trim()) params.search = this.unassignedSearchTerm.trim();
-
-  //       this.api.get_cw_tickets_by_admin_role(params).subscribe({
-  //         next: (data: any) => {
-  //           if (!Array.isArray(data) || data.length === 0) {
-  //             this.no_more_data[2] = true;
-  //             this.current_page[2] = 0;
-  //             this.prefetching_pages = false;
-  //             return;
-  //           }
-  //           this.unassigned_tickets = this.unassigned_tickets.concat(data);
-  //           this.current_page[2]++;
-  //           fetchNextSilently();
-  //         },
-  //         error: () => {
-  //           this.prefetching_pages = false;
-  //         },
-  //       });
-  //     } else if (this.tab === 'vendor_payment_tickets') {
-  //       const params: any = { page: this.current_page[5], r_id: this.username };
-  //       if (this.paymentSearchTerm?.trim()) params.search = this.paymentSearchTerm.trim();
-
-  //       this.api.get_payment_involved_tickets_by_raiser_id(params).subscribe({
-  //         next: (data: any) => {
-  //           if (!Array.isArray(data) || data.length === 0) {
-  //             this.no_more_data[5] = true;
-  //             this.current_page[5] = 0;
-  //             this.prefetching_pages = false;
-  //             return;
-  //           }
-  //           this.payment_tickets = this.payment_tickets.concat(data);
-  //           this.current_page[5]++;
-  //           fetchNextSilently();
-  //         },
-  //         error: () => {
-  //           this.prefetching_pages = false;
-  //         },
-  //       });
-  //     } else {
-  //       this.prefetching_pages = false;
-  //     }
-  //   };
-
-  //   fetchNextSilently();
-  // }
 
   async openFilterDistrictSelector() {
     if (this.modalState) return;
@@ -1651,15 +1238,10 @@ export class ViewStatusAdmin2Page implements OnInit {
     );
   }
 
-  // openFilterModal() {
-  //   this.filterModalOpen = true;
-  // }
+
 
   async openSortOptions() {
-    // if (this.isTabDataLoading) {
-    //   this.authService.showToast('Please wait, tickets are still loading...');
-    //   return;
-    // }
+
 
     const actionSheet = await this.actionSheetCtrl.create({
       header: 'Sort Tickets By',
@@ -2059,6 +1641,7 @@ export class ViewStatusAdmin2Page implements OnInit {
       : 0;
   }
 
+
   private matchesStrictSearch(ticket: any, rawQuery: string): boolean {
     const query = (rawQuery || '').trim().toLowerCase();
     if (!query) return true;
@@ -2068,25 +1651,26 @@ export class ViewStatusAdmin2Page implements OnInit {
     const stationCode = String(ticket?.station_code || '').trim().toLowerCase();
     const issue = String(ticket?.difficulty || '').trim().toLowerCase();
 
-    // 1. Ticket ID Search (e.g., "CWT1234" or numeric "1234")
+
     if (query.startsWith('cwt') || /^\d+$/.test(query)) {
       const strippedQuery = query.replace(/^cwt/, '');
       const strippedTicketId = ticketId.replace(/^cwt/, '');
       return (
-        ticketId === query ||
-        strippedTicketId === strippedQuery ||
-        numericId === strippedQuery
+        ticketId.includes(query) ||
+        strippedTicketId.includes(strippedQuery) ||
+        numericId.includes(strippedQuery)
       );
     }
 
-    // 2. Station Code Search (alphanumeric code without spaces, e.g., "TLRAVAAVA1" or "TLRAVA")
+
     if (/^[a-z0-9_-]+$/i.test(query) && /\d/.test(query)) {
-      return stationCode === query || stationCode.startsWith(query);
+      return stationCode.includes(query);
     }
 
-    // 3. Issue Type (difficulty) Search (e.g., "Battery", "Sensor")
+
     return issue.includes(query);
   }
+
 
   fetchSearchResults(keyword: string) {
     if (!this.districtId) {
@@ -2100,44 +1684,19 @@ export class ViewStatusAdmin2Page implements OnInit {
       return;
     }
 
-    const isIdQuery = /^cwt/i.test(cleanKeyword) || /^\d+$/.test(cleanKeyword);
     const requestId = ++this.districtSearchRequestId;
     this.loading_overall_tickets = true;
     this.overall_tickets = [];
+    this.no_more_data[4] = false;
+    this.current_page[4] = 1;
     this.cdr.detectChanges();
 
-    if (isIdQuery) {
-      this.no_more_data[4] = true;
-      const numericPart = cleanKeyword.replace(/^cwt/i, '');
-      const param = {
-        t_id: 'cwt' + numericPart,
-        d_id: this.districtId,
-        role: this.role,
-      };
 
-      this.api.get_cw_tickets_by_id_search(param).subscribe({
-        next: (data: any) => {
-          if (requestId !== this.districtSearchRequestId) return;
-          this.overall_tickets = Array.isArray(data) ? data : [];
-          this.loading_overall_tickets = false;
-          this.cdr.detectChanges();
-        },
-        error: () => {
-          if (requestId !== this.districtSearchRequestId) return;
-          this.overall_tickets = [];
-          this.loading_overall_tickets = false;
-          this.cdr.detectChanges();
-        },
-      });
-    } else {
-      this.no_more_data[4] = false;
-      this.current_page[4] = 1;
-      this.fetchRemainingDistrictPages().then(() => {
-        if (requestId !== this.districtSearchRequestId) return;
-        this.loading_overall_tickets = false;
-        this.cdr.detectChanges();
-      });
-    }
+    this.fetchRemainingDistrictPages().then(() => {
+      if (requestId !== this.districtSearchRequestId) return;
+      this.loading_overall_tickets = false;
+      this.cdr.detectChanges();
+    });
   }
 
   private formatSearchParam(rawQuery: string): string {
@@ -2182,23 +1741,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     );
   }
 
-  // loadMoreSelectorOptions(event: any) {
-  //   this.loadingMoreOptions = true;
-
-  //   // If background pages are still fetching, trigger next batch
-  //   if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
-  //     this.prefetchRemainingPagesInBackground();
-  //   }
-
-  //   setTimeout(() => {
-  //     this.optionDisplayLimit += 15; // Load next 15 items
-  //     this.loadingMoreOptions = false;
-  //     if (event?.target) {
-  //       event.target.complete();
-  //     }
-  //     this.cdr.detectChanges();
-  //   }, 350);
-  // }
 
   selectPaginatedOption(value: string) {
     if (this.optionSelectorType === 'taluk') {

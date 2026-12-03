@@ -43,6 +43,27 @@
   </ion-refresher>
 
 
+
+  <ion-modal [isOpen]="preview_modal_state" (willDismiss)="closeImagePreview()" class="image-preview-modal">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="preview-toolbar">
+          <ion-title style="color: #ffffff; font-size: 15px;">{{ preview_image_title }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeImagePreview()" style="--color: #ffffff; color: #ffffff;">
+              <ion-icon slot="icon-only" name="close" style="color: #ffffff; font-size: 26px;"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content color="dark">
+        <div class="preview-wrapper">
+          <img [src]="preview_image_url" alt="Full Preview" />
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
   <ion-modal #modal [showBackdrop]="true" [isOpen]="modal_state" [canDismiss]="true" mode="ios" class="closure-modal"
     (willDismiss)="handleModalDismiss($event)">
     <ng-template>
@@ -176,7 +197,7 @@
                   </ion-col>
                 </ion-row>
 
-                <ion-row *ngIf="tic['image_before']">
+                <!-- <ion-row *ngIf="tic['image_before']">
                   <ion-col> <ion-label>{{"Before Photo"}}</ion-label></ion-col>
                   <ion-col class="ion-text-center" size="12">
                     <a href="{{tic['image_before']}}" download><ion-img style="height: 150px;padding:10px;"
@@ -190,8 +211,26 @@
                     <a href="{{tic['image_after']}}" download><ion-img style="height: 150px;padding:10px;"
                         src="{{tic['image_after']}}"></ion-img>
                     </a></ion-col>
-                </ion-row>
+                </ion-row> -->
 
+
+                <ion-row *ngIf="tic['image_before'] || tic['image_after']" class="ion-margin-top">
+                  <ion-col size="6" *ngIf="tic['image_before']">
+                    <div class="photo-thumb-box"
+                      (click)="openImagePreview($event, tic['image_before'], 'Before Photo')">
+                      <span class="photo-badge">Before</span>
+                      <img [src]="tic['image_before']" alt="Before Photo" />
+                      <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+                    </div>
+                  </ion-col>
+                  <ion-col size="6" *ngIf="tic['image_after']">
+                    <div class="photo-thumb-box" (click)="openImagePreview($event, tic['image_after'], 'After Photo')">
+                      <span class="photo-badge">After</span>
+                      <img [src]="tic['image_after']" alt="After Photo" />
+                      <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+                    </div>
+                  </ion-col>
+                </ion-row>
               </ng-container>
             </ng-container>
 
@@ -246,7 +285,7 @@
       <ion-label class="ticket-card-label"> {{ticket['t_id']}}</ion-label>
 
 
-      <ion-button size="small" (click)="openTicketAction(ticket['t_id'])" class="more-btn">
+      <ion-button size="small" (click)="$event.stopPropagation(); openTicketAction(ticket)" class="more-btn">
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
       <p class="ticket-card-p">Raiser - <span style="color: #000;font-weight: 500;"> {{ticket['raiser_name'] }}</span>
@@ -257,6 +296,23 @@
       <p class="ticket-card-p">{{ticket['station_code'] }} - {{ticket['taluk']}}, {{ticket['district'] }}</p>
 
       <ng-container *ngFor="let tic of ticket['threads']">
+
+        <div class="card-photos-row" *ngIf="tic['status']==88 && (tic['image_before'] || tic['image_after'])">
+          <div class="photo-thumb-box" *ngIf="tic['image_before']"
+            (click)="openImagePreview($event, tic['image_before'], 'Before Photo - ' + ticket['t_id'])">
+            <span class="photo-badge">Before</span>
+            <img [src]="tic['image_before']" alt="Before Photo" />
+            <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+          </div>
+
+          <div class="photo-thumb-box" *ngIf="tic['image_after']"
+            (click)="openImagePreview($event, tic['image_after'], 'After Photo - ' + ticket['t_id'])">
+            <span class="photo-badge">After</span>
+            <img [src]="tic['image_after']" alt="After Photo" />
+            <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+          </div>
+        </div>
+
         <div *ngIf="tic['status']==88" class="closure-status-bar">
           <ion-label>{{tic['text']}}
             <span class="timestamp">{{tic['date']}} {{tic['time']}}</span>
@@ -285,7 +341,7 @@
       <ion-label class="ticket-card-label"> {{ticket['t_id']}}</ion-label>
 
 
-      <ion-button size="small" (click)="openTicketAction(ticket['t_id'])" class="more-btn">
+      <ion-button size="small" (click)="$event.stopPropagation(); openTicketAction(ticket)" class="more-btn">
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
       <p class="ticket-card-p">Raiser - <span style="color: #000;font-weight: 500;"> {{ticket['raiser_name'] }}</span>
@@ -297,6 +353,23 @@
 
 
       <ng-container *ngFor="let tic of ticket['threads']">
+
+        <div class="card-photos-row" *ngIf="tic['status']==88 && (tic['image_before'] || tic['image_after'])">
+          <div class="photo-thumb-box" *ngIf="tic['image_before']"
+            (click)="openImagePreview($event, tic['image_before'], 'Before Photo - ' + ticket['t_id'])">
+            <span class="photo-badge">Before</span>
+            <img [src]="tic['image_before']" alt="Before Photo" />
+            <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+          </div>
+
+          <div class="photo-thumb-box" *ngIf="tic['image_after']"
+            (click)="openImagePreview($event, tic['image_after'], 'After Photo - ' + ticket['t_id'])">
+            <span class="photo-badge">After</span>
+            <img [src]="tic['image_after']" alt="After Photo" />
+            <div class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></div>
+          </div>
+        </div>
+
         <div *ngIf="tic['status']==100" class="closure-status-bar" style="background: var(--ion-color-success-light);">
           <ion-label>{{tic['text']}}
             <span class="timestamp">{{tic['date']}} {{tic['time']}}</span>
