@@ -72,8 +72,6 @@
           </ion-card>
         </ion-col>
 
-
-
         <ion-col size="6" *ngIf="_role!='ven' && _role!='camp' && _role!='ven_master'">
           <ion-card class="btn-card" (click)="route('raingauge')">
             <div>
@@ -96,7 +94,7 @@
         <ion-col size="6">
           <ion-card class="btn-card" (click)="route('inventory/add-inventory-slide')">
             <div>
-              <ion-icon src="assets/home/btn_inventory_ic_l.svg" size="large"></ion-icon>
+              <ion-icon name="layers-outline" size="large" style="color: #0d9488; transform: scale(1.5);"></ion-icon>
               <ion-text class="ion-text-center">Inventory</ion-text>
             </div>
           </ion-card>
@@ -116,7 +114,7 @@
         <ion-col size="6">
           <ion-card class="btn-card" (click)="route('relief-camp')">
             <div>
-              <ion-icon src="assets/home/btn_relief_center_ic_l.svg" size="large"></ion-icon>
+              <ion-icon name="home-outline" size="large" style="color: #16a34a; transform: scale(1.5);"></ion-icon>
               <ion-text class="ion-text-center">Relief Camp</ion-text>
             </div>
           </ion-card>
@@ -140,11 +138,12 @@
         <ion-col size="6" *ngIf="_role=='ven'">
           <ion-card class="btn-card" (click)="route('vendor/maintenance')">
             <div>
-              <ion-icon src="assets/home/btn_civil_work_ic_l.svg" size="large"></ion-icon>
+              <ion-icon name="construct-outline" size="large" style="color: #ea580c; transform: scale(1.5);"></ion-icon>
               <ion-text class="ion-text-center">Maintenance</ion-text>
             </div>
           </ion-card>
         </ion-col>
+
 
       </ion-row>
 
@@ -157,7 +156,7 @@
 
 
 <ion-content [fullscreen]="true" [scrollY]="false">
-  <ion-card class="ion-padding-top ion-padding-bottom" *ngIf="user_data" style="background-color: #9accff7a;">
+  <!-- <ion-card class="ion-padding-top ion-padding-bottom" *ngIf="user_data" style="background-color: #9accff7a;">
     <ion-row *ngIf="user_data[0]['last_login']">
       <ion-col size="4" style="color:#555;text-align: left;padding-left: 30px;">Last login</ion-col>
       <ion-col style="text-align: left;font-weight: 600;"> {{_moment(user_data[0]['last_login']).format('DD-MM-yyyy
@@ -173,10 +172,55 @@
       <ion-col style="text-align: left;font-weight: 600">{{user_data[0]['description']}}</ion-col>
     </ion-row>
 
+  </ion-card> -->
+
+
+
+
+  <ion-card class="welcome-dashboard-card" *ngIf="user_data">
+    <div class="welcome-card-top">
+      <div class="welcome-content">
+        <span class="welcome-greeting">WELCOME BACK,</span>
+        <h2>{{ user_data[0]['full_name'] || user_data[0]['description'] || 'Admin' }}</h2>
+      </div>
+
+      <div class="welcome-avatar">
+        <ion-icon name="person"></ion-icon>
+      </div>
+    </div>
+
+    <div class="welcome-details">
+      <div class="welcome-detail" *ngIf="user_data[0]['last_login']">
+        <div class="welcome-detail-icon login-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <div class="welcome-detail-text">
+          <span>Last Login</span>
+          <strong>{{ _moment(user_data[0]['last_login']).format('DD-MM-YYYY HH:mm') }}</strong>
+        </div>
+      </div>
+
+      <div class="welcome-detail">
+        <div class="welcome-detail-icon phone-icon">
+          <ion-icon name="call-outline"></ion-icon>
+        </div>
+        <div class="welcome-detail-text">
+          <span>Phone</span>
+          <strong>{{ user_data[0]['mobile_number'] }}</strong>
+        </div>
+      </div>
+
+      <div class="welcome-detail">
+        <div class="welcome-detail-icon description-icon">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <div class="welcome-detail-text">
+          <span>Role</span>
+          <strong>{{ user_data[0]['description'] }}</strong>
+        </div>
+      </div>
+    </div>
   </ion-card>
-
-
-
 
   <ion-card class="ion-padding-top ion-padding-bottom">
     <ion-grid>
@@ -184,7 +228,9 @@
         <ion-col style="display: block;" size="6" *ngIf="_role=='ven_master'">
           <ion-card class="btn-card" (click)="route('ticket-system/view-tickets-ven-master')">
             <div>
-              <ion-icon src="assets/home/btn_report_issue_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="ticket-outline" size="large" style="color: #dc2626; transform: scale(1.5);"></ion-icon> -->
+
+              <img src="assets/images/ticket.png" class="module-icon" alt="Ticket" />
               <ion-text class="ion-text-center">ARG/AWS Ticket</ion-text>
             </div>
           </ion-card>
@@ -194,7 +240,8 @@
           <!-- *ngIf="_role=='ven' || _role=='94' || _role=='96' || _role=='98' || _role=='1' "> -->
           <ion-card class="btn-card" (click)="route('ticket-system')">
             <div>
-              <ion-icon src="assets/home/btn_report_issue_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="ticket-outline" size="large" style="color: #dc2626; transform: scale(1.5);"></ion-icon> -->
+              <img src="assets/images/ticket.png" class="module-icon" alt="Ticket" />
               <ion-text class="ion-text-center">ARG/AWS Ticket</ion-text>
             </div>
           </ion-card>
@@ -203,7 +250,8 @@
         <ion-col size="6" *ngIf="_role!='ven' && _role!='camp' && _role!='ven_master'">
           <ion-card class="btn-card" (click)="route('raingauge')">
             <div>
-              <ion-icon src="assets/home/btn_raingauge_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="rainy-outline" size="large" style="color: #0284c7; transform: scale(1.5);"></ion-icon> -->
+              <img src="assets/images/rain.png" class="module-icon" alt="Rain" />
               <ion-text class="ion-text-center">Raingauge Stations</ion-text>
             </div>
           </ion-card>
@@ -226,8 +274,20 @@
         <ion-col size="6" *ngIf="_role!='ven' && _role!='ven_master' ">
           <ion-card class=" btn-card" (click)="route('inventory/inventory-map')">
             <div>
-              <ion-icon src="assets/home/btn_inventory_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="cube-outline" size="large" style="color: #d97706; transform: scale(1.5);"></ion-icon> -->
+
+              <img src="assets/images/inventory.png" class="module-icon" alt="Inventory" />
               <ion-text class="ion-text-center">Inventory Stock</ion-text>
+            </div>
+          </ion-card>
+        </ion-col>
+
+        <ion-col size="6">
+          <ion-card class="btn-card" (click)="route('ticket-system/ticket-inbox')">
+            <div>
+
+              <img src="assets/images/laptop.png" class="module-icon" alt="Laptop" />
+              <ion-text class="ion-text-center">Ticket Inbox</ion-text>
             </div>
           </ion-card>
         </ion-col>
@@ -236,15 +296,18 @@
         <ion-col size="6" *ngIf="_role=='92'">
           <ion-card class="btn-card" (click)="route('inventory/add-inventory-slide')">
             <div>
-              <ion-icon src="assets/home/btn_inventory_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="cube-outline" size="large" style="color: #d97706; transform: scale(1.5);"></ion-icon> -->
+
+              <img src="assets/images/stock-rotation.png" class="module-icon" alt="Inventory" />
               <ion-text class="ion-text-center">Inventory</ion-text>
             </div>
           </ion-card>
         </ion-col>
 
 
-        <ion-col size="6" *ngIf="(_role=='96')">
-          <!-- *ngIf="(_role=='92' ||  _role=='1' ) && (_dept_id && _dept_id!='null' && _dept_id!='undefined')"> -->
+        <!-- *ngIf="(_role=='92' ||  _role=='1' ) && (_dept_id && _dept_id!='null' && _dept_id!='undefined')"> -->
+        <!-- <ion-col size="6" *ngIf="(_role=='96')">
+          
           <ion-card class="btn-card" (click)="route('memorandum')">
             <div>
               <ion-icon name="document-text-outline" size="large"
@@ -252,12 +315,13 @@
               <ion-text class="ion-text-center">Losses and Damages</ion-text>
             </div>
           </ion-card>
-        </ion-col>
+        </ion-col> -->
 
         <ion-col size="6" *ngIf="_role=='camp'">
           <ion-card class="btn-card" (click)="route('relief-camp')">
             <div>
-              <ion-icon src="assets/home/btn_relief_center_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon name="home-outline" size="large" style="color: #16a34a; transform: scale(1.5);"></ion-icon> -->
+              <img src="assets/images/tent.png" class="module-icon" alt="Camp" />
               <ion-text class="ion-text-center">Relief Camp</ion-text>
             </div>
           </ion-card>
@@ -278,19 +342,11 @@
             </ion-card>
           </ion-col> -->
 
-        <ion-col size="6">
-          <ion-card class="btn-card" (click)="route('ticket-system/ticket-inbox')">
-            <div>
-              <ion-icon name="mail-unread-outline" size="large" color="primary"></ion-icon>
-              <ion-text class="ion-text-center">Ticket Inbox</ion-text>
-            </div>
-          </ion-card>
-        </ion-col>
-
         <ion-col size="6" *ngIf="_role=='ven'">
           <ion-card class="btn-card" (click)="route('vendor/maintenance')">
             <div>
-              <ion-icon src="assets/home/btn_civil_work_ic_l.svg" size="large"></ion-icon>
+              <!-- <ion-icon src="assets/home/btn_civil_work_ic_l.svg" size="large"></ion-icon> -->
+              <img src="assets/images/maintenance.png" class="module-icon" alt="Maintenance" />
               <ion-text class="ion-text-center">Maintenance</ion-text>
             </div>
           </ion-card>
@@ -305,7 +361,9 @@
 </ion-content>
 
 
-<ion-content [fullscreen]="true" [scrollY]="false" style="display: none;">
+
+
+<!-- <ion-content [fullscreen]="true" [scrollY]="false" style="display: none;">
   <ion-card class="ion-padding-top ion-padding-bottom">
     <ion-grid>
       <ion-row class="ion-text-center">
@@ -324,4 +382,4 @@
   </ion-card>
 
   <div class="footer-text">T N S M A R T</div>
-</ion-content>
+</ion-content> -->

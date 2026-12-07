@@ -1,9 +1,8 @@
 ion-button {
   width: 50px;
-//   height: 50px;
+  //   height: 50px;
   --box-shadow: none;
-  --background: var(--ion-color-sec)
-  border-radius: 2px;
+  --background: var(--ion-color-sec) border-radius: 2px;
 }
 
 .ios {
@@ -40,6 +39,7 @@ ion-card {
   display: flex;
   align-items: center;
   justify-content: center;
+
   div {
     display: flex;
     flex-direction: column;
@@ -57,6 +57,277 @@ ion-card {
 }
 
 .btn-card:focus,
-.btn-card:active{
+.btn-card:active {
   background: #dfe8f1;
+}
+
+.btn-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 105px;
+  margin: 5px;
+  padding: 12px 6px;
+  text-align: center;
+}
+
+.btn-card>div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.module-icon {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.btn-card ion-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+
+
+.welcome-dashboard-card {
+  position: relative;
+  overflow: hidden;
+  margin: 10px 15px 14px;
+  padding: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #134e8e 0%, #1d6bb8 60%, #2b82d4 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 14px rgba(19, 78, 142, 0.16);
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -45px;
+    top: -70px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .welcome-card-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+  }
+
+  .welcome-content {
+    min-width: 0;
+
+    .welcome-greeting {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      color: #cfe6ff;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #ffffff;
+      margin-left: 10px;
+      margin-top: 5px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .welcome-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(9, 47, 87, 0.2);
+
+    ion-icon {
+      font-size: 21px;
+      color: #134e8e;
+    }
+  }
+
+  .welcome-details {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 7px 7px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(13, 49, 85, 0.08);
+  }
+
+  .welcome-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 2px 4px;
+    min-width: 0;
+
+    &+.welcome-detail {
+      border-top: none;
+      border-left: 1px solid #e2e8f0;
+    }
+  }
+
+  .welcome-detail-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 14px;
+    }
+  }
+
+  .login-icon {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .phone-icon {
+    background: #ecfdf5;
+    color: #059669;
+  }
+
+  .description-icon {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  .welcome-detail-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+
+    span {
+      font-size: 9px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+
+    strong {
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.welcome-dashboard-card {
+
+
+  .welcome-details {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 6px 6px;
+    padding: 6px 3px;
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(13, 49, 85, 0.08);
+  }
+
+  .welcome-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 3px;
+    padding: 1px 3px;
+    min-width: 0;
+
+    &+.welcome-detail {
+      border-top: none;
+      border-left: 1px solid #e5ebf2;
+    }
+  }
+
+  .welcome-detail-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 13px;
+    }
+  }
+
+  .login-icon {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .phone-icon {
+    background: #ecfdf5;
+    color: #059669;
+  }
+
+  .description-icon {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  .welcome-detail-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+
+    span {
+      font-size: 8px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    strong {
+      width: 100%;
+      font-size: 9px;
+      line-height: 1.25;
+      font-weight: 650;
+      color: #1e293b;
+      overflow-wrap: anywhere;
+    }
+  }
 }
