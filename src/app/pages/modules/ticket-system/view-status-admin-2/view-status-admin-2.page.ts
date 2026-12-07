@@ -324,6 +324,72 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
 
+  // getTickets(event) {
+  //   if (this.no_more_data[1]) {
+  //     this.clearEvent(event);
+  //     return;
+  //   }
+
+  //   if (this.current_page[1] === 1) {
+  //     this.loading_tickets = true;
+  //   }
+
+  //   if (this.assignedSearchSub) {
+  //     this.assignedSearchSub.unsubscribe();
+  //   }
+
+  //   const requestId = this.assignedSearchRequestId;
+
+  //   let params: {
+  //     r_id: any;
+  //     page: number;
+  //     search?: string;
+  //   } = {
+  //     r_id: this.username,
+  //     page: this.current_page[1],
+  //   };
+
+  //   const keyword = this.formatSearchParam(this.assignedSearchTerm);
+  //   if (keyword) {
+  //     params.search = keyword;
+  //   }
+
+  //   this.assignedSearchSub = this.api
+  //     .get_cw_tickets_by_resolver_id(params)
+  //     .subscribe(
+  //       (data: any) => {
+  //         if (requestId !== this.assignedSearchRequestId) {
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         if (!Array.isArray(data) || data.length === 0) {
+  //           this.no_more_data[1] = true;
+  //           this.current_page[1] = 0;
+  //           this.loading_tickets = false;
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         this.tickets = this.tickets.concat(data);
+  //         this.loading_tickets = false;
+  //         this.current_page[1]++;
+  //         this.clearEvent(event);
+
+  //         if (this.current_page[0] === 2 && keyword) {
+  //           this.prefetchRemainingPagesInBackground();
+  //         }
+  //       },
+  //       (error) => {
+  //         if (requestId === this.assignedSearchRequestId) {
+  //           this.loading_tickets = false;
+  //         }
+  //         console.error('Assigned ticket search error:', error);
+  //         this.clearEvent(event);
+  //       }
+  //     );
+  // }
+
   getTickets(event) {
     if (this.no_more_data[1]) {
       this.clearEvent(event);
@@ -375,10 +441,6 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.loading_tickets = false;
           this.current_page[1]++;
           this.clearEvent(event);
-
-          if (this.current_page[0] === 2 && keyword) {
-            this.prefetchRemainingPagesInBackground();
-          }
         },
         (error) => {
           if (requestId === this.assignedSearchRequestId) {
@@ -432,6 +494,72 @@ export class ViewStatusAdmin2Page implements OnInit {
       });
   }
 
+  // getunassignedTickets(event) {
+  //   if (this.no_more_data[2]) {
+  //     this.clearEvent(event);
+  //     return;
+  //   }
+
+  //   if (this.current_page[2] === 1) {
+  //     this.loading_unassigned_tickets = true;
+  //   }
+
+  //   if (this.unassignedSearchSub) {
+  //     this.unassignedSearchSub.unsubscribe();
+  //   }
+
+  //   const requestId = this.unassignedSearchRequestId;
+
+  //   let params: {
+  //     role: string;
+  //     page: number;
+  //     search?: string;
+  //   } = {
+  //     role: this.role + '_unassigned',
+  //     page: this.current_page[2],
+  //   };
+
+  //   const keyword = this.formatSearchParam(this.unassignedSearchTerm);
+  //   if (keyword) {
+  //     params.search = keyword;
+  //   }
+
+  //   this.unassignedSearchSub = this.api
+  //     .get_cw_tickets_by_admin_role(params)
+  //     .subscribe(
+  //       (data: any) => {
+  //         if (requestId !== this.unassignedSearchRequestId) {
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         if (!Array.isArray(data) || data.length === 0) {
+  //           this.no_more_data[2] = true;
+  //           this.current_page[2] = 0;
+  //           this.loading_unassigned_tickets = false;
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         this.unassigned_tickets = this.unassigned_tickets.concat(data);
+  //         this.loading_unassigned_tickets = false;
+  //         this.current_page[2]++;
+  //         this.clearEvent(event);
+
+  //         if (this.current_page[0] === 2 && keyword) {
+  //           this.prefetchRemainingPagesInBackground();
+  //         }
+  //       },
+  //       (error) => {
+  //         if (requestId === this.unassignedSearchRequestId) {
+  //           this.loading_unassigned_tickets = false;
+  //         }
+  //         console.error('Unassigned ticket search error:', error);
+  //         this.clearEvent(event);
+  //       }
+  //     );
+  // }
+
   getunassignedTickets(event) {
     if (this.no_more_data[2]) {
       this.clearEvent(event);
@@ -483,10 +611,6 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.loading_unassigned_tickets = false;
           this.current_page[2]++;
           this.clearEvent(event);
-
-          if (this.current_page[0] === 2 && keyword) {
-            this.prefetchRemainingPagesInBackground();
-          }
         },
         (error) => {
           if (requestId === this.unassignedSearchRequestId) {
@@ -641,18 +765,80 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
+  // getPaymentTickets(event) {
+  //   if (this.no_more_data[5]) {
+  //     this.clearEvent(event);
+  //     return;
+  //   }
+
+  //   // Show tab loader only on first page (initial load or new search), not infinite scroll
+  //   if (this.current_page[5] === 1) {
+  //     this.loading_payment_tickets = true;
+  //   }
+
+  //   // Cancel previous slow search request if still running
+  //   if (this.paymentSearchSub) {
+  //     this.paymentSearchSub.unsubscribe();
+  //   }
+
+  //   const requestId = this.paymentSearchRequestId;
+
+  //   let params: any = {
+  //     page: this.current_page[5],
+  //     r_id: this.username,
+  //   };
+
+  //   const keyword = this.formatSearchParam(this.paymentSearchTerm);
+  //   if (keyword) {
+  //     params.search = keyword;
+  //   }
+
+  //   this.paymentSearchSub = this.api
+  //     .get_payment_involved_tickets_by_raiser_id(params)
+  //     .subscribe(
+  //       (data: any) => {
+  //         if (requestId !== this.paymentSearchRequestId) {
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         if (!Array.isArray(data) || data.length === 0) {
+  //           this.no_more_data[5] = true;
+  //           this.current_page[5] = 0;
+  //           this.loading_payment_tickets = false;
+  //           this.clearEvent(event);
+  //           return;
+  //         }
+
+  //         this.payment_tickets = this.payment_tickets.concat(data);
+  //         this.loading_payment_tickets = false;
+  //         this.current_page[5]++;
+  //         this.clearEvent(event);
+
+  //         if (this.current_page[0] === 2 && keyword) {
+  //           this.prefetchRemainingPagesInBackground();
+  //         }
+  //       },
+  //       (error) => {
+  //         if (requestId === this.paymentSearchRequestId) {
+  //           this.loading_payment_tickets = false;
+  //         }
+  //         console.error('Payment ticket search error:', error);
+  //         this.clearEvent(event);
+  //       }
+  //     );
+  // }
+
   getPaymentTickets(event) {
     if (this.no_more_data[5]) {
       this.clearEvent(event);
       return;
     }
 
-    // Show tab loader only on first page (initial load or new search), not infinite scroll
     if (this.current_page[5] === 1) {
       this.loading_payment_tickets = true;
     }
 
-    // Cancel previous slow search request if still running
     if (this.paymentSearchSub) {
       this.paymentSearchSub.unsubscribe();
     }
@@ -690,10 +876,6 @@ export class ViewStatusAdmin2Page implements OnInit {
           this.loading_payment_tickets = false;
           this.current_page[5]++;
           this.clearEvent(event);
-
-          if (this.current_page[0] === 2 && keyword) {
-            this.prefetchRemainingPagesInBackground();
-          }
         },
         (error) => {
           if (requestId === this.paymentSearchRequestId) {
@@ -866,6 +1048,15 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (this.assignedSearchSub) {
       this.assignedSearchSub.unsubscribe();
     }
+
+
+
+    if (_router) _router.unsubscribe();
+    if (this.refreshSubscription) this.refreshSubscription.unsubscribe();
+    if (this.paymentSearchSub) this.paymentSearchSub.unsubscribe();
+    if (this.assignedSearchSub) this.assignedSearchSub.unsubscribe();
+    if (this.unassignedSearchSub) this.unassignedSearchSub.unsubscribe();
+    if (this.raisedSearchSub) this.raisedSearchSub.unsubscribe();
   }
 
 
@@ -1829,62 +2020,23 @@ export class ViewStatusAdmin2Page implements OnInit {
     const q = (this.activeSearchTerm || '').trim();
     return !q || /^\d+$/.test(q);
   }
+  // openFilterModal() {
+  //   this.filterModalOpen = true;
+  //   if (!this.isCurrentTabFullyLoaded()) {
+  //     this.prefetchRemainingPagesInBackground();
+  //   }
+  // }
+
+
   openFilterModal() {
     this.filterModalOpen = true;
-    if (!this.isCurrentTabFullyLoaded()) {
-      this.prefetchRemainingPagesInBackground();
-    }
-  }
-
-
-
-  get filteredSelectorOptions(): string[] {
-    const allOptions = this.getUniqueOptions(this.optionSelectorType);
-    const query = this.optionSelectorSearch.trim().toLowerCase();
-    if (!query) return allOptions;
-    return allOptions.filter((opt) => opt.toLowerCase().includes(query));
-  }
-
-  get visibleSelectorOptions(): string[] {
-    return this.filteredSelectorOptions.slice(0, this.optionDisplayLimit);
   }
 
   get hasMoreSelectorOptions(): boolean {
     return (
       this.optionDisplayLimit < this.filteredSelectorOptions.length ||
-      this.prefetching_pages ||
       !this.isCurrentTabFullyLoaded()
     );
-  }
-
-
-  selectPaginatedOption(value: string) {
-    if (this.optionSelectorType === 'taluk') {
-      this.selectedTalukFilter = value;
-    } else if (this.optionSelectorType === 'difficulty') {
-      this.selectedIssueTypeFilter = value;
-    }
-    this.optionSelectorOpen = false;
-    this.cdr.detectChanges();
-  }
-
-  onOptionSearchChange() {
-    this.optionDisplayLimit = 15;
-    if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
-      this.prefetchRemainingPagesInBackground();
-    }
-  }
-
-  loadMoreSelectorOptions(event: any) {
-    if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
-      this.prefetchRemainingPagesInBackground();
-    }
-
-    setTimeout(() => {
-      this.optionDisplayLimit += 15;
-      event?.target?.complete();
-      this.cdr.detectChanges();
-    }, 300);
   }
 
   openPaginatedOptionSelector(
@@ -1898,9 +2050,96 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.optionSelectorSearch = '';
     this.optionDisplayLimit = 15;
     this.optionSelectorOpen = true;
+  }
 
-    if (!this.isCurrentTabFullyLoaded()) {
-      this.prefetchRemainingPagesInBackground();
+  loadMoreSelectorOptions(event: any) {
+    this.optionDisplayLimit += 15;
+
+    // Fetch ONLY ONE next API page when user actually scrolls to the bottom of the popover
+    if (
+      this.optionDisplayLimit >= this.filteredSelectorOptions.length &&
+      !this.isCurrentTabFullyLoaded()
+    ) {
+      this.loadMore(event);
+    } else {
+      this.clearEvent(event);
+    }
+    this.cdr.detectChanges();
+  }
+
+  onOptionSearchChange() {
+    this.optionDisplayLimit = 15;
+    if (
+      this.filteredSelectorOptions.length === 0 &&
+      !this.isCurrentTabFullyLoaded()
+    ) {
+      this.loadMore(null);
     }
   }
+
+  get filteredSelectorOptions(): string[] {
+    const allOptions = this.getUniqueOptions(this.optionSelectorType);
+    const query = this.optionSelectorSearch.trim().toLowerCase();
+    if (!query) return allOptions;
+    return allOptions.filter((opt) => opt.toLowerCase().includes(query));
+  }
+
+  get visibleSelectorOptions(): string[] {
+    return this.filteredSelectorOptions.slice(0, this.optionDisplayLimit);
+  }
+
+  // get hasMoreSelectorOptions(): boolean {
+  //   return (
+  //     this.optionDisplayLimit < this.filteredSelectorOptions.length ||
+  //     this.prefetching_pages ||
+  //     !this.isCurrentTabFullyLoaded()
+  //   );
+  // }
+
+
+  selectPaginatedOption(value: string) {
+    if (this.optionSelectorType === 'taluk') {
+      this.selectedTalukFilter = value;
+    } else if (this.optionSelectorType === 'difficulty') {
+      this.selectedIssueTypeFilter = value;
+    }
+    this.optionSelectorOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  // onOptionSearchChange() {
+  //   this.optionDisplayLimit = 15;
+  //   if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
+  //     this.prefetchRemainingPagesInBackground();
+  //   }
+  // }
+
+  // loadMoreSelectorOptions(event: any) {
+  //   if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
+  //     this.prefetchRemainingPagesInBackground();
+  //   }
+
+  //   setTimeout(() => {
+  //     this.optionDisplayLimit += 15;
+  //     event?.target?.complete();
+  //     this.cdr.detectChanges();
+  //   }, 300);
+  // }
+
+  // openPaginatedOptionSelector(
+  //   event: any,
+  //   type: 'taluk' | 'difficulty',
+  //   title: string
+  // ) {
+  //   this.optionPopoverEvent = event;
+  //   this.optionSelectorType = type;
+  //   this.optionSelectorTitle = title;
+  //   this.optionSelectorSearch = '';
+  //   this.optionDisplayLimit = 15;
+  //   this.optionSelectorOpen = true;
+
+  //   if (!this.isCurrentTabFullyLoaded()) {
+  //     this.prefetchRemainingPagesInBackground();
+  //   }
+  // }
 }
