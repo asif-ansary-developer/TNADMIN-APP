@@ -37,10 +37,10 @@
       </ion-button>
 
       <!-- Sort Button (Right End) -->
-      <!-- <ion-button fill="outline" size="small" class="toolbar-icon-btn"
+      <ion-button fill="outline" size="small" class="toolbar-icon-btn"
         [color]="sortOrder !== 'newest' ? 'primary' : 'medium'" (click)="openSortOptions()">
         <ion-icon slot="icon-only" name="swap-vertical-outline"></ion-icon>
-      </ion-button> -->
+      </ion-button>
     </div>
   </ion-toolbar>
 
@@ -371,11 +371,18 @@
       *ngIf="getProcessedTickets(raised_tickets).length === 0 && !loading_raised_tickets">No
       tickets</ion-card>
 
-    <ion-card class="ion-padding ticket-card" *ngFor="let ticket of getProcessedTickets(raised_tickets)"
-      (click)="openTicketRaiserAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="
-      margin-top: 8px;
-      font-size: 1.0rem;"> {{ticket['difficulty']}}</ion-label>
+    <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+      *ngFor="let ticket of getProcessedTickets(raised_tickets)" (click)="openTicketRaiserAction(ticket['t_id'])">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
+
+      <ion-label class="ticket-card-label" style="margin-top: 8px; font-size: 1.0rem;">
+        {{ticket['difficulty']}}
+      </ion-label>
 
       <ion-button size="small" (click)="openTicketRaiserAction(ticket['t_id'])" class="more-btn">
         <ion-icon name="chevron-forward-outline"></ion-icon>
@@ -472,9 +479,15 @@
 
 
 
-    <ion-card class="ion-padding ticket-card" *ngFor="let ticket of getProcessedTickets(tickets)"
-      (click)="openTicketResolverAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label>
+    <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+      *ngFor="let ticket of getProcessedTickets(tickets)" (click)="openTicketResolverAction(ticket['t_id'])">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
+      <!-- <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label> -->
 
       <ion-label class="ticket-card-label" style="
       margin-top: 8px;
@@ -777,9 +790,15 @@
 
       <!-- Ticket Cards (Hidden while loading/filtering) -->
       <ng-container *ngIf="!loading_overall_tickets && !filtering_district_tickets">
-        <ion-card class="ion-padding ticket-card" *ngFor="let ticket of getFilteredDistrictTickets()"
-          (click)="openTicketResolverAction(ticket['t_id'])">
-          <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+          *ngFor="let ticket of getFilteredDistrictTickets()" (click)="openTicketResolverAction(ticket['t_id'])">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+            <ion-label class="ticket-card-label"
+              style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+            <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+              {{ getElapsedLabel(ticket) }}
+            </span>
+          </div>
 
           <ion-label class="ticket-card-label" style="margin-top: 8px; font-size: 1.0rem;">
             {{ticket['difficulty']}}
@@ -1073,13 +1092,18 @@
     <ion-card class="ion-padding  ion-text-center"
       *ngIf="getProcessedTickets(unassigned_tickets).length === 0 && !loading_unassigned_tickets">No
       tickets</ion-card>
-    <ion-card class="ion-padding ticket-card" *ngFor="let ticket of getProcessedTickets(unassigned_tickets)"
-      (click)="openTicketResolverAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label>
+    <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+      *ngFor="let ticket of getProcessedTickets(unassigned_tickets)" (click)="openTicketResolverAction(ticket['t_id'])">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
 
-      <ion-label class="ticket-card-label" style="
-      margin-top: 8px;
-      font-size: 1.0rem;"> {{ticket['difficulty']}}</ion-label>
+      <ion-label class="ticket-card-label" style="margin-top: 8px; font-size: 1.0rem;">
+        {{ticket['difficulty']}}
+      </ion-label>
 
       <ion-button size="small" (click)="openTicketResolverAction(ticket['t_id'])" class="more-btn">
         <ion-icon name="chevron-forward-outline"></ion-icon>
@@ -1185,13 +1209,18 @@
       No matching tickets found
     </ion-card>
 
-    <ion-card class="ion-padding ticket-card" *ngFor="let ticket of getProcessedTickets(payment_tickets)"
-      (click)="openTicketRaiserAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label>
+    <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+      *ngFor="let ticket of getProcessedTickets(payment_tickets)" (click)="openTicketRaiserAction(ticket['t_id'])">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
 
-      <ion-label class="ticket-card-label" style="
-      margin-top: 8px;
-      font-size: 1.0rem;"> {{ticket['difficulty']}}</ion-label>
+      <ion-label class="ticket-card-label" style="margin-top: 8px; font-size: 1.0rem;">
+        {{ticket['difficulty']}}
+      </ion-label>
 
 
       <ion-button size=" small" (click)="openTicketRaiserAction(ticket['t_id'])" class="more-btn">

@@ -1174,6 +1174,9 @@ export class ViewStatusAdmin2Page implements OnInit {
     return Array.from(new Set(stations)).sort((a, b) => a.localeCompare(b));
   }
 
+
+
+
   getFilteredDistrictTickets(): any[] {
     if (!Array.isArray(this.overall_tickets)) return [];
 
@@ -1781,32 +1784,34 @@ export class ViewStatusAdmin2Page implements OnInit {
     });
 
     // 6. Safe cross-browser timestamp / ID sorting
-    return [...filtered].sort((a, b) => {
-      if (this.sortOrder === 'newest' || this.sortOrder === 'oldest') {
-        const timeA =
-          fromStr || toStr
-            ? this.getTicketRaisedTime(a)
-            : a.timestamp
-              ? new Date(String(a.timestamp).replace(' ', 'T')).getTime()
-              : this.getTicketRaisedTime(a);
+    // return [...filtered].sort((a, b) => {
+    //   if (this.sortOrder === 'newest' || this.sortOrder === 'oldest') {
+    //     const timeA =
+    //       fromStr || toStr
+    //         ? this.getTicketRaisedTime(a)
+    //         : a.timestamp
+    //           ? new Date(String(a.timestamp).replace(' ', 'T')).getTime()
+    //           : this.getTicketRaisedTime(a);
 
-        const timeB =
-          fromStr || toStr
-            ? this.getTicketRaisedTime(b)
-            : b.timestamp
-              ? new Date(String(b.timestamp).replace(' ', 'T')).getTime()
-              : this.getTicketRaisedTime(b);
+    //     const timeB =
+    //       fromStr || toStr
+    //         ? this.getTicketRaisedTime(b)
+    //         : b.timestamp
+    //           ? new Date(String(b.timestamp).replace(' ', 'T')).getTime()
+    //           : this.getTicketRaisedTime(b);
 
-        return this.sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
-      }
-      if (this.sortOrder === 'id_desc') {
-        return Number(b.id) - Number(a.id);
-      }
-      if (this.sortOrder === 'id_asc') {
-        return Number(a.id) - Number(b.id);
-      }
-      return 0;
-    });
+    //     return this.sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
+    //   }
+    //   if (this.sortOrder === 'id_desc') {
+    //     return Number(b.id) - Number(a.id);
+    //   }
+    //   if (this.sortOrder === 'id_asc') {
+    //     return Number(a.id) - Number(b.id);
+    //   }
+    //   return 0;
+    // });
+
+    return this.sortTicketsList(filtered);
   }
 
   resetFilters() {
@@ -2107,39 +2112,64 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // onOptionSearchChange() {
-  //   this.optionDisplayLimit = 15;
-  //   if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
-  //     this.prefetchRemainingPagesInBackground();
-  //   }
-  // }
 
-  // loadMoreSelectorOptions(event: any) {
-  //   if (!this.isCurrentTabFullyLoaded() && !this.prefetching_pages) {
-  //     this.prefetchRemainingPagesInBackground();
-  //   }
 
-  //   setTimeout(() => {
-  //     this.optionDisplayLimit += 15;
-  //     event?.target?.complete();
-  //     this.cdr.detectChanges();
-  //   }, 300);
-  // }
+  // Consistent time-based sort helper (by ticket opened time)
+  private sortTicketsList(list: any[]): any[] {
+    return [...list].sort((a, b) => {
+      if (this.sortOrder === 'newest' || this.sortOrder === 'oldest') {
+        const timeA = this.getTicketRaisedTime(a);
+        const timeB = this.getTicketRaisedTime(b);
+        return this.sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
+      }
+      if (this.sortOrder === 'id_desc') {
+        return Number(b.id) - Number(a.id);
+      }
+      if (this.sortOrder === 'id_asc') {
+        return Number(a.id) - Number(b.id);
+      }
+      return 0;
+    });
+  }
 
-  // openPaginatedOptionSelector(
-  //   event: any,
-  //   type: 'taluk' | 'difficulty',
-  //   title: string
-  // ) {
-  //   this.optionPopoverEvent = event;
-  //   this.optionSelectorType = type;
-  //   this.optionSelectorTitle = title;
-  //   this.optionSelectorSearch = '';
-  //   this.optionDisplayLimit = 15;
-  //   this.optionSelectorOpen = true;
 
-  //   if (!this.isCurrentTabFullyLoaded()) {
-  //     this.prefetchRemainingPagesInBackground();
-  //   }
-  // }
+  // Returns hours elapsed since ticket was opened (status === 0)
+  getElapsedHours(ticket: any): number {
+    const openedTime = this.getTicketRaisedTime(ticket);
+    if (!openedTime) return 0;
+    const diffMs = Date.now() - openedTime;
+    return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
+  }
+
+  // Human-readable elapsed label (e.g., "5h ago" or "2d 4h ago")
+  getElapsedLabel(ticket: any): string {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+      return 'Closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours < 1) return 'Just now';
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
+  }
+
+  // Colour coding based on time elapsed since opened:
+  // Closed -> Neutral Grey | < 24h -> Green | 24h–48h -> Amber/Orange | > 48h -> Red
+  getTicketAgeClass(ticket: any): string {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+      return 'age-closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours >= 48) return 'age-critical'; // > 48 hrs (Red)
+    if (hours >= 24) return 'age-warning';  // 24 - 48 hrs (Orange/Amber)
+    return 'age-fresh';                     // < 24 hrs (Green)
+  }
+
 }
