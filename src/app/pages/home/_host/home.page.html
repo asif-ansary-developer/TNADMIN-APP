@@ -1,9 +1,3 @@
-<!---------------------------
-Name: tnalert admin
------------------------------
-Author: Mohammed Rizwan S
-Date:   23/02/2024
----------------------------->
 <ion-header class="ion-no-border ion-text-center">
   <ion-toolbar mode="ios">
     <ion-title style="font-size: 1rem;/* margin-left: 21.5px*/">{{"T N S M A R T" | translate}}<span
@@ -78,6 +72,8 @@ Date:   23/02/2024
           </ion-card>
         </ion-col>
 
+
+
         <ion-col size="6" *ngIf="_role!='ven' && _role!='camp' && _role!='ven_master'">
           <ion-card class="btn-card" (click)="route('raingauge')">
             <div>
@@ -149,6 +145,7 @@ Date:   23/02/2024
             </div>
           </ion-card>
         </ion-col>
+
       </ion-row>
 
 
@@ -280,6 +277,15 @@ Date:   23/02/2024
               </div>
             </ion-card>
           </ion-col> -->
+
+        <ion-col size="6">
+          <ion-card class="btn-card" (click)="route('ticket-system/ticket-inbox')">
+            <div>
+              <ion-icon name="mail-unread-outline" size="large" color="primary"></ion-icon>
+              <ion-text class="ion-text-center">Ticket Inbox</ion-text>
+            </div>
+          </ion-card>
+        </ion-col>
 
         <ion-col size="6" *ngIf="_role=='ven'">
           <ion-card class="btn-card" (click)="route('vendor/maintenance')">
