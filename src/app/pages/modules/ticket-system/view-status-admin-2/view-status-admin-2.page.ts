@@ -1911,24 +1911,24 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
   }
 
-  private getTicketRaisedTime(ticket: any): number {
-    const threads = Array.isArray(ticket.threads) ? ticket.threads : [];
-    const raisedThread =
-      threads.find((th: any) => Number(th?.status) === 0) || threads[0];
+  // private getTicketRaisedTime(ticket: any): number {
+  //   const threads = Array.isArray(ticket.threads) ? ticket.threads : [];
+  //   const raisedThread =
+  //     threads.find((th: any) => Number(th?.status) === 0) || threads[0];
 
-    if (raisedThread?.date) {
-      const datePart = this.normalizeDateOnly(raisedThread.date);
-      const timePart = raisedThread.time ? String(raisedThread.time).trim() : '00:00:00';
-      if (datePart) {
-        const parsed = new Date(`${datePart}T${timePart}`).getTime();
-        if (!isNaN(parsed)) return parsed;
-      }
-    }
+  //   if (raisedThread?.date) {
+  //     const datePart = this.normalizeDateOnly(raisedThread.date);
+  //     const timePart = raisedThread.time ? String(raisedThread.time).trim() : '00:00:00';
+  //     if (datePart) {
+  //       const parsed = new Date(`${datePart}T${timePart}`).getTime();
+  //       if (!isNaN(parsed)) return parsed;
+  //     }
+  //   }
 
-    return ticket.timestamp
-      ? new Date(String(ticket.timestamp).replace(' ', 'T')).getTime()
-      : 0;
-  }
+  //   return ticket.timestamp
+  //     ? new Date(String(ticket.timestamp).replace(' ', 'T')).getTime()
+  //     : 0;
+  // }
 
 
   private matchesStrictSearch(ticket: any, rawQuery: string): boolean {
@@ -2133,6 +2133,29 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
 
+
+
+  private getTicketRaisedTime(ticket: any): number {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const raisedThread =
+      threads.find((th: any) => Number(th?.status) === 0) || threads[0];
+
+    if (raisedThread?.date) {
+      const datePart = this.normalizeDateOnly(raisedThread.date);
+      const rawTime = raisedThread.time ? String(raisedThread.time).trim() : '00:00:00';
+      const timePart = /^\d:\d{2}/.test(rawTime) ? '0' + rawTime : rawTime;
+
+      if (datePart) {
+        const parsed = new Date(`${datePart}T${timePart}`).getTime();
+        if (!isNaN(parsed)) return parsed;
+      }
+    }
+
+    return ticket?.timestamp
+      ? new Date(String(ticket.timestamp).replace(' ', 'T')).getTime()
+      : 0;
+  }
+
   // Returns hours elapsed since ticket was opened (status === 0)
   getElapsedHours(ticket: any): number {
     const openedTime = this.getTicketRaisedTime(ticket);
@@ -2141,7 +2164,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
   }
 
-  // Human-readable elapsed label (e.g., "5h ago" or "2d 4h ago")
+  // Human-readable elapsed label (e.g., "5h ago", "2d 4h ago", or "Closed")
   getElapsedLabel(ticket: any): string {
     const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
     const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
@@ -2157,8 +2180,8 @@ export class ViewStatusAdmin2Page implements OnInit {
     return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
   }
 
-  // Colour coding based on time elapsed since opened:
-  // Closed -> Neutral Grey | < 24h -> Green | 24h–48h -> Amber/Orange | > 48h -> Red
+  // 3-Day (72h) Resolution Expiry Colour Coding:
+  // Closed -> Grey | < 48h (Days 1–2) -> Green | 48h–72h (Day 3, nearing expiry) -> Amber | >= 72h (Expired) -> Red
   getTicketAgeClass(ticket: any): string {
     const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
     const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
@@ -2167,9 +2190,23 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
 
     const hours = this.getElapsedHours(ticket);
-    if (hours >= 48) return 'age-critical'; // > 48 hrs (Red)
-    if (hours >= 24) return 'age-warning';  // 24 - 48 hrs (Orange/Amber)
-    return 'age-fresh';                     // < 24 hrs (Green)
+    if (hours >= 72) return 'age-critical'; // Expired (> 3 days) -> Red
+    if (hours >= 48) return 'age-warning';  // Day 3 (48h–72h, nearing expiry) -> Orange/Amber
+    return 'age-fresh';                     // Days 1–2 (< 48h) -> Green
+  }
+
+  // Returns small status indicator: New (< 24h) | Ongoing (24h–72h) | Expired (>= 72h) | Closed
+  getTicketLifecycleLabel(ticket: any): string {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+      return 'Closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours >= 72) return 'Expired';
+    if (hours >= 24) return 'Ongoing';
+    return 'New';
   }
 
 }

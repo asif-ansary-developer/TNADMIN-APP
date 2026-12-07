@@ -375,6 +375,7 @@
       *ngFor="let ticket of getProcessedTickets(raised_tickets)" (click)="openTicketRaiserAction(ticket['t_id'])">
       <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
         <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+
         <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
           {{ getElapsedLabel(ticket) }}
         </span>
@@ -388,7 +389,16 @@
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
 
-      <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
+      <div class="tc-meta-bar">
+        <div class="tc-meta-left">
+          <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+        </div>
+
+        <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getTicketLifecycleLabel(ticket) }}
+        </span>
+      </div>
+
 
 
       <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
@@ -487,7 +497,6 @@
           {{ getElapsedLabel(ticket) }}
         </span>
       </div>
-      <!-- <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label> -->
 
       <ion-label class="ticket-card-label" style="
       margin-top: 8px;
@@ -497,7 +506,16 @@
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
 
-      <p class="ticket-card-p" style="margin-top: 6px  auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+      <div class="tc-meta-bar">
+        <div class="tc-meta-left">
+          <p class="ticket-card-p" style="margin-top: 6px  auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+        </div>
+
+        <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getTicketLifecycleLabel(ticket) }}
+        </span>
+      </div>
+
       <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
 
 
@@ -808,7 +826,17 @@
             <ion-icon name="chevron-forward-outline"></ion-icon>
           </ion-button>
 
-          <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+          <div class="tc-meta-bar">
+            <div class="tc-meta-left">
+              <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+            </div>
+
+            <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+              {{ getTicketLifecycleLabel(ticket) }}
+            </span>
+          </div>
+
+
           <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
 
           <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
@@ -1109,8 +1137,17 @@
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
 
+      <div class="tc-meta-bar">
+        <div class="tc-meta-left">
+          <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+        </div>
 
-      <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+        <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getTicketLifecycleLabel(ticket) }}
+        </span>
+      </div>
+
+
       <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
       <p class="ticket-card-p" style="margin-top: 6px auto">Resolver : {{ticket['resolver_tag'] | translate}}</p>
 
@@ -1227,7 +1264,17 @@
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
 
-      <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
+      <div class="tc-meta-bar">
+        <div class="tc-meta-left">
+          <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+        </div>
+
+        <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getTicketLifecycleLabel(ticket) }}
+        </span>
+      </div>
+
+
 
       <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
         <ion-row class="closed-row">
