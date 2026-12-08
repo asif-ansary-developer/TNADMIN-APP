@@ -3,8 +3,9 @@ import {
   LoadingController,
   NavController,
   Platform,
+
 } from '@ionic/angular';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from 'src/app/guard/auth.service';
 import { ApiService } from 'src/app/providers/api.service';
 import * as CryptoJS from 'crypto-js';
@@ -12,7 +13,10 @@ import { firstValueFrom, take } from 'rxjs';
 import { Device } from '@capacitor/device';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import * as moment from 'moment';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import * as pdfjsLib from 'pdfjs-dist';
 
+@ViewChild('pdfContainer')
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',
@@ -27,16 +31,24 @@ export class HomePage implements OnInit {
   user_data;
   _moment;
   is_dev_login = false;
+  isManualModalOpen = false;
+  @ViewChild('pdfContainer', { static: false })
+  pdfContainer!: ElementRef<HTMLDivElement>;
+  manualPdfPath = '';
   constructor(
     private navCtrl: NavController,
     private authService: AuthService,
     private alertCtrl: AlertController,
     private api: ApiService,
     private loadingCtrl: LoadingController,
-    private platform: Platform
+    private platform: Platform,
+
   ) {
     // localStorage.setItem('role', '96');
     // localStorage.setItem('username', 'dmt_001');
+
+
+
 
     this.localStr = localStorage;
     this._role = localStorage.getItem('role');
@@ -399,5 +411,121 @@ export class HomePage implements OnInit {
         ],
       })
       .then((alertEl) => alertEl.present());
+  }
+
+  openUserManual() {
+    const userRole = localStorage.getItem('role');
+
+    console.log('========== USER MANUAL DEBUG ==========');
+    console.log('Logged-in User Role:', userRole);
+
+    this.manualPdfPath = this.getManualPdfPath();
+
+    console.log('Selected Manual PDF:', this.manualPdfPath);
+
+    if (!this.manualPdfPath) {
+      console.warn('No User Manual found for role:', userRole);
+
+      this.authService.showAlert(
+        'User Manual',
+        'User Manual is not available for this role.'
+      );
+      return;
+    }
+
+    console.log('Opening User Manual for role:', userRole);
+
+    this.isManualModalOpen = true;
+  }
+
+
+
+
+  getManualPdfPath(): string {
+    const role = localStorage.getItem('_role') ||
+      localStorage.getItem('role');
+
+    console.log('Logged-in Role ID:', role);
+
+    switch (role) {
+      case '1':
+        return 'assets/usermanuals/usermanual-hq.pdf';
+
+      case '96':
+      case '94':
+      case '98':
+        return 'assets/usermanuals/usermanual-tahsildar.pdf';
+      case 'ven':
+      case 'ven_master':
+        return 'assets/usermanuals/usermanual-ingen.pdf';
+
+      default:
+        console.warn('No manual configured for role ID:', role);
+        return '';
+    }
+  }
+
+  async loadManualPdf() {
+    const container = this.pdfContainer?.nativeElement;
+
+    if (!container || !this.manualPdfPath) {
+      return;
+    }
+
+    container.innerHTML = 'Loading PDF...';
+
+    try {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+        'assets/pdfjs/pdf.worker.min.js',
+        document.baseURI
+      ).toString();
+
+      const pdfUrl = new URL(
+        this.manualPdfPath,
+        document.baseURI
+      ).toString();
+
+      const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+
+      container.innerHTML = '';
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const availableWidth = container.clientWidth - 20;
+        const scale = availableWidth / baseViewport.width;
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        if (!context) {
+          throw new Error('Unable to create canvas context');
+        }
+
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.display = 'block';
+        canvas.style.margin = '0 auto 12px';
+
+        container.appendChild(canvas);
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+      }
+
+    } catch (error) {
+      console.error('PDF loading error:', error);
+
+      container.innerHTML = '';
+      container.textContent =
+        'Unable to load the User Manual. Please try again.';
+    }
   }
 }

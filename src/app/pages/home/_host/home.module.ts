@@ -20,4 +20,4 @@ import { TranslateModule } from '@ngx-translate/core';
   declarations: [HomePage],
   providers: [],
 })
-export class HomePageModule {}
+export class HomePageModule { }

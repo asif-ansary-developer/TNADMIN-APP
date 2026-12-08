@@ -10,6 +10,9 @@
   </ion-toolbar>
 </ion-header>
 
+
+
+
 <ion-content [fullscreen]="true" [scrollY]="false" style="display: none;">
   <ion-card class="ion-padding-top ion-padding-bottom" *ngIf="user_data" style="background-color: #9accff7a;">
     <ion-row *ngIf="user_data[0]['last_login']">
@@ -175,7 +178,15 @@
   </ion-card> -->
 
 
+  <div class="manual-button-container">
+    <ion-button class="user-manual-btn" fill="solid" mode="ios" (click)="openUserManual()">
 
+      <ion-icon name="book-outline" slot="start"></ion-icon>
+      <span>User Manual</span>
+      <ion-icon name="arrow-forward-outline" class="manual-arrow" slot="end"></ion-icon>
+
+    </ion-button>
+  </div>
 
   <ion-card class="welcome-dashboard-card" *ngIf="user_data">
     <div class="welcome-card-top">
@@ -231,7 +242,7 @@
               <!-- <ion-icon name="ticket-outline" size="large" style="color: #dc2626; transform: scale(1.5);"></ion-icon> -->
 
               <img src="assets/images/ticket.png" class="module-icon" alt="Ticket" />
-              <ion-text class="ion-text-center">ARG/AWS Ticket</ion-text>
+              <ion-text class="ion-text-center">ARG/AWS Tickets</ion-text>
             </div>
           </ion-card>
         </ion-col>
@@ -242,7 +253,7 @@
             <div>
               <!-- <ion-icon name="ticket-outline" size="large" style="color: #dc2626; transform: scale(1.5);"></ion-icon> -->
               <img src="assets/images/ticket.png" class="module-icon" alt="Ticket" />
-              <ion-text class="ion-text-center">ARG/AWS Ticket</ion-text>
+              <ion-text class="ion-text-center">ARG/AWS Tickets</ion-text>
             </div>
           </ion-card>
         </ion-col>
@@ -291,7 +302,6 @@
             </div>
           </ion-card>
         </ion-col>
-
 
         <ion-col size="6" *ngIf="_role=='92'">
           <ion-card class="btn-card" (click)="route('inventory/add-inventory-slide')">
@@ -346,7 +356,7 @@
           <ion-card class="btn-card" (click)="route('vendor/maintenance')">
             <div>
               <!-- <ion-icon src="assets/home/btn_civil_work_ic_l.svg" size="large"></ion-icon> -->
-              <img src="assets/images/maintenance.png" class="module-icon" alt="Maintenance" />
+              <img src="assets/images/maintainance.png" class="module-icon" alt="Maintenance" />
               <ion-text class="ion-text-center">Maintenance</ion-text>
             </div>
           </ion-card>
@@ -363,6 +373,33 @@
 
 
 
+<ion-modal [isOpen]="isManualModalOpen" (didDismiss)="isManualModalOpen = false" (didPresent)="loadManualPdf()"
+  class="manual-pdf-modal">
+
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar mode="ios">
+        <ion-title>User Manual</ion-title>
+
+        <ion-buttons slot="end">
+          <ion-button class="close-manual-btn" (click)="isManualModalOpen = false">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="manual-pdf-content">
+
+      <div #pdfContainer class="pdf-pages-container">
+        Loading PDF...
+      </div>
+
+    </ion-content>
+
+  </ng-template>
+</ion-modal>
 <!-- <ion-content [fullscreen]="true" [scrollY]="false" style="display: none;">
   <ion-card class="ion-padding-top ion-padding-bottom">
     <ion-grid>
