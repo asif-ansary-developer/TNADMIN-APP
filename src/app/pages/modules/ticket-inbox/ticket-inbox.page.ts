@@ -21,6 +21,9 @@ export class TicketInboxPage implements OnInit {
   currentPage: number = 1;
   noMoreData: boolean = false;
 
+  showDistrictModal: boolean = false;
+  districtSearchTerm: string = '';
+
   // Dropdown 1: Ticket Scope
   selectedScope: string = 'all';
   scopeOptions: { label: string; value: string }[] = [];
@@ -87,17 +90,7 @@ export class TicketInboxPage implements OnInit {
     this.resetAndLoad();
   }
 
-  // Fetch District List from API (replace method name if your ApiService uses a different name)
-  loadDistricts() {
-    if (typeof (this.api as any).get_districts === 'function') {
-      (this.api as any).get_districts().subscribe({
-        next: (res: any) => {
-          this.districtsList = Array.isArray(res) ? res : res?.data || [];
-        },
-        error: (err: any) => console.error('District list fetch error:', err),
-      });
-    }
-  }
+
 
   initRoleScopes() {
     if (this.role === '1') {
@@ -105,8 +98,8 @@ export class TicketInboxPage implements OnInit {
         { label: 'All Tickets', value: 'all' },
         { label: 'Raised Tickets', value: 'raised_tickets' },
         { label: 'Assigned Tickets', value: 'assigned_tickets' },
-        { label: 'Unassigned', value: 'unassigned_tickets' },
-
+        { label: 'Unassigned Tickets', value: 'unassigned_tickets' },
+        { label: 'Closure Tickets', value: 'district_tickets' },
       ];
       this.selectedScope = 'all';
     } else if (this.role === 'ven' || this.role === 'ven_master') {
@@ -245,6 +238,10 @@ export class TicketInboxPage implements OnInit {
     });
   }
 
+
+  isDistrictSelected(districtId: any): boolean {
+    return String(this.selectedDistrict) === String(districtId);
+  }
   onSearchInput(ev: any) {
     this.searchTerm = ev?.detail?.value || '';
     this.resetAndLoad();
@@ -413,5 +410,52 @@ export class TicketInboxPage implements OnInit {
     if (hrs >= 72) return 'Expired';
     if (hrs >= 24) return 'Pending';
     return 'New';
+  }
+
+  loadDistricts() {
+    this.api.get_master_districts().subscribe({
+      next: (res: any) => {
+        const list = Array.isArray(res) ? res : res?.data || [];
+        // Sort alphabetically by district_name for easier selection
+        this.districtsList = list.sort((a: any, b: any) =>
+          (a.district_name || '').localeCompare(b.district_name || '')
+        );
+      },
+      error: (err: any) => {
+        console.error('District list fetch error:', err);
+        this.districtsList = [];
+      },
+    });
+  }
+
+  get selectedDistrictLabel(): string {
+    if (!this.selectedDistrict || this.selectedDistrict === 'all') {
+      return 'All Districts';
+    }
+    const found = this.districtsList.find(
+      (d) => String(d.district_id) === String(this.selectedDistrict)
+    );
+    return found ? found.district_name : 'All Districts';
+  }
+
+  get filteredDistrictsList(): any[] {
+    const q = (this.districtSearchTerm || '').trim().toLowerCase();
+    if (!q) return this.districtsList;
+    return this.districtsList.filter(
+      (d) =>
+        (d.district_name || '').toLowerCase().includes(q) ||
+        (d.district_code || '').toLowerCase().includes(q)
+    );
+  }
+
+  openDistrictPicker() {
+    this.districtSearchTerm = '';
+    this.showDistrictModal = true;
+  }
+
+  selectDistrict(districtId: string) {
+    this.selectedDistrict = String(districtId);
+    this.showDistrictModal = false;
+    this.onDistrictChange();
   }
 }

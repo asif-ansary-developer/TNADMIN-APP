@@ -53,20 +53,17 @@
         </div>
       </div>
 
+
       <!-- 3. District Wise -->
       <div class="filter-box">
         <div class="filter-heading">
           <ion-icon name="location-outline"></ion-icon>
           <span>DISTRICT WISE</span>
         </div>
-        <div class="select-pill">
-          <ion-select interface="popover" [(ngModel)]="selectedDistrict" (ionChange)="onDistrictChange()">
-            <ion-select-option value="all">All Districts</ion-select-option>
-            <ion-select-option *ngFor="let d of districtsList" [value]="d.district_id || d.id">
-              {{ d.district_name || d.district }}
-            </ion-select-option>
-          </ion-select>
-        </div>
+        <button type="button" class="select-pill trigger-btn" (click)="openDistrictPicker()">
+          <span class="trigger-text">{{ selectedDistrictLabel }}</span>
+          <ion-icon name="chevron-down-outline" class="caret-icon"></ion-icon>
+        </button>
       </div>
 
       <!-- 4. Closure Details -->
@@ -264,3 +261,63 @@
     </ng-template>
   </ion-modal>
 </ion-content>
+
+<!-- Formal Searchable District Selection Modal -->
+<ion-modal [isOpen]="showDistrictModal" (didDismiss)="showDistrictModal = false" [breakpoints]="[0, 0.72, 0.92]"
+  [initialBreakpoint]="0.72" class="district-picker-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="navy-toolbar">
+        <ion-title>Select District</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="showDistrictModal = false" style="--color: #ffffff; font-weight: 600;">
+            Close
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+
+      <div class="district-search-wrap">
+        <ion-searchbar mode="md" class="formal-searchbar" placeholder="Search district name or code..."
+          [(ngModel)]="districtSearchTerm" show-clear-button="always">
+        </ion-searchbar>
+      </div>
+    </ion-header>
+
+    <ion-content class="district-modal-bg">
+      <div class="district-list-container">
+        <!-- "All Districts" Option -->
+        <div class="district-row" [class.selected]="selectedDistrict === 'all'" (click)="selectDistrict('all')">
+          <div class="dist-left">
+            <span class="dist-code-badge all-badge">ALL</span>
+            <div class="dist-names">
+              <strong>All Districts</strong>
+              <small>Statewide / Unfiltered view</small>
+            </div>
+          </div>
+          <ion-icon name="checkmark-circle" class="check-icon" *ngIf="selectedDistrict === 'all'">
+          </ion-icon>
+        </div>
+
+
+        <!-- Individual District Rows -->
+        <div class="district-row" *ngFor="let d of filteredDistrictsList"
+          [class.selected]="isDistrictSelected(d.district_id)" (click)="selectDistrict(d.district_id)">
+          <div class="dist-left">
+            <span class="dist-code-badge">{{ d.district_code || 'TN' }}</span>
+            <div class="dist-names">
+              <strong>{{ d.district_name }}</strong>
+              <small *ngIf="d.t_district_name">{{ d.t_district_name }}</small>
+            </div>
+          </div>
+          <ion-icon name="checkmark-circle" class="check-icon" *ngIf="isDistrictSelected(d.district_id)">
+          </ion-icon>
+        </div>
+
+        <!-- No Match State -->
+        <div class="empty-district" *ngIf="filteredDistrictsList.length === 0">
+          No district found matching "{{ districtSearchTerm }}"
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
