@@ -1,10 +1,3 @@
-/*************************************************************
- * Name: tnsmart
-*******************************
-Author: Mohammed Rizwan S
-Date:   23/09/2022 *
-**************************************************************/
-
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';

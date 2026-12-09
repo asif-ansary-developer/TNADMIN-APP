@@ -1,5 +1,3 @@
-
-
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/providers/api.service';
@@ -14,35 +12,39 @@ import * as XLSX from 'xlsx';
 export class TicketInboxPage implements OnInit {
   role: string;
   username: string;
-  districtId: string;
 
   // Data & Pagination
   tickets: any[] = [];
+  districtsList: any[] = [];
   loading: boolean = true;
   exporting: boolean = false;
   currentPage: number = 1;
   noMoreData: boolean = false;
 
-  // Category 1: Ticket Scope
+  // Dropdown 1: Ticket Scope
   selectedScope: string = 'all';
   scopeOptions: { label: string; value: string }[] = [];
 
-  // Category 2: Payment Type
+  // Dropdown 2: Payment Type
   selectedPayment: string = 'all'; // 'all' | '1' | '0'
 
-  // Category 3: Status Bucket
-  selectedStatus: string = 'all'; // 'all' | 'new_24h' | 'pending_3d' | 'expired_3d' | 'closed' | 'closure_open' | 'closure_closed'
+  // Dropdown 3: District Wise
+  selectedDistrict: string = 'all'; // 'all' or specific district_id
+
+  // Dropdown 4: Closure Details
+  selectedClosure: string = 'all'; // 'all' | 'closure_open' | 'closure_closed'
+
+  // Quick SLA Status Chips
+  selectedStatus: string = 'all'; // 'all' | 'new_24h' | 'pending_3d' | 'expired_3d' | 'closed'
   statusOptions = [
     { label: 'All', value: 'all' },
-    { label: 'New (<24h)', value: 'new_24h' },
-    { label: 'Pending (3d)', value: 'pending_3d' },
-    { label: 'Expired (>3d)', value: 'expired_3d' },
+    { label: 'New', value: 'new_24h' },
+    { label: 'Pending', value: 'pending_3d' },
+    { label: 'Expired', value: 'expired_3d' },
     { label: 'Closed', value: 'closed' },
-    { label: 'Closure Open', value: 'closure_open' },
-    { label: 'Closure Closed', value: 'closure_closed' },
   ];
 
-  // Category 4: Date & Month Filters
+  // Date & Month Filters
   showFilterDrawer: boolean = false;
   dateFilterMode: 'range' | 'month' = 'range';
   fromDate: string = '';
@@ -74,14 +76,27 @@ export class TicketInboxPage implements OnInit {
   constructor(private api: ApiService, private router: Router) {
     this.role = localStorage.getItem('role') || '';
     this.username = localStorage.getItem('username') || '';
-    this.districtId = localStorage.getItem('district_id') || '';
     this.initRoleScopes();
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.loadDistricts();
+  }
 
   ionViewDidEnter() {
     this.resetAndLoad();
+  }
+
+  // Fetch District List from API (replace method name if your ApiService uses a different name)
+  loadDistricts() {
+    if (typeof (this.api as any).get_districts === 'function') {
+      (this.api as any).get_districts().subscribe({
+        next: (res: any) => {
+          this.districtsList = Array.isArray(res) ? res : res?.data || [];
+        },
+        error: (err: any) => console.error('District list fetch error:', err),
+      });
+    }
   }
 
   initRoleScopes() {
@@ -91,10 +106,9 @@ export class TicketInboxPage implements OnInit {
         { label: 'Raised Tickets', value: 'raised_tickets' },
         { label: 'Assigned Tickets', value: 'assigned_tickets' },
         { label: 'Unassigned', value: 'unassigned_tickets' },
-        { label: 'Payment Involved', value: 'vendor_payment_tickets' },
-        { label: 'District-wise', value: 'district_tickets' },
+
       ];
-      this.selectedScope = 'raised_tickets';
+      this.selectedScope = 'all';
     } else if (this.role === 'ven' || this.role === 'ven_master') {
       this.scopeOptions = [
         { label: 'Assigned Tickets', value: 'assigned_tickets' },
@@ -118,23 +132,50 @@ export class TicketInboxPage implements OnInit {
     }
   }
 
+  onDistrictChange() {
+    if (this.selectedDistrict !== 'all') {
+      this.selectedScope = 'district_tickets';
+    } else if (this.selectedScope === 'district_tickets') {
+      this.selectedScope = this.role === '1' ? 'all' : 'raised_tickets';
+    }
+    this.resetAndLoad();
+  }
+
+  onClosureChange() {
+    // If Closure Open or Closure Closed is picked, reset SLA status pill to 'all' so they don't conflict
+    if (this.selectedClosure !== 'all') {
+      this.selectedStatus = 'all';
+    }
+    this.resetAndLoad();
+  }
+
+  onStatusChipClick(statusVal: string) {
+    this.selectedStatus = statusVal;
+    // Reset Closure dropdown when choosing a specific SLA status pill
+    if (statusVal !== 'all') {
+      this.selectedClosure = 'all';
+    }
+    this.resetAndLoad();
+  }
+
   buildApiParams(skipPagination: boolean = false): any {
+    const activeStatusBucket =
+      this.selectedClosure !== 'all' ? this.selectedClosure : this.selectedStatus;
+
     const params: any = {
       ticket_scope: this.selectedScope,
       payment_type: this.selectedPayment,
-      status_bucket: this.selectedStatus,
+      status_bucket: activeStatusBucket,
     };
 
-    // Identity / Role scoping
+    // Identity scoping (pass r_id when available)
     if (this.username) {
       params.r_id = this.username;
     }
-    if (
-      this.districtId &&
-      this.districtId !== 'null' &&
-      this.districtId !== '0'
-    ) {
-      params.d_id = this.districtId;
+
+    // Pass d_id ONLY when a specific district is selected from the dropdown
+    if (this.selectedDistrict && this.selectedDistrict !== 'all') {
+      params.d_id = this.selectedDistrict;
     }
 
     // Date / Month filtering
@@ -259,7 +300,7 @@ export class TicketInboxPage implements OnInit {
   // --- Full Report Export (all=1 -> Excel / CSV) ---
   downloadReport(format: 'xlsx' | 'csv') {
     this.exporting = true;
-    const params = this.buildApiParams(true); // passes all=1
+    const params = this.buildApiParams(true);
 
     this.api.get_cw_tickets_inbox_data(params).subscribe({
       next: (data: any) => {

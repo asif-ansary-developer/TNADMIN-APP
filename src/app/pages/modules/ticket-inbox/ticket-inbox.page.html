@@ -1,4 +1,4 @@
-<ion-header class="ion-no-border">
+<ion-header class="ion-no-border formal-header">
   <ion-toolbar mode="ios">
     <ion-buttons slot="start">
       <ion-back-button mode="ios" defaultHref="/home"></ion-back-button>
@@ -15,42 +15,85 @@
     </ion-buttons>
   </ion-toolbar>
 
-  <!-- Search & Compact Filter Bar -->
+  <!-- Search & Formal Filter Container -->
   <div class="inbox-toolbar">
-    <ion-searchbar mode="ios" placeholder="Search CWT ID, Station, or Issue..." [value]="searchTerm"
-      (ionInput)="onSearchInput($event)" [debounce]="450" show-clear-button="always">
+    <ion-searchbar mode="md" class="formal-searchbar" placeholder="Search Ticket ID, Station, or Issue..."
+      [value]="searchTerm" (ionInput)="onSearchInput($event)" [debounce]="450" show-clear-button="always">
     </ion-searchbar>
 
-    <!-- Category 1 (Scope) & Category 2 (Payment) Dropdown Row -->
-    <div class="dropdown-row">
-      <div class="select-pill">
-        <ion-icon name="layers-outline"></ion-icon>
-        <ion-select interface="popover" [(ngModel)]="selectedScope" (ionChange)="resetAndLoad()">
-          <ion-select-option *ngFor="let sc of scopeOptions" [value]="sc.value">
-            {{ sc.label }}
-          </ion-select-option>
-        </ion-select>
+    <!-- 4 Formal Filter Dropdowns with Headings & Icons -->
+    <div class="dropdown-grid">
+      <!-- 1. Ticket Scope -->
+      <div class="filter-box">
+        <div class="filter-heading">
+          <ion-icon name="layers-outline"></ion-icon>
+          <span>TICKET SCOPE</span>
+        </div>
+        <div class="select-pill">
+          <ion-select interface="popover" [(ngModel)]="selectedScope" (ionChange)="resetAndLoad()">
+            <ion-select-option *ngFor="let sc of scopeOptions" [value]="sc.value">
+              {{ sc.label }}
+            </ion-select-option>
+          </ion-select>
+        </div>
       </div>
 
-      <div class="select-pill">
-        <ion-icon name="cash-outline"></ion-icon>
-        <ion-select interface="popover" [(ngModel)]="selectedPayment" (ionChange)="resetAndLoad()">
-          <ion-select-option value="all">All Payments</ion-select-option>
-          <ion-select-option value="1">Payment Involved</ion-select-option>
-          <ion-select-option value="0">Non-Payment</ion-select-option>
-        </ion-select>
+      <!-- 2. Payment Type -->
+      <div class="filter-box">
+        <div class="filter-heading">
+          <ion-icon name="wallet-outline"></ion-icon>
+          <span>PAYMENT STATUS</span>
+        </div>
+        <div class="select-pill">
+          <ion-select interface="popover" [(ngModel)]="selectedPayment" (ionChange)="resetAndLoad()">
+            <ion-select-option value="all">All Payments</ion-select-option>
+            <ion-select-option value="1">Payment Involved</ion-select-option>
+            <ion-select-option value="0">Non-Payment</ion-select-option>
+          </ion-select>
+        </div>
+      </div>
+
+      <!-- 3. District Wise -->
+      <div class="filter-box">
+        <div class="filter-heading">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>DISTRICT WISE</span>
+        </div>
+        <div class="select-pill">
+          <ion-select interface="popover" [(ngModel)]="selectedDistrict" (ionChange)="onDistrictChange()">
+            <ion-select-option value="all">All Districts</ion-select-option>
+            <ion-select-option *ngFor="let d of districtsList" [value]="d.district_id || d.id">
+              {{ d.district_name || d.district }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+      </div>
+
+      <!-- 4. Closure Details -->
+      <div class="filter-box">
+        <div class="filter-heading">
+          <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+          <span>CLOSURE DETAILS</span>
+        </div>
+        <div class="select-pill">
+          <ion-select interface="popover" [(ngModel)]="selectedClosure" (ionChange)="onClosureChange()">
+            <ion-select-option value="all">All Closure</ion-select-option>
+            <ion-select-option value="closure_open">Closure Open</ion-select-option>
+            <ion-select-option value="closure_closed">Closure Closed</ion-select-option>
+          </ion-select>
+        </div>
       </div>
     </div>
 
-    <!-- Category 3: Status & Closure Chips -->
+    <!-- Quick SLA Status Tabs -->
     <div class="status-scroll">
       <button *ngFor="let st of statusOptions" [class.active]="selectedStatus === st.value"
-        (click)="selectedStatus = st.value; resetAndLoad()">
+        (click)="onStatusChipClick(st.value)">
         {{ st.label }}
       </button>
     </div>
 
-    <!-- Category 4: Collapsible Date / Month & Export Panel -->
+    <!-- Collapsible Date / Month & Export Drawer -->
     <div class="advanced-panel" *ngIf="showFilterDrawer">
       <div class="mode-switch">
         <button [class.active]="dateFilterMode === 'range'" (click)="dateFilterMode = 'range'">
@@ -64,11 +107,11 @@
       <!-- Date Range Inputs -->
       <div class="date-inputs" *ngIf="dateFilterMode === 'range'">
         <div class="date-field">
-          <label>From Date</label>
+          <label>FROM DATE</label>
           <input type="date" [(ngModel)]="fromDate" />
         </div>
         <div class="date-field">
-          <label>To Date</label>
+          <label>TO DATE</label>
           <input type="date" [(ngModel)]="toDate" />
         </div>
       </div>
@@ -76,14 +119,14 @@
       <!-- Month / Year Inputs -->
       <div class="date-inputs" *ngIf="dateFilterMode === 'month'">
         <div class="date-field">
-          <label>Month</label>
+          <label>MONTH</label>
           <select [(ngModel)]="selectedMonth">
             <option value="">Select Month</option>
             <option *ngFor="let m of monthsList" [value]="m.value">{{ m.name }}</option>
           </select>
         </div>
         <div class="date-field">
-          <label>Year</label>
+          <label>YEAR</label>
           <select [(ngModel)]="selectedYear">
             <option *ngFor="let y of yearsList" [value]="y">{{ y }}</option>
           </select>
@@ -98,12 +141,12 @@
       </div>
 
       <div class="export-strip">
-        <span>Export Filtered Report:</span>
+        <span>Download Report:</span>
         <div class="export-btns">
-          <button (click)="downloadReport('xlsx')" [disabled]="exporting">
-            <ion-icon name="document-outline"></ion-icon> Excel (.xlsx)
+          <button class="btn-xlsx" (click)="downloadReport('xlsx')" [disabled]="exporting">
+            <ion-icon name="document-text-outline"></ion-icon> Excel (.xlsx)
           </button>
-          <button (click)="downloadReport('csv')" [disabled]="exporting">
+          <button class="btn-csv" (click)="downloadReport('csv')" [disabled]="exporting">
             <ion-icon name="grid-outline"></ion-icon> CSV
           </button>
         </div>
@@ -117,8 +160,7 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <!-- Export Progress Bar -->
-  <ion-progress-bar type="indeterminate" *ngIf="exporting"></ion-progress-bar>
+  <ion-progress-bar type="indeterminate" color="primary" *ngIf="exporting"></ion-progress-bar>
 
   <!-- Loading Skeleton -->
   <div *ngIf="loading" class="ion-padding">
@@ -127,12 +169,14 @@
 
   <!-- Empty State -->
   <div class="empty-state" *ngIf="!loading && tickets.length === 0">
-    <ion-icon name="mail-open-outline"></ion-icon>
-    <h4>No Tickets Found</h4>
-    <p>Try changing your scope, status, or date range filters.</p>
+    <div class="empty-icon-wrap">
+      <ion-icon name="folder-open-outline"></ion-icon>
+    </div>
+    <h4>No Tickets Available</h4>
+    <p>No records match the currently selected filters.</p>
   </div>
 
-  <!-- Ticket Cards -->
+  <!-- Formal Ticket Cards -->
   <ng-container *ngIf="!loading">
     <div class="ticket-item-card" [ngClass]="getAgeClass(ticket)" *ngFor="let ticket of tickets"
       (click)="openTicket(ticket)">
@@ -140,7 +184,9 @@
       <div class="tic-top">
         <div class="tic-id-group">
           <span class="tic-id">{{ ticket.t_id }}</span>
-          <span class="pay-badge" *ngIf="ticket.payment_involved == '1'">₹ Payment</span>
+          <span class="pay-badge" *ngIf="ticket.payment_involved == '1'">
+            <ion-icon name="card-outline"></ion-icon> Payment
+          </span>
         </div>
 
         <span class="status-pill" [ngClass]="getAgeClass(ticket)">
@@ -152,42 +198,48 @@
       <p class="tic-desc" *ngIf="ticket.issue">{{ ticket.issue }}</p>
 
       <div class="tic-meta-grid">
-        <div>
-          <span class="lbl">Station:</span>
-          <strong>{{ ticket.station_code }}</strong>
+        <div class="meta-cell">
+          <span class="lbl">Station</span>
+          <strong>{{ ticket.station_code || '—' }}</strong>
         </div>
-        <div>
-          <span class="lbl">District:</span>
-          <strong>{{ ticket.district || 'N/A' }}</strong>
+        <div class="meta-cell">
+          <span class="lbl">District</span>
+          <strong>{{ ticket.district || '—' }}</strong>
         </div>
-        <div>
-          <span class="lbl">Raiser:</span>
-          <strong>{{ ticket.raiser_name || ticket.ticket_owner }}</strong>
+        <div class="meta-cell">
+          <span class="lbl">Raiser</span>
+          <strong>{{ ticket.raiser_name || ticket.ticket_owner || '—' }}</strong>
         </div>
-        <div>
-          <span class="lbl">Resolver:</span>
-          <strong>{{ ticket.resolver || 'Unassigned' }}</strong>
+        <div class="meta-cell">
+          <span class="lbl">Resolver</span>
+          <strong [class.unassigned-txt]="!ticket.resolver || ticket.resolver.includes('unassigned')">
+            {{ (!ticket.resolver || ticket.resolver.includes('unassigned')) ? 'Unassigned' : ticket.resolver }}
+          </strong>
         </div>
       </div>
 
       <div class="tic-footer">
-        <span class="tic-event">
-          {{ ticket.tickets_event || (ticket.threads?.length ? ticket.threads[ticket.threads.length - 1].text : '') }}
-        </span>
+        <div class="tic-event-wrap">
+          <span class="status-dot" [ngClass]="getAgeClass(ticket)"></span>
+          <span class="tic-event">
+            {{ ticket.tickets_event || (ticket.threads?.length ? ticket.threads[ticket.threads.length - 1].text :
+            'Ticket Logged') }}
+          </span>
+        </div>
 
         <div class="tic-right-actions">
           <button class="photo-btn" *ngIf="hasAnyImage(ticket)"
             (click)="$event.stopPropagation(); openImagePreview(ticket)">
             <ion-icon name="image-outline"></ion-icon> Photo
           </button>
-          <span class="tic-date">{{ _moment(ticket.timestamp).format('DD-MM-YY HH:mm') }}</span>
+          <span class="tic-date">{{ _moment(ticket.timestamp).format('DD MMM YYYY, HH:mm') }}</span>
         </div>
       </div>
     </div>
   </ng-container>
 
   <ion-infinite-scroll [disabled]="noMoreData || loading" (ionInfinite)="loadTickets($event)">
-    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Loading more tickets...">
+    <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Fetching records...">
     </ion-infinite-scroll-content>
   </ion-infinite-scroll>
 
@@ -195,18 +247,18 @@
   <ion-modal [isOpen]="!!previewImageSrc" (didDismiss)="previewImageSrc = ''">
     <ng-template>
       <ion-header>
-        <ion-toolbar mode="ios">
-          <ion-title>{{ previewTicketId }} Attachment</ion-title>
+        <ion-toolbar class="navy-toolbar">
+          <ion-title>{{ previewTicketId }} — Attachment</ion-title>
           <ion-buttons slot="end">
-            <ion-button (click)="downloadPreviewImage()">
-              <ion-icon slot="icon-only" name="download-outline"></ion-icon>
-            </ion-button>
-            <ion-button (click)="previewImageSrc = ''">Close</ion-button>
+            <button class="header-action-btn" (click)="downloadPreviewImage()" title="Download Photo">
+              <ion-icon name="download-outline"></ion-icon>
+            </button>
+            <ion-button (click)="previewImageSrc = ''" style="--color: #ffffff; font-weight: 600;">Close</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
 
-      <ion-content class="ion-padding ion-text-center">
+      <ion-content class="ion-padding ion-text-center" style="--background: #f1f5f9;">
         <img [src]="previewImageSrc" class="preview-img" />
       </ion-content>
     </ng-template>
