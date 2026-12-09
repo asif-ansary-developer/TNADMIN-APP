@@ -1273,4 +1273,13 @@ export class ApiService {
       this.base_url + 'index.php/API/Memorandum/damage_type'
     );
   }
+
+
+  // new 
+  get_cw_tickets_inbox_data(params: any) {
+    return this.http.get(
+      `${this.base_url}index.php/Api_mobile/Api_admin/cw_tickets_filtered_get`,
+      { params }
+    );
+  }
 }

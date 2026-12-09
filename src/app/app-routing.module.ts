@@ -160,6 +160,10 @@ const routes: Routes = [
     path: 'signup',
     loadChildren: () => import('./pages/signup/signup.module').then(m => m.SignupPageModule)
   },
+  {
+    path: 'ticket-inbox',
+    loadChildren: () => import('./pages/modules/ticket-inbox/ticket-inbox.module').then(m => m.TicketInboxPageModule)
+  },
 ];
 
 @NgModule({

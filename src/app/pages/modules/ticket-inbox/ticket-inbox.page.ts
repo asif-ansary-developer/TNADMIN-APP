@@ -1,0 +1,376 @@
+
+
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ApiService } from 'src/app/providers/api.service';
+import * as moment from 'moment';
+import * as XLSX from 'xlsx';
+
+@Component({
+  selector: 'app-ticket-inbox',
+  templateUrl: './ticket-inbox.page.html',
+  styleUrls: ['./ticket-inbox.page.scss'],
+})
+export class TicketInboxPage implements OnInit {
+  role: string;
+  username: string;
+  districtId: string;
+
+  // Data & Pagination
+  tickets: any[] = [];
+  loading: boolean = true;
+  exporting: boolean = false;
+  currentPage: number = 1;
+  noMoreData: boolean = false;
+
+  // Category 1: Ticket Scope
+  selectedScope: string = 'all';
+  scopeOptions: { label: string; value: string }[] = [];
+
+  // Category 2: Payment Type
+  selectedPayment: string = 'all'; // 'all' | '1' | '0'
+
+  // Category 3: Status Bucket
+  selectedStatus: string = 'all'; // 'all' | 'new_24h' | 'pending_3d' | 'expired_3d' | 'closed' | 'closure_open' | 'closure_closed'
+  statusOptions = [
+    { label: 'All', value: 'all' },
+    { label: 'New (<24h)', value: 'new_24h' },
+    { label: 'Pending (3d)', value: 'pending_3d' },
+    { label: 'Expired (>3d)', value: 'expired_3d' },
+    { label: 'Closed', value: 'closed' },
+    { label: 'Closure Open', value: 'closure_open' },
+    { label: 'Closure Closed', value: 'closure_closed' },
+  ];
+
+  // Category 4: Date & Month Filters
+  showFilterDrawer: boolean = false;
+  dateFilterMode: 'range' | 'month' = 'range';
+  fromDate: string = '';
+  toDate: string = '';
+  selectedMonth: number | '' = '';
+  selectedYear: number = new Date().getFullYear();
+  monthsList = [
+    { value: 1, name: 'January' },
+    { value: 2, name: 'February' },
+    { value: 3, name: 'March' },
+    { value: 4, name: 'April' },
+    { value: 5, name: 'May' },
+    { value: 6, name: 'June' },
+    { value: 7, name: 'July' },
+    { value: 8, name: 'August' },
+    { value: 9, name: 'September' },
+    { value: 10, name: 'October' },
+    { value: 11, name: 'November' },
+    { value: 12, name: 'December' },
+  ];
+  yearsList: number[] = [2024, 2025, 2026];
+
+  // Search & Image Preview
+  searchTerm: string = '';
+  previewImageSrc: string = '';
+  previewTicketId: string = '';
+  _moment = moment;
+
+  constructor(private api: ApiService, private router: Router) {
+    this.role = localStorage.getItem('role') || '';
+    this.username = localStorage.getItem('username') || '';
+    this.districtId = localStorage.getItem('district_id') || '';
+    this.initRoleScopes();
+  }
+
+  ngOnInit() { }
+
+  ionViewDidEnter() {
+    this.resetAndLoad();
+  }
+
+  initRoleScopes() {
+    if (this.role === '1') {
+      this.scopeOptions = [
+        { label: 'All Tickets', value: 'all' },
+        { label: 'Raised Tickets', value: 'raised_tickets' },
+        { label: 'Assigned Tickets', value: 'assigned_tickets' },
+        { label: 'Unassigned', value: 'unassigned_tickets' },
+        { label: 'Payment Involved', value: 'vendor_payment_tickets' },
+        { label: 'District-wise', value: 'district_tickets' },
+      ];
+      this.selectedScope = 'raised_tickets';
+    } else if (this.role === 'ven' || this.role === 'ven_master') {
+      this.scopeOptions = [
+        { label: 'Assigned Tickets', value: 'assigned_tickets' },
+        { label: 'Payment Involved', value: 'vendor_payment_tickets' },
+        { label: 'Related Tickets', value: 'related_tickets' },
+      ];
+      this.selectedScope = 'assigned_tickets';
+    } else if (this.role === '96') {
+      this.scopeOptions = [
+        { label: 'District Tickets', value: 'district_tickets' },
+        { label: 'Raised Tickets', value: 'raised_tickets' },
+        { label: 'Related Tickets', value: 'related_tickets' },
+      ];
+      this.selectedScope = 'district_tickets';
+    } else {
+      this.scopeOptions = [
+        { label: 'Raised Tickets', value: 'raised_tickets' },
+        { label: 'Related Tickets', value: 'related_tickets' },
+      ];
+      this.selectedScope = 'raised_tickets';
+    }
+  }
+
+  buildApiParams(skipPagination: boolean = false): any {
+    const params: any = {
+      ticket_scope: this.selectedScope,
+      payment_type: this.selectedPayment,
+      status_bucket: this.selectedStatus,
+    };
+
+    // Identity / Role scoping
+    if (this.username) {
+      params.r_id = this.username;
+    }
+    if (
+      this.districtId &&
+      this.districtId !== 'null' &&
+      this.districtId !== '0'
+    ) {
+      params.d_id = this.districtId;
+    }
+
+    // Date / Month filtering
+    if (this.dateFilterMode === 'range') {
+      if (this.fromDate) params.from_date = this.fromDate;
+      if (this.toDate) params.to_date = this.toDate;
+    } else if (this.dateFilterMode === 'month' && this.selectedMonth) {
+      params.month = this.selectedMonth;
+      params.year = this.selectedYear;
+    }
+
+    // Search
+    const keyword = (this.searchTerm || '').trim();
+    if (keyword) {
+      params.search = /^\d+$/.test(keyword) ? 'CWT' + keyword : keyword;
+    }
+
+    // Pagination vs Full Fetch (for Excel/CSV Export)
+    if (skipPagination) {
+      params.all = 1;
+    } else {
+      params.page = this.currentPage;
+    }
+
+    return params;
+  }
+
+  resetAndLoad() {
+    this.tickets = [];
+    this.currentPage = 1;
+    this.noMoreData = false;
+    this.loading = true;
+    this.loadTickets(null);
+  }
+
+  doRefresh(event: any) {
+    this.resetAndLoad();
+    setTimeout(() => event.target.complete(), 500);
+  }
+
+  loadTickets(event: any) {
+    if (this.noMoreData) {
+      if (event) event.target.complete();
+      return;
+    }
+
+    const params = this.buildApiParams(false);
+    this.api.get_cw_tickets_inbox_data(params).subscribe({
+      next: (data: any) => {
+        if (!Array.isArray(data) || data.length === 0) {
+          this.noMoreData = true;
+          this.loading = false;
+          if (event) event.target.complete();
+          return;
+        }
+
+        this.tickets = this.tickets.concat(data);
+        this.currentPage++;
+        this.loading = false;
+        if (event) event.target.complete();
+      },
+      error: (err) => {
+        console.error('Ticket Inbox error:', err);
+        this.loading = false;
+        if (event) event.target.complete();
+      },
+    });
+  }
+
+  onSearchInput(ev: any) {
+    this.searchTerm = ev?.detail?.value || '';
+    this.resetAndLoad();
+  }
+
+  clearDateFilters() {
+    this.fromDate = '';
+    this.toDate = '';
+    this.selectedMonth = '';
+    this.resetAndLoad();
+  }
+
+  get activeDateFilterCount(): number {
+    let count = 0;
+    if (this.dateFilterMode === 'range' && (this.fromDate || this.toDate)) count++;
+    if (this.dateFilterMode === 'month' && this.selectedMonth) count++;
+    return count;
+  }
+
+  // --- Navigation ---
+  openTicket(ticket: any) {
+    const targetRoute =
+      this.role === '1' || this.role === 'ven' || this.role === 'ven_master'
+        ? 'ticket-system/ticket-resolver-action'
+        : 'ticket-system/ticket-raiser-action';
+
+    this.router.navigateByUrl(targetRoute, {
+      state: { ticket_id: ticket['t_id'] },
+    });
+  }
+
+  // --- Image Preview & Download ---
+  hasAnyImage(ticket: any): boolean {
+    return !!(ticket?.image || ticket?.image_before || ticket?.image_after);
+  }
+
+  openImagePreview(ticket: any) {
+    this.previewTicketId = ticket.t_id;
+    this.previewImageSrc =
+      ticket.image || ticket.image_before || ticket.image_after || '';
+  }
+
+  downloadPreviewImage() {
+    if (!this.previewImageSrc) return;
+    const a = document.createElement('a');
+    a.href = this.previewImageSrc;
+    a.download = `${this.previewTicketId}_photo.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // --- Full Report Export (all=1 -> Excel / CSV) ---
+  downloadReport(format: 'xlsx' | 'csv') {
+    this.exporting = true;
+    const params = this.buildApiParams(true); // passes all=1
+
+    this.api.get_cw_tickets_inbox_data(params).subscribe({
+      next: (data: any) => {
+        this.exporting = false;
+        const rows = Array.isArray(data) ? data : [];
+        if (rows.length === 0) {
+          alert('No tickets found for the selected filters.');
+          return;
+        }
+        if (format === 'xlsx') {
+          this.generateExcel(rows);
+        } else {
+          this.generateCsv(rows);
+        }
+      },
+      error: (err) => {
+        console.error('Export failed:', err);
+        this.exporting = false;
+        alert('Unable to download report. Please try again.');
+      },
+    });
+  }
+
+  private mapExportRows(rows: any[]) {
+    return rows.map((t, idx) => {
+      const threads = Array.isArray(t.threads) ? t.threads : [];
+      const closedThread = threads.find((th: any) => Number(th.status) === 100);
+      const lastThread = threads.length ? threads[threads.length - 1] : null;
+
+      return {
+        'S.No': idx + 1,
+        'Ticket ID': t.t_id || '',
+        'District': t.district || '',
+        'Taluk': t.taluk || '',
+        'Station Code': t.station_code || '',
+        'Category': t.difficulty || '',
+        'Issue Description': (t.issue || '').trim(),
+        'Raiser Name': t.raiser_name || t.ticket_owner || '',
+        'Raiser Phone': t.ticket_owner_number || '',
+        'Resolver': t.resolver || 'Unassigned',
+        'Payment Involved': String(t.payment_involved) === '1' ? 'Yes' : 'No',
+        'Current Event': t.tickets_event || '',
+        'SLA Status': this.getLifecycleLabel(t),
+        'Raised Timestamp': t.timestamp || '',
+        'Closed Date': closedThread
+          ? `${closedThread.date} ${closedThread.time || ''}`.trim()
+          : 'Open',
+        'Latest Activity': lastThread ? lastThread.text : '',
+      };
+    });
+  }
+
+  private generateExcel(rawRows: any[]) {
+    const mapped = this.mapExportRows(rawRows);
+    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
+    const wb: XLSX.WorkBook = {
+      Sheets: { 'Tickets Report': ws },
+      SheetNames: ['Tickets Report'],
+    };
+    XLSX.writeFile(
+      wb,
+      `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`
+    );
+  }
+
+  private generateCsv(rawRows: any[]) {
+    const mapped = this.mapExportRows(rawRows);
+    const headers = Object.keys(mapped[0]);
+    const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csvLines = [
+      headers.join(','),
+      ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
+    ];
+    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- UI Display Helpers ---
+  isClosed(ticket: any): boolean {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const last = threads.length ? threads[threads.length - 1] : null;
+    return Number(last?.status) === 100 || Number(ticket?.ticket_status) === 100;
+  }
+
+  getElapsedHours(ticket: any): number {
+    if (!ticket?.timestamp) return 0;
+    const raised = new Date(String(ticket.timestamp).replace(' ', 'T')).getTime();
+    if (isNaN(raised)) return 0;
+    return Math.max(0, Math.floor((Date.now() - raised) / (1000 * 60 * 60)));
+  }
+
+  getAgeClass(ticket: any): string {
+    if (this.isClosed(ticket)) return 'st-closed';
+    const hrs = this.getElapsedHours(ticket);
+    if (hrs >= 72) return 'st-expired';
+    if (hrs >= 24) return 'st-pending';
+    return 'st-new';
+  }
+
+  getLifecycleLabel(ticket: any): string {
+    if (this.isClosed(ticket)) return 'Closed';
+    const hrs = this.getElapsedHours(ticket);
+    if (hrs >= 72) return 'Expired';
+    if (hrs >= 24) return 'Pending';
+    return 'New';
+  }
+}
