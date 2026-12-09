@@ -74,17 +74,19 @@
         </button>
       </div>
 
-      <!-- 4. Closure Details -->
+
+      <!-- 4. Sort By -->
       <div class="filter-box">
         <div class="filter-heading">
-          <ion-icon name="checkmark-done-circle-outline"></ion-icon>
-          <span>CLOSURE DETAILS</span>
+          <ion-icon name="swap-vertical-outline"></ion-icon>
+          <span>SORT BY</span>
         </div>
         <div class="select-pill">
-          <ion-select interface="popover" [(ngModel)]="selectedClosure" (ionChange)="onClosureChange()">
-            <ion-select-option value="all">All Closure</ion-select-option>
-            <ion-select-option value="closure_open">Closure Open</ion-select-option>
-            <ion-select-option value="closure_closed">Closure Closed</ion-select-option>
+          <ion-select interface="popover" [(ngModel)]="selectedSort" (ionChange)="resetAndLoad()">
+            <ion-select-option value="date_desc">Date (Newest First)</ion-select-option>
+            <ion-select-option value="date_asc">Date (Oldest First)</ion-select-option>
+            <ion-select-option value="stationcode_asc">Station Code (A–Z)</ion-select-option>
+            <ion-select-option value="stationcode_desc">Station Code (Z–A)</ion-select-option>
           </ion-select>
         </div>
       </div>

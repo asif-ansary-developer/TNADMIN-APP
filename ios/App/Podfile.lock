@@ -9,9 +9,14 @@ PODS:
     - Capacitor
   - CapacitorClipboard (8.0.0):
     - Capacitor
+  - CapacitorCommunityFileOpener (8.0.1):
+    - Capacitor
   - CapacitorCordova (8.0.0)
   - CapacitorDevice (8.0.0):
     - Capacitor
+  - CapacitorFilesystem (8.1.6):
+    - Capacitor
+    - IONFilesystemLib (= 2.0.1)
   - CapacitorGeolocation (8.0.0):
     - Capacitor
     - IONGeolocationLib (= 2.0.0)
@@ -31,7 +36,7 @@ PODS:
     - Capacitor
   - CapacitorScreenOrientation (8.0.0):
     - Capacitor
-  - CapacitorShare (8.0.0):
+  - CapacitorShare (8.0.3):
     - Capacitor
   - CapacitorSplashScreen (8.0.0):
     - Capacitor
@@ -39,6 +44,7 @@ PODS:
     - Capacitor
   - CordovaPlugins (8.0.2):
     - CapacitorCordova
+  - IONFilesystemLib (2.0.1)
   - IONGeolocationLib (2.0.0)
 
 DEPENDENCIES:
@@ -47,8 +53,10 @@ DEPENDENCIES:
   - "CapacitorBrowser (from `../../node_modules/@capacitor/browser`)"
   - "CapacitorCamera (from `../../node_modules/@capacitor/camera`)"
   - "CapacitorClipboard (from `../../node_modules/@capacitor/clipboard`)"
+  - "CapacitorCommunityFileOpener (from `../../node_modules/@capacitor-community/file-opener`)"
   - "CapacitorCordova (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorDevice (from `../../node_modules/@capacitor/device`)"
+  - "CapacitorFilesystem (from `../../node_modules/@capacitor/filesystem`)"
   - "CapacitorGeolocation (from `../../node_modules/@capacitor/geolocation`)"
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
   - "CapacitorKeyboard (from `../../node_modules/@capacitor/keyboard`)"
@@ -65,6 +73,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - IONFilesystemLib
     - IONGeolocationLib
 
 EXTERNAL SOURCES:
@@ -78,10 +87,14 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/camera"
   CapacitorClipboard:
     :path: "../../node_modules/@capacitor/clipboard"
+  CapacitorCommunityFileOpener:
+    :path: "../../node_modules/@capacitor-community/file-opener"
   CapacitorCordova:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorDevice:
     :path: "../../node_modules/@capacitor/device"
+  CapacitorFilesystem:
+    :path: "../../node_modules/@capacitor/filesystem"
   CapacitorGeolocation:
     :path: "../../node_modules/@capacitor/geolocation"
   CapacitorHaptics:
@@ -115,8 +128,10 @@ SPEC CHECKSUMS:
   CapacitorBrowser: b7d7f05f840fe042e46f6528bb8db853e3058fb2
   CapacitorCamera: 592acb7ab9fb748e2d8571eb03af30ec4e1ace12
   CapacitorClipboard: 61832a3722adc61afed6e0191c8a0e11ba11674d
+  CapacitorCommunityFileOpener: e8e4573db3f83a4d359a82b6d374865c364262bf
   CapacitorCordova: 5dc3912d25ef770a3fe0f431bb65c9fbfa2e92f9
   CapacitorDevice: 9a16fb36a19ff391bf75afbe3cf16f883b3b3aa0
+  CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorGeolocation: 8a405e707de9aff6ac9eca7f408966a370f7ca33
   CapacitorHaptics: 2079d9fa04c5a71e18663b4722323c304c58245c
   CapacitorKeyboard: d7868c079a4d5277a3deca27a10a488fcbbb8b69
@@ -126,12 +141,13 @@ SPEC CHECKSUMS:
   CapacitorPreferences: 443fabe9670226200e595658a87ef0b1566716d4
   CapacitorPushNotifications: 722c1528eabbefd355f47e373a4c6235d01e85e9
   CapacitorScreenOrientation: d962f79e5bcbba4e01e9dc0cd872abf465fb943f
-  CapacitorShare: 12f1d192170cbcf9f108fd675ac8e343761a4638
+  CapacitorShare: 5b5e53347556bee89ae6163ed20b5b3c25fe75f1
   CapacitorSplashScreen: 422880d7117605c30699eb4b21644b62db42e86c
   CapacitorStatusBar: 312e2e67928dfe9514c4a8916a1fd610552f5f35
   CordovaPlugins: e601e885c518684d10b8b951e12a9a924871f297
+  IONFilesystemLib: 306469e4c563f61de82d7bca2bbfed9e64d1b2d2
   IONGeolocationLib: a5e40b54edc2ee9902036eda5aaa41ddf07bb68d
 
-PODFILE CHECKSUM: f551a4b37ace11f1cadc201b194e6c84a1e160e8
+PODFILE CHECKSUM: 8a237f7e1da7a4518815578c62a692b366c68e21
 
 COCOAPODS: 1.16.2

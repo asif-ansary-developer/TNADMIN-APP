@@ -1,15 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/providers/api.service';
 import * as moment from 'moment';
 import * as XLSX from 'xlsx';
+import { IonContent } from '@ionic/angular';
+import { Capacitor } from '@capacitor/core';
+
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { FileOpener } from '@capacitor-community/file-opener';
+
 
 @Component({
   selector: 'app-ticket-inbox',
   templateUrl: './ticket-inbox.page.html',
   styleUrls: ['./ticket-inbox.page.scss'],
 })
+
 export class TicketInboxPage implements OnInit {
+
+  @ViewChild(IonContent) content: IonContent;
   role: string;
   username: string;
 
@@ -38,6 +48,7 @@ export class TicketInboxPage implements OnInit {
 
   // Dropdown 4: Closure Details
   selectedClosure: string = 'all'; // 'all' | 'closure_open' | 'closure_closed'
+  selectedSort: string = 'date_desc';
 
   // Quick SLA Status Chips
   selectedStatus: string = 'all'; // 'all' | 'new_24h' | 'pending_3d' | 'expired_3d' | 'closed'
@@ -146,21 +157,15 @@ export class TicketInboxPage implements OnInit {
 
   onStatusChipClick(statusVal: string) {
     this.selectedStatus = statusVal;
-    // Reset Closure dropdown when choosing a specific SLA status pill
-    if (statusVal !== 'all') {
-      this.selectedClosure = 'all';
-    }
     this.resetAndLoad();
   }
 
   buildApiParams(skipPagination: boolean = false): any {
-    const activeStatusBucket =
-      this.selectedClosure !== 'all' ? this.selectedClosure : this.selectedStatus;
-
     const params: any = {
       ticket_scope: this.selectedScope,
       payment_type: this.selectedPayment,
-      status_bucket: activeStatusBucket,
+      status_bucket: this.selectedStatus,
+      sort: this.selectedSort,
     };
 
     // Identity scoping (pass r_id when available)
@@ -199,6 +204,10 @@ export class TicketInboxPage implements OnInit {
   }
 
   resetAndLoad() {
+
+    if (this.content) {
+      this.content.scrollToTop(300);
+    }
     this.tickets = [];
     this.currentPage = 1;
     this.noMoreData = false;
@@ -300,32 +309,6 @@ export class TicketInboxPage implements OnInit {
     document.body.removeChild(a);
   }
 
-  // --- Full Report Export (all=1 -> Excel / CSV) ---
-  downloadReport(format: 'xlsx' | 'csv') {
-    this.exporting = true;
-    const params = this.buildApiParams(true);
-
-    this.api.get_cw_tickets_inbox_data(params).subscribe({
-      next: (res: any) => {
-        this.exporting = false;
-        const rows = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
-        if (rows.length === 0) {
-          alert('No tickets found for the selected filters.');
-          return;
-        }
-        if (format === 'xlsx') {
-          this.generateExcel(rows);
-        } else {
-          this.generateCsv(rows);
-        }
-      },
-      error: (err) => {
-        console.error('Export failed:', err);
-        this.exporting = false;
-        alert('Unable to download report. Please try again.');
-      },
-    });
-  }
 
   private mapExportRows(rows: any[]) {
     return rows.map((t, idx) => {
@@ -356,37 +339,122 @@ export class TicketInboxPage implements OnInit {
     });
   }
 
-  private generateExcel(rawRows: any[]) {
-    const mapped = this.mapExportRows(rawRows);
-    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
-    const wb: XLSX.WorkBook = {
-      Sheets: { 'Tickets Report': ws },
-      SheetNames: ['Tickets Report'],
-    };
-    XLSX.writeFile(
-      wb,
-      `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`
-    );
-  }
+  // async downloadReport(format: 'xlsx' | 'csv') {
+  //   if (this.content) {
+  //     this.content.scrollToTop(300);
+  //   }
+  //   this.exporting = true;
+  //   const allRows: any[] = [];
+  //   let page = 1;
+  //   let totalExpected = 0;
 
-  private generateCsv(rawRows: any[]) {
-    const mapped = this.mapExportRows(rawRows);
-    const headers = Object.keys(mapped[0]);
-    const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csvLines = [
-      headers.join(','),
-      ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
-    ];
-    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
-      type: 'text/csv;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  //   try {
+  //     while (page <= 50) { // Safety cap so it can never hang
+  //       const params = this.buildApiParams(false);
+  //       params.page = page;
+
+  //       const res: any = await this.api
+  //         .get_cw_tickets_inbox_data(params)
+  //         .toPromise();
+
+  //       const rows = Array.isArray(res)
+  //         ? res
+  //         : Array.isArray(res?.data)
+  //           ? res.data
+  //           : [];
+
+  //       if (res && typeof res.total_count === 'number') {
+  //         totalExpected = res.total_count;
+  //       }
+
+  //       console.log(`Export page ${page}: fetched ${rows.length} rows (total expected: ${totalExpected})`);
+
+  //       if (rows.length === 0) {
+  //         break;
+  //       }
+
+  //       // Prevent duplicate loop if backend returns the same page again
+  //       if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) {
+  //         break;
+  //       }
+
+  //       allRows.push(...rows);
+
+  //       if (totalExpected > 0 && allRows.length >= totalExpected) {
+  //         break;
+  //       }
+
+  //       page++;
+  //     }
+
+  //     if (allRows.length === 0) {
+  //       alert('No tickets found for the selected filters.');
+  //       return;
+  //     }
+
+  //     if (format === 'xlsx') {
+  //       this.generateExcel(allRows);
+  //     } else {
+  //       this.generateCsv(allRows);
+  //     }
+  //   } catch (err) {
+  //     console.error('Export failed:', err);
+  //     alert('Unable to download report. Please try again.');
+  //   } finally {
+  //     this.exporting = false;
+  //   }
+  // }
+
+  // private generateExcel(rawRows: any[]) {
+  //   const mapped = this.mapExportRows(rawRows);
+  //   const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
+  //   const wb: XLSX.WorkBook = {
+  //     Sheets: { 'Tickets Report': ws },
+  //     SheetNames: ['Tickets Report'],
+  //   };
+
+  //   const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`;
+  //   const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  //   const blob = new Blob([wbOut], {
+  //     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //   });
+
+  //   this.triggerBlobDownload(blob, fileName);
+  // }
+
+  // private generateCsv(rawRows: any[]) {
+  //   const mapped = this.mapExportRows(rawRows);
+  //   const headers = Object.keys(mapped[0]);
+  //   const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  //   const csvLines = [
+  //     headers.join(','),
+  //     ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
+  //   ];
+
+  //   const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
+  //   const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
+  //     type: 'text/csv;charset=utf-8;',
+  //   });
+
+  //   this.triggerBlobDownload(blob, fileName);
+  // }
+
+  // private triggerBlobDownload(blob: Blob, fileName: string) {
+  //   console.log('Triggering file save:', fileName, 'Size:', blob.size);
+  //   const url = window.URL.createObjectURL(blob);
+  //   const a = document.createElement('a');
+  //   a.href = url;
+  //   a.download = fileName;
+  //   a.target = '_blank';
+  //   document.body.appendChild(a);
+  //   a.click();
+
+  //   setTimeout(() => {
+  //     document.body.removeChild(a);
+  //     window.URL.revokeObjectURL(url);
+  //   }, 2000);
+  // }
+
 
   // --- UI Display Helpers ---
   isClosed(ticket: any): boolean {
@@ -478,4 +546,169 @@ export class TicketInboxPage implements OnInit {
       this.fromDate = this.toDate;
     }
   }
+
+
+
+
+
+  async downloadReport(format: 'xlsx' | 'csv') {
+    if (this.content) {
+      this.content.scrollToTop(300);
+    }
+    this.exporting = true;
+    const allRows: any[] = [];
+    let page = 1;
+    let totalExpected = 0;
+
+    try {
+      while (page <= 50) {
+        const params = this.buildApiParams(false);
+        params.page = page;
+
+        const res: any = await this.api
+          .get_cw_tickets_inbox_data(params)
+          .toPromise();
+
+        const rows = Array.isArray(res)
+          ? res
+          : Array.isArray(res?.data)
+            ? res.data
+            : [];
+
+        if (res && typeof res.total_count === 'number') {
+          totalExpected = res.total_count;
+        }
+
+        if (rows.length === 0) break;
+        if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) break;
+
+        allRows.push(...rows);
+
+        if (totalExpected > 0 && allRows.length >= totalExpected) break;
+        page++;
+      }
+
+      if (allRows.length === 0) {
+        alert('No tickets found for the selected filters.');
+        return;
+      }
+
+      if (format === 'xlsx') {
+        await this.generateExcel(allRows);
+      } else {
+        await this.generateCsv(allRows);
+      }
+    } catch (err: any) {
+      console.error('Export failed:', err);
+      alert('Export error: ' + (err?.message || JSON.stringify(err)));
+    } finally {
+      this.exporting = false;
+    }
+  }
+
+  private async generateExcel(rawRows: any[]) {
+    const mapped = this.mapExportRows(rawRows);
+    const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
+    const wb: XLSX.WorkBook = {
+      Sheets: { 'Tickets Report': ws },
+      SheetNames: ['Tickets Report'],
+    };
+
+    const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`;
+    const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+    if (Capacitor.isNativePlatform()) {
+      const base64Data = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+      await this.saveAndShareNativeFile(fileName, base64Data, mimeType);
+    } else {
+      const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbOut], { type: mimeType });
+      this.triggerBlobDownload(blob, fileName);
+    }
+  }
+
+  private async generateCsv(rawRows: any[]) {
+    const mapped = this.mapExportRows(rawRows);
+    const headers = Object.keys(mapped[0]);
+    const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csvLines = [
+      headers.join(','),
+      ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
+    ];
+    const csvContent = '\uFEFF' + csvLines.join('\n');
+    const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
+    const mimeType = 'text/csv';
+
+    if (Capacitor.isNativePlatform()) {
+      const base64Data = btoa(unescape(encodeURIComponent(csvContent)));
+      await this.saveAndShareNativeFile(fileName, base64Data, mimeType);
+    } else {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      this.triggerBlobDownload(blob, fileName);
+    }
+  }
+
+  private async saveAndShareNativeFile(
+    fileName: string,
+    base64Data: string,
+    mimeType: string
+  ) {
+    const platform = Capacitor.getPlatform();
+
+    if (platform === 'android') {
+      // Directory.Documents works on Android 7 through Android 15 without storage permission errors
+      const saved = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+
+      try {
+        await FileOpener.open({
+          filePath: saved.uri,
+          contentType: mimeType,
+          openWithDefault: false,
+        });
+      } catch (openErr) {
+        console.warn('FileOpener failed, opening Share sheet:', openErr);
+        await Share.share({
+          title: fileName,
+          url: saved.uri,
+          dialogTitle: 'Open or Save Report',
+        });
+      }
+    } else {
+      const saved = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+
+      try {
+        await Share.share({
+          title: fileName,
+          url: saved.uri,
+          dialogTitle: 'Save or Open Report',
+        });
+      } catch (shareErr) {
+        console.log('Share sheet closed:', shareErr);
+      }
+    }
+  }
+  private triggerBlobDownload(blob: Blob, fileName: string) {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+
+    setTimeout(() => {
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }, 2000);
+  }
+
 }
