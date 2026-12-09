@@ -1,25 +1,33 @@
 <ion-header class="ion-no-border formal-header">
-  <ion-toolbar mode="ios">
+  <ion-toolbar mode="ios" class="main-inbox-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button mode="ios" defaultHref="/home"></ion-back-button>
+      <ion-back-button mode="ios" defaultHref="/home" text=""></ion-back-button>
     </ion-buttons>
     <ion-title>Ticket Inbox</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="showFilterDrawer = !showFilterDrawer" class="filter-toggle-btn">
-        <ion-icon slot="icon-only" name="options-outline"></ion-icon>
-        <span class="filter-dot" *ngIf="activeDateFilterCount > 0"></span>
-      </ion-button>
-      <ion-button (click)="downloadReport('xlsx')" [disabled]="exporting" title="Download Excel">
-        <ion-icon slot="icon-only" name="download-outline"></ion-icon>
-      </ion-button>
+    <ion-buttons slot="end" class="header-pill-group">
+      <button type="button" class="mini-pill-btn filter-pill" [class.is-active]="activeDateFilterCount > 0"
+        (click)="showFilterDrawer = !showFilterDrawer">
+        <ion-icon [name]="activeDateFilterCount > 0 ? 'funnel' : 'funnel-outline'"></ion-icon>
+        <span>Filter</span>
+        <span class="mini-count" *ngIf="activeDateFilterCount > 0">{{ activeDateFilterCount }}</span>
+      </button>
     </ion-buttons>
   </ion-toolbar>
 
   <!-- Search & Formal Filter Container -->
   <div class="inbox-toolbar">
-    <ion-searchbar mode="md" class="formal-searchbar" placeholder="Search Ticket ID, Station, or Issue..."
-      [value]="searchTerm" (ionInput)="onSearchInput($event)" [debounce]="450" show-clear-button="always">
-    </ion-searchbar>
+    <!-- 4:1 Searchbar + Export Button Row -->
+    <div class="search-export-row">
+      <ion-searchbar mode="md" class="formal-searchbar" placeholder="Search Tickets..." [value]="searchTerm"
+        (ionInput)="onSearchInput($event)" [debounce]="450" show-clear-button="always">
+      </ion-searchbar>
+
+      <button type="button" class="search-export-btn" (click)="downloadReport('xlsx')" [disabled]="exporting"
+        title="Download Excel">
+        <ion-icon name="cloud-download-outline"></ion-icon>
+        <span>Export</span>
+      </button>
+    </div>
 
     <!-- 4 Formal Filter Dropdowns with Headings & Icons -->
     <div class="dropdown-grid">
@@ -101,15 +109,25 @@
         </button>
       </div>
 
+
       <!-- Date Range Inputs -->
       <div class="date-inputs" *ngIf="dateFilterMode === 'range'">
         <div class="date-field">
           <label>FROM DATE</label>
-          <input type="date" [(ngModel)]="fromDate" />
+          <div class="date-input-wrap" [class.is-empty]="!fromDate">
+            <span class="date-placeholder" *ngIf="!fromDate">Select date</span>
+            <input type="date" [(ngModel)]="fromDate" [max]="toDate || todayDate" (change)="onFromDateChange()" />
+            <ion-icon name="calendar-outline" class="date-cal-icon"></ion-icon>
+          </div>
         </div>
+
         <div class="date-field">
           <label>TO DATE</label>
-          <input type="date" [(ngModel)]="toDate" />
+          <div class="date-input-wrap" [class.is-empty]="!toDate">
+            <span class="date-placeholder" *ngIf="!toDate">Select date</span>
+            <input type="date" [(ngModel)]="toDate" [min]="fromDate" [max]="todayDate" (change)="onToDateChange()" />
+            <ion-icon name="calendar-outline" class="date-cal-icon"></ion-icon>
+          </div>
         </div>
       </div>
 
@@ -240,23 +258,32 @@
     </ion-infinite-scroll-content>
   </ion-infinite-scroll>
 
+
   <!-- Image Preview & Download Modal -->
-  <ion-modal [isOpen]="!!previewImageSrc" (didDismiss)="previewImageSrc = ''">
+  <ion-modal [isOpen]="!!previewImageSrc" (didDismiss)="previewImageSrc = ''" class="photo-preview-modal">
     <ng-template>
-      <ion-header>
-        <ion-toolbar class="navy-toolbar">
-          <ion-title>{{ previewTicketId }} — Attachment</ion-title>
+      <ion-header class="ion-no-border">
+        <ion-toolbar mode="ios" class="photo-toolbar">
+          <ion-title>{{ previewTicketId }} — Photo</ion-title>
           <ion-buttons slot="end">
-            <button class="header-action-btn" (click)="downloadPreviewImage()" title="Download Photo">
-              <ion-icon name="download-outline"></ion-icon>
+
+            <button type="button" class="header-action-btn close-pill-btn" (click)="previewImageSrc = ''">
+              Close
             </button>
-            <ion-button (click)="previewImageSrc = ''" style="--color: #ffffff; font-weight: 600;">Close</ion-button>
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
 
-      <ion-content class="ion-padding ion-text-center" style="--background: #f1f5f9;">
-        <img [src]="previewImageSrc" class="preview-img" />
+      <ion-content class="preview-modal-bg">
+        <div class="preview-stage">
+          <div class="preview-frame">
+            <img [src]="previewImageSrc" [alt]="previewTicketId" class="preview-img" />
+          </div>
+          <button type="button" class="preview-dl-bar" (click)="downloadPreviewImage()">
+            <ion-icon name="download-outline"></ion-icon>
+            <span>Download Attachment</span>
+          </button>
+        </div>
       </ion-content>
     </ng-template>
   </ion-modal>

@@ -20,7 +20,9 @@ export class TicketInboxPage implements OnInit {
   exporting: boolean = false;
   currentPage: number = 1;
   noMoreData: boolean = false;
+  totalCount: number = 0;
 
+  todayDate: string = moment().format('YYYY-MM-DD');
   showDistrictModal: boolean = false;
   districtSearchTerm: string = '';
 
@@ -217,22 +219,26 @@ export class TicketInboxPage implements OnInit {
 
     const params = this.buildApiParams(false);
     this.api.get_cw_tickets_inbox_data(params).subscribe({
-      next: (data: any) => {
-        if (!Array.isArray(data) || data.length === 0) {
+      next: (res: any) => {
+        const rows = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
+        if (res && typeof res.total_count === 'number') {
+          this.totalCount = res.total_count;
+        }
+
+        if (rows.length === 0) {
           this.noMoreData = true;
           this.loading = false;
           if (event) event.target.complete();
           return;
         }
 
-        this.tickets = this.tickets.concat(data);
+        this.tickets = this.tickets.concat(rows);
         this.currentPage++;
         this.loading = false;
-        if (event) event.target.complete();
-      },
-      error: (err) => {
-        console.error('Ticket Inbox error:', err);
-        this.loading = false;
+
+        if (this.totalCount > 0 && this.tickets.length >= this.totalCount) {
+          this.noMoreData = true;
+        }
         if (event) event.target.complete();
       },
     });
@@ -300,9 +306,9 @@ export class TicketInboxPage implements OnInit {
     const params = this.buildApiParams(true);
 
     this.api.get_cw_tickets_inbox_data(params).subscribe({
-      next: (data: any) => {
+      next: (res: any) => {
         this.exporting = false;
-        const rows = Array.isArray(data) ? data : [];
+        const rows = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
         if (rows.length === 0) {
           alert('No tickets found for the selected filters.');
           return;
@@ -457,5 +463,19 @@ export class TicketInboxPage implements OnInit {
     this.selectedDistrict = String(districtId);
     this.showDistrictModal = false;
     this.onDistrictChange();
+  }
+
+  onFromDateChange() {
+    // If user picks a From Date after the existing To Date, automatically align To Date
+    if (this.fromDate && this.toDate && this.fromDate > this.toDate) {
+      this.toDate = this.fromDate;
+    }
+  }
+
+  onToDateChange() {
+    // If user picks a To Date earlier than From Date, automatically align From Date
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      this.fromDate = this.toDate;
+    }
   }
 }
