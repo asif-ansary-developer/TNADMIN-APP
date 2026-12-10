@@ -3,12 +3,15 @@ import { Router } from '@angular/router';
 import { ApiService } from 'src/app/providers/api.service';
 import * as moment from 'moment';
 import * as XLSX from 'xlsx';
-import { IonContent } from '@ionic/angular';
+import { ActionSheetController, IonContent, LoadingController } from '@ionic/angular';
 import { Capacitor } from '@capacitor/core';
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { FileOpener } from '@capacitor-community/file-opener';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { finalize, forkJoin, Subscription } from 'rxjs';
 
 
 @Component({
@@ -36,6 +39,8 @@ export class TicketInboxPage implements OnInit {
   showDistrictModal: boolean = false;
   districtSearchTerm: string = '';
 
+  showExportModal: boolean = false;
+  private activeLoadSub?: Subscription;
   // Dropdown 1: Ticket Scope
   selectedScope: string = 'all';
   scopeOptions: { label: string; value: string }[] = [];
@@ -52,12 +57,12 @@ export class TicketInboxPage implements OnInit {
 
   // Quick SLA Status Chips
   selectedStatus: string = 'all'; // 'all' | 'new_24h' | 'pending_3d' | 'expired_3d' | 'closed'
-  statusOptions = [
-    { label: 'All', value: 'all' },
-    { label: 'New', value: 'new_24h' },
-    { label: 'Pending', value: 'pending_3d' },
-    { label: 'Expired', value: 'expired_3d' },
-    { label: 'Closed', value: 'closed' },
+  statusOptions: { label: string; value: string; count: number | null }[] = [
+    { label: 'All', value: 'all', count: null },
+    { label: 'New', value: 'new_24h', count: null },
+    { label: 'Pending', value: 'pending_3d', count: null },
+    { label: 'Expired', value: 'expired_3d', count: null },
+    { label: 'Closed', value: 'closed', count: null },
   ];
 
   // Date & Month Filters
@@ -89,9 +94,14 @@ export class TicketInboxPage implements OnInit {
   previewTicketId: string = '';
   _moment = moment;
 
-  constructor(private api: ApiService, private router: Router) {
+  constructor(private api: ApiService,
+    private router: Router,
+    private actionSheetCtrl: ActionSheetController,
+    private loadingCtrl: LoadingController
+  ) {
     this.role = localStorage.getItem('role') || '';
     this.username = localStorage.getItem('username') || '';
+
     this.initRoleScopes();
   }
 
@@ -155,10 +165,7 @@ export class TicketInboxPage implements OnInit {
     this.resetAndLoad();
   }
 
-  onStatusChipClick(statusVal: string) {
-    this.selectedStatus = statusVal;
-    this.resetAndLoad();
-  }
+
 
   buildApiParams(skipPagination: boolean = false): any {
     const params: any = {
@@ -203,55 +210,59 @@ export class TicketInboxPage implements OnInit {
     return params;
   }
 
-  resetAndLoad() {
 
-    if (this.content) {
-      this.content.scrollToTop(300);
-    }
-    this.tickets = [];
-    this.currentPage = 1;
-    this.noMoreData = false;
-    this.loading = true;
-    this.loadTickets(null);
+
+  async loadStatusCounts() {
+    const loader = await this.loadingCtrl.create({
+      message: 'Updating counts...',
+      spinner: 'crescent',
+      backdropDismiss: false,
+    });
+    await loader.present();
+
+    const requests: any = {};
+
+    this.statusOptions.forEach((st) => {
+      const params = this.buildApiParams(false);
+      params.status_bucket = st.value;
+      params.page = 1;
+      requests[st.value] = this.api.get_cw_tickets_inbox_data(params);
+    });
+
+    forkJoin(requests)
+      .pipe(
+        finalize(() => {
+          loader.dismiss();
+        })
+      )
+      .subscribe({
+        next: (results: any) => {
+          this.statusOptions.forEach((st) => {
+            const res = results[st.value];
+            if (res && typeof res.total_count === 'number') {
+              st.count = res.total_count;
+            } else {
+              const rows = Array.isArray(res)
+                ? res
+                : Array.isArray(res?.data)
+                  ? res.data
+                  : [];
+              st.count = rows.length;
+            }
+          });
+        },
+        error: (err) => {
+          console.error('Failed to load status counts:', err);
+        },
+      });
   }
+
 
   doRefresh(event: any) {
     this.resetAndLoad();
     setTimeout(() => event.target.complete(), 500);
   }
 
-  loadTickets(event: any) {
-    if (this.noMoreData) {
-      if (event) event.target.complete();
-      return;
-    }
-
-    const params = this.buildApiParams(false);
-    this.api.get_cw_tickets_inbox_data(params).subscribe({
-      next: (res: any) => {
-        const rows = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
-        if (res && typeof res.total_count === 'number') {
-          this.totalCount = res.total_count;
-        }
-
-        if (rows.length === 0) {
-          this.noMoreData = true;
-          this.loading = false;
-          if (event) event.target.complete();
-          return;
-        }
-
-        this.tickets = this.tickets.concat(rows);
-        this.currentPage++;
-        this.loading = false;
-
-        if (this.totalCount > 0 && this.tickets.length >= this.totalCount) {
-          this.noMoreData = true;
-        }
-        if (event) event.target.complete();
-      },
-    });
-  }
 
 
   isDistrictSelected(districtId: any): boolean {
@@ -311,6 +322,11 @@ export class TicketInboxPage implements OnInit {
 
 
   private mapExportRows(rows: any[]) {
+    const fallbackDistrict =
+      this.selectedDistrict && this.selectedDistrict !== 'all'
+        ? this.selectedDistrictLabel
+        : '';
+
     return rows.map((t, idx) => {
       const threads = Array.isArray(t.threads) ? t.threads : [];
       const closedThread = threads.find((th: any) => Number(th.status) === 100);
@@ -339,124 +355,7 @@ export class TicketInboxPage implements OnInit {
     });
   }
 
-  // async downloadReport(format: 'xlsx' | 'csv') {
-  //   if (this.content) {
-  //     this.content.scrollToTop(300);
-  //   }
-  //   this.exporting = true;
-  //   const allRows: any[] = [];
-  //   let page = 1;
-  //   let totalExpected = 0;
 
-  //   try {
-  //     while (page <= 50) { // Safety cap so it can never hang
-  //       const params = this.buildApiParams(false);
-  //       params.page = page;
-
-  //       const res: any = await this.api
-  //         .get_cw_tickets_inbox_data(params)
-  //         .toPromise();
-
-  //       const rows = Array.isArray(res)
-  //         ? res
-  //         : Array.isArray(res?.data)
-  //           ? res.data
-  //           : [];
-
-  //       if (res && typeof res.total_count === 'number') {
-  //         totalExpected = res.total_count;
-  //       }
-
-  //       console.log(`Export page ${page}: fetched ${rows.length} rows (total expected: ${totalExpected})`);
-
-  //       if (rows.length === 0) {
-  //         break;
-  //       }
-
-  //       // Prevent duplicate loop if backend returns the same page again
-  //       if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) {
-  //         break;
-  //       }
-
-  //       allRows.push(...rows);
-
-  //       if (totalExpected > 0 && allRows.length >= totalExpected) {
-  //         break;
-  //       }
-
-  //       page++;
-  //     }
-
-  //     if (allRows.length === 0) {
-  //       alert('No tickets found for the selected filters.');
-  //       return;
-  //     }
-
-  //     if (format === 'xlsx') {
-  //       this.generateExcel(allRows);
-  //     } else {
-  //       this.generateCsv(allRows);
-  //     }
-  //   } catch (err) {
-  //     console.error('Export failed:', err);
-  //     alert('Unable to download report. Please try again.');
-  //   } finally {
-  //     this.exporting = false;
-  //   }
-  // }
-
-  // private generateExcel(rawRows: any[]) {
-  //   const mapped = this.mapExportRows(rawRows);
-  //   const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
-  //   const wb: XLSX.WorkBook = {
-  //     Sheets: { 'Tickets Report': ws },
-  //     SheetNames: ['Tickets Report'],
-  //   };
-
-  //   const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`;
-  //   const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  //   const blob = new Blob([wbOut], {
-  //     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  //   });
-
-  //   this.triggerBlobDownload(blob, fileName);
-  // }
-
-  // private generateCsv(rawRows: any[]) {
-  //   const mapped = this.mapExportRows(rawRows);
-  //   const headers = Object.keys(mapped[0]);
-  //   const escape = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  //   const csvLines = [
-  //     headers.join(','),
-  //     ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
-  //   ];
-
-  //   const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
-  //   const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
-  //     type: 'text/csv;charset=utf-8;',
-  //   });
-
-  //   this.triggerBlobDownload(blob, fileName);
-  // }
-
-  // private triggerBlobDownload(blob: Blob, fileName: string) {
-  //   console.log('Triggering file save:', fileName, 'Size:', blob.size);
-  //   const url = window.URL.createObjectURL(blob);
-  //   const a = document.createElement('a');
-  //   a.href = url;
-  //   a.download = fileName;
-  //   a.target = '_blank';
-  //   document.body.appendChild(a);
-  //   a.click();
-
-  //   setTimeout(() => {
-  //     document.body.removeChild(a);
-  //     window.URL.revokeObjectURL(url);
-  //   }, 2000);
-  // }
-
-
-  // --- UI Display Helpers ---
   isClosed(ticket: any): boolean {
     const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
     const last = threads.length ? threads[threads.length - 1] : null;
@@ -533,6 +432,12 @@ export class TicketInboxPage implements OnInit {
     this.onDistrictChange();
   }
 
+  ionViewWillLeave() {
+    if (this.activeLoadSub) {
+      this.activeLoadSub.unsubscribe();
+    }
+  }
+
   onFromDateChange() {
     // If user picks a From Date after the existing To Date, automatically align To Date
     if (this.fromDate && this.toDate && this.fromDate > this.toDate) {
@@ -551,7 +456,7 @@ export class TicketInboxPage implements OnInit {
 
 
 
-  async downloadReport(format: 'xlsx' | 'csv') {
+  async downloadReport(format: 'xlsx' | 'csv' | 'pdf') {
     if (this.content) {
       this.content.scrollToTop(300);
     }
@@ -595,17 +500,86 @@ export class TicketInboxPage implements OnInit {
 
       if (format === 'xlsx') {
         await this.generateExcel(allRows);
-      } else {
+      } else if (format === 'csv') {
         await this.generateCsv(allRows);
+      } else {
+        await this.generatePdf(allRows);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Export failed:', err);
-      alert('Export error: ' + (err?.message || JSON.stringify(err)));
+      alert('Unable to download report. Please try again.');
     } finally {
       this.exporting = false;
     }
   }
 
+
+  private async generatePdf(rawRows: any[]) {
+    const mapped = this.mapExportRows(rawRows);
+    const headers = Object.keys(mapped[0]);
+    const body = mapped.map((row: any) => headers.map((h) => String(row[h] ?? '')));
+
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'pt',
+      format: 'a4',
+    });
+
+    // Report Header
+    doc.setFontSize(13);
+
+
+    const districtPrefix =
+      this.selectedDistrict && this.selectedDistrict !== 'all'
+        ? `${this.selectedDistrictLabel} - `
+        : '';
+
+    doc.text(
+      `TN-SMART Tickets Report (${districtPrefix + this.selectedScope.toUpperCase()})`,
+      28,
+      28
+    );
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(
+      `Generated: ${moment().format('DD MMM YYYY, HH:mm')}  |  Total Records: ${mapped.length}`,
+      28,
+      42
+    );
+
+    autoTable(doc, {
+      head: [headers],
+      body: body,
+      startY: 52,
+      margin: { left: 20, right: 20 },
+      styles: {
+        fontSize: 6.5,
+        cellPadding: 3,
+        overflow: 'linebreak',
+      },
+      headStyles: {
+        fillColor: [26, 54, 93],
+        textColor: 255,
+        fontStyle: 'bold',
+      },
+      alternateRowStyles: {
+        fillColor: [245, 247, 250],
+      },
+    });
+
+    const fileName = this.buildReportFileName('pdf');
+    const mimeType = 'application/pdf';
+
+    if (Capacitor.isNativePlatform()) {
+      // Extract pure Base64 string from jsPDF data URI
+      const dataUri = doc.output('datauristring');
+      const base64Data = dataUri.split(',')[1];
+      await this.saveAndShareNativeFile(fileName, base64Data, mimeType);
+    } else {
+      const pdfBlob = doc.output('blob');
+      this.triggerBlobDownload(pdfBlob, fileName);
+    }
+  }
   private async generateExcel(rawRows: any[]) {
     const mapped = this.mapExportRows(rawRows);
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(mapped);
@@ -614,7 +588,7 @@ export class TicketInboxPage implements OnInit {
       SheetNames: ['Tickets Report'],
     };
 
-    const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.xlsx`;
+    const fileName = this.buildReportFileName('xlsx');
     const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
     if (Capacitor.isNativePlatform()) {
@@ -636,7 +610,7 @@ export class TicketInboxPage implements OnInit {
       ...mapped.map((row: any) => headers.map((h) => escape(row[h])).join(',')),
     ];
     const csvContent = '\uFEFF' + csvLines.join('\n');
-    const fileName = `TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.csv`;
+    const fileName = this.buildReportFileName('csv');
     const mimeType = 'text/csv';
 
     if (Capacitor.isNativePlatform()) {
@@ -711,4 +685,170 @@ export class TicketInboxPage implements OnInit {
     }, 2000);
   }
 
+  private buildReportFileName(ext: 'xlsx' | 'csv' | 'pdf'): string {
+    const hasDistrict =
+      this.selectedDistrict && this.selectedDistrict !== 'all';
+
+    // Clean district name so spaces/slashes don't break Android/iOS file paths
+    const districtPrefix = hasDistrict
+      ? `${this.selectedDistrictLabel.trim().replace(/[^a-zA-Z0-9]+/g, '_')}_`
+      : '';
+
+    return `${districtPrefix}TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.${ext}`;
+  }
+  openExportOptions() {
+    if (this.exporting) return;
+    this.showExportModal = true;
+  }
+
+  selectExportFormat(format: 'xlsx' | 'pdf') {
+    this.showExportModal = false;
+    this.downloadReport(format);
+  }
+
+  onStatusChipClick(statusVal: string) {
+    this.selectedStatus = statusVal;
+    // Always cancel any running tab request and load the newly clicked tab
+    this.resetAndLoad(false);
+  }
+
+  resetAndLoad(reloadCounts: boolean = true) {
+    // 1. Cancel the previous tab's in-flight HTTP request immediately
+    if (this.activeLoadSub) {
+      this.activeLoadSub.unsubscribe();
+    }
+
+    if (this.content) {
+      this.content.scrollToTop(300);
+    }
+    this.tickets = [];
+    this.currentPage = 1;
+    this.noMoreData = false;
+    this.loading = true;
+
+    const requestedBucket = this.selectedStatus;
+
+    if (!reloadCounts) {
+      this.loadTickets(null);
+      return;
+    }
+
+    const requests: any = {};
+    this.statusOptions.forEach((st) => {
+      const params = this.buildApiParams(false);
+      params.status_bucket = st.value;
+      params.page = 1;
+      requests[st.value] = this.api.get_cw_tickets_inbox_data(params);
+    });
+
+    this.activeLoadSub = forkJoin(requests).subscribe({
+      next: (results: any) => {
+        if (this.selectedStatus !== requestedBucket) return;
+
+        this.statusOptions.forEach((st) => {
+          const res = results[st.value];
+          if (res && typeof res.total_count === 'number') {
+            st.count = res.total_count;
+          } else {
+            const list = Array.isArray(res)
+              ? res
+              : Array.isArray(res?.data)
+                ? res.data
+                : [];
+            st.count = list.length;
+          }
+        });
+
+        const activeRes = results[requestedBucket];
+        const rows = Array.isArray(activeRes)
+          ? activeRes
+          : Array.isArray(activeRes?.data)
+            ? activeRes.data
+            : [];
+
+        if (activeRes && typeof activeRes.total_count === 'number') {
+          this.totalCount = activeRes.total_count;
+        }
+
+        this.tickets = rows;
+        this.currentPage = 2;
+        if (
+          rows.length === 0 ||
+          (this.totalCount > 0 && this.tickets.length >= this.totalCount)
+        ) {
+          this.noMoreData = true;
+        }
+
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Failed to load inbox data:', err);
+        this.loading = false;
+      },
+    });
+  }
+
+  loadTickets(event: any) {
+    // Block infinite scroll from firing while a tab switch is loading
+    if (this.noMoreData || (this.loading && event)) {
+      if (event) event.target.complete();
+      return;
+    }
+
+    if (!event && this.activeLoadSub) {
+      this.activeLoadSub.unsubscribe();
+    }
+
+    const requestedBucket = this.selectedStatus;
+    const params = this.buildApiParams(false);
+
+    const sub = this.api.get_cw_tickets_inbox_data(params).subscribe({
+      next: (res: any) => {
+        // Ignore stale response if user clicked another tab while this was loading
+        if (this.selectedStatus !== requestedBucket) {
+          if (event) event.target.complete();
+          return;
+        }
+
+        const rows = Array.isArray(res)
+          ? res
+          : Array.isArray(res?.data)
+            ? res.data
+            : [];
+        if (res && typeof res.total_count === 'number') {
+          this.totalCount = res.total_count;
+        }
+
+        if (rows.length === 0) {
+          this.noMoreData = true;
+          this.loading = false;
+          if (event) event.target.complete();
+          return;
+        }
+
+        this.tickets = this.tickets.concat(rows);
+        this.currentPage++;
+        this.loading = false;
+
+        if (this.totalCount > 0 && this.tickets.length >= this.totalCount) {
+          this.noMoreData = true;
+        }
+        if (event) event.target.complete();
+      },
+      error: () => {
+        this.loading = false;
+        if (event) event.target.complete();
+      },
+    });
+
+    if (!event) {
+      this.activeLoadSub = sub;
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.activeLoadSub) {
+      this.activeLoadSub.unsubscribe();
+    }
+  }
 }
