@@ -124,7 +124,7 @@ export class TicketInboxPage implements OnInit {
         { label: 'Raised Tickets', value: 'raised_tickets' },
         { label: 'Assigned Tickets', value: 'assigned_tickets' },
         { label: 'Unassigned Tickets', value: 'unassigned_tickets' },
-        { label: 'Closure Tickets', value: 'district_tickets' },
+        { label: 'Closure Tickets', value: 'closure_tickets' },
       ];
       this.selectedScope = 'all';
     } else if (this.role === 'ven') {
