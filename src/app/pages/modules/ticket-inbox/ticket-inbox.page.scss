@@ -1617,3 +1617,19 @@ ion-modal.export-sheet-modal {
         }
     }
 }
+
+.select-pill.is-locked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f5f9;
+    color: #475569;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.9;
+
+    .caret-icon {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+}

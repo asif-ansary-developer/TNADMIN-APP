@@ -293,7 +293,7 @@
           </ion-card>
         </ion-col>
 
-        <ion-col size="6">
+        <ion-col size="6" *ngIf="_role !=='ven_master'">
           <ion-card class="btn-card" (click)="route('ticket-inbox')">
             <div>
 

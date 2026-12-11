@@ -52,12 +52,20 @@
           <ion-icon name="wallet-outline"></ion-icon>
           <span>PAYMENT STATUS</span>
         </div>
-        <div class="select-pill">
+
+        <!-- Role 1: Selectable 3 categories -->
+        <div class="select-pill" *ngIf="role === '1'">
           <ion-select interface="popover" [(ngModel)]="selectedPayment" (ionChange)="resetAndLoad()">
             <ion-select-option value="all">All Payments</ion-select-option>
             <ion-select-option value="1">Payment Involved</ion-select-option>
             <ion-select-option value="0">Non-Payment</ion-select-option>
           </ion-select>
+        </div>
+
+        <!-- Non-Role 1: Unselectable fixed Payment Involved tag -->
+        <div class="select-pill is-locked" *ngIf="role !== '1'">
+          <span class="trigger-text">Payment Involved</span>
+          <ion-icon name="lock-closed-outline" class="caret-icon"></ion-icon>
         </div>
       </div>
 

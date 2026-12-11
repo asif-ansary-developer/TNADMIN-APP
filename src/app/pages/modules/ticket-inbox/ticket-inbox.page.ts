@@ -107,6 +107,7 @@ export class TicketInboxPage implements OnInit {
 
   ngOnInit() {
     this.loadDistricts();
+
   }
 
   ionViewDidEnter() {
@@ -117,6 +118,7 @@ export class TicketInboxPage implements OnInit {
 
   initRoleScopes() {
     if (this.role === '1') {
+      this.selectedPayment = 'all';
       this.scopeOptions = [
         { label: 'All Tickets', value: 'all' },
         { label: 'Raised Tickets', value: 'raised_tickets' },
@@ -125,14 +127,17 @@ export class TicketInboxPage implements OnInit {
         { label: 'Closure Tickets', value: 'district_tickets' },
       ];
       this.selectedScope = 'all';
-    } else if (this.role === 'ven' || this.role === 'ven_master') {
+    } else if (this.role === 'ven') {
+      this.selectedPayment = '1';
       this.scopeOptions = [
-        { label: 'Assigned Tickets', value: 'assigned_tickets' },
-        { label: 'Payment Involved', value: 'vendor_payment_tickets' },
         { label: 'Related Tickets', value: 'related_tickets' },
+        { label: 'Assigned Tickets', value: 'assigned_tickets' },
+        { label: 'Raised Tickets', value: 'raised_tickets' },
+
       ];
-      this.selectedScope = 'assigned_tickets';
+      this.selectedScope = 'related_tickets';
     } else if (this.role === '96') {
+      this.selectedPayment = '1';
       this.scopeOptions = [
         { label: 'District Tickets', value: 'district_tickets' },
         { label: 'Raised Tickets', value: 'raised_tickets' },
@@ -140,6 +145,7 @@ export class TicketInboxPage implements OnInit {
       ];
       this.selectedScope = 'district_tickets';
     } else {
+      this.selectedPayment = '1';
       this.scopeOptions = [
         { label: 'Raised Tickets', value: 'raised_tickets' },
         { label: 'Related Tickets', value: 'related_tickets' },
@@ -851,4 +857,6 @@ export class TicketInboxPage implements OnInit {
       this.activeLoadSub.unsubscribe();
     }
   }
+
+
 }
