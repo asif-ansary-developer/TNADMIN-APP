@@ -1,10 +1,3 @@
-<!---------------------------
-Name: tnsmart
------------------------------
-Author: Mohammed Rizwan S
-Data:   11/7/2022
----------------------------->
-
 <ion-header class="ion-no-border ion-text-center">
   <ion-toolbar mode="ios">
     <ion-title *ngIf="tab=='raised_tickets'">{{"Raised Tickets" | translate}}</ion-title>
@@ -39,8 +32,14 @@ Data:   11/7/2022
     </div>
 
     <ion-card class="ion-padding ion-text-center" *ngIf="tickets.length==0 && !loading_tickets">No tickets</ion-card>
-    <ion-card class="ion-padding ticket-card" *ngFor="let ticket of tickets" (click)="openTicketAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label>
+    <ion-card class="ion-padding ticket-card" [ngClass]="getTicketAgeClass(ticket)"
+      *ngFor="let ticket of getProcessedTickets(tickets)" (click)="openTicketAction(ticket['t_id'])">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
 
       <ion-label class="ticket-card-label" style="
       margin-top: 8px;
@@ -51,7 +50,14 @@ Data:   11/7/2022
         <ion-icon name="chevron-forward-outline"></ion-icon>
       </ion-button>
 
-      <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+      <div class="tc-meta-bar">
+        <div class="tc-meta-left">
+          <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+        </div>
+        <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getTicketLifecycleLabel(ticket) }}
+        </span>
+      </div>
 
 
       <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
@@ -135,7 +141,12 @@ Data:   11/7/2022
       tickets</ion-card>
     <ion-card class="ion-padding ticket-card" *ngFor="let ticket of other_tickets"
       (click)="openOhterTicketAction(ticket['t_id'])">
-      <ion-label class="ticket-card-label" style="font-family: monospace !important;"> {{ticket['t_id']}}</ion-label>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 28px;">
+        <ion-label class="ticket-card-label" style="font-family: monospace !important;">{{ticket['t_id']}}</ion-label>
+        <span class="age-badge" [ngClass]="getTicketAgeClass(ticket)">
+          {{ getElapsedLabel(ticket) }}
+        </span>
+      </div>
 
       <ion-label class="ticket-card-label" style="
       margin-top: 8px;
@@ -226,3 +237,7 @@ Data:   11/7/2022
     </ion-infinite-scroll-content>
   </ion-infinite-scroll>
 </ion-content>
+
+<!-- <ion-infinite-scroll [disabled]="isInfiniteScrollDisabled" 
+(ionInfinite)="loadMore($event)">
+</ion-infinite-scroll> -->
