@@ -1082,3 +1082,25 @@ ion-content {
     }
   }
 }
+
+.cwt-prefix {
+  flex-shrink: 0;
+  padding: 0 8px 0 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  border-right: 1px solid #e2e8f0;
+  letter-spacing: 0.3px;
+}
+
+.payment-searchbar-direct {
+  flex: 1;
+  min-width: 0;
+  text-align: left !important;
+
+  ::ng-deep input.searchbar-input {
+    text-align: left !important;
+    padding-inline-start: 30px !important;
+    padding-inline-end: 28px !important;
+  }
+}

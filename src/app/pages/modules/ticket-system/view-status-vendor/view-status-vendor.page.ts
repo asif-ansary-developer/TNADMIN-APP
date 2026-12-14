@@ -225,6 +225,9 @@ export class ViewStatusVendorPage implements OnInit {
         this.tickets = this.tickets.concat(data);
         this.loading_tickets = false;
         this.current_page[0]++;
+        if (this.current_page[0] === 2 && keyword && !this.no_more_data[0]) {
+          this.prefetchRemainingPagesInBackground();
+        }
         this.clearEvent(event);
       },
       error: (err) => {
@@ -281,6 +284,10 @@ export class ViewStatusVendorPage implements OnInit {
         this.other_tickets = this.other_tickets.concat(data);
         this.loading_other_tickets = false;
         this.current_page[1]++;
+
+        if (this.current_page[1] === 2 && keyword && !this.no_more_data[1]) {
+          this.prefetchRemainingPagesInBackground();
+        }
         this.clearEvent(event);
       },
       error: (err) => {
@@ -298,14 +305,13 @@ export class ViewStatusVendorPage implements OnInit {
     this.loading_other_tickets = true;
     this.other_tickets = [];
     this.tickets = [];
-    this.no_more_data = [];
-    this.current_page = [1, 1];
-    if (this.tab == 'raised_tickets') this.getTickets(null);
-    else this.getOtherTickets(null);
-
     this.no_more_data = [false, false];
+    this.current_page = [1, 1];
     this.prefetching_pages = false;
     this.resetFilters();
+
+    if (this.tab == 'raised_tickets') this.getTickets(null);
+    else this.getOtherTickets(null);
   }
 
   doRefresh(event) {
@@ -331,26 +337,7 @@ export class ViewStatusVendorPage implements OnInit {
   }
 
 
-  onTabSearch(ev: any) {
-    const val = ev?.detail?.value || '';
-    if (this.tab === 'raised_tickets') {
-      this.raisedSearchTerm = val;
-      this.raisedSearchRequestId++;
-      this.current_page[0] = 1;
-      this.no_more_data[0] = false;
-      this.tickets = [];
-      this.loading_tickets = true;
-      this.getTickets(null);
-    } else if (this.tab === 'assigned_tickets') {
-      this.assignedSearchTerm = val;
-      this.assignedSearchRequestId++;
-      this.current_page[1] = 1;
-      this.no_more_data[1] = false;
-      this.other_tickets = [];
-      this.loading_other_tickets = true;
-      this.getOtherTickets(null);
-    }
-  }
+
 
   get activeSearchTerm(): string {
     return this.tab === 'raised_tickets' ? this.raisedSearchTerm : this.assignedSearchTerm;
@@ -565,8 +552,12 @@ export class ViewStatusVendorPage implements OnInit {
     if (!Array.isArray(sourceList)) return [];
     const fromStr = this.normalizeDateOnly(this.selectedFromDate);
     const toStr = this.normalizeDateOnly(this.selectedToDate);
+    const currentSearch = this.activeSearchTerm;
 
     const filtered = sourceList.filter((ticket) => {
+      if (currentSearch && !this.matchesStrictSearch(ticket, currentSearch)) {
+        return false;
+      }
       if (this.selectedDistrictFilter !== 'all' && (ticket.district || '').trim().toLowerCase() !== this.selectedDistrictFilter.toLowerCase()) return false;
       if (this.selectedTalukFilter !== 'all' && (ticket.taluk || '').trim().toLowerCase() !== this.selectedTalukFilter.toLowerCase()) return false;
       if (this.selectedIssueTypeFilter !== 'all' && (ticket.difficulty || '').trim().toLowerCase() !== this.selectedIssueTypeFilter.toLowerCase()) return false;
@@ -589,6 +580,32 @@ export class ViewStatusVendorPage implements OnInit {
       }
       return this.sortOrder === 'id_desc' ? Number(b.id) - Number(a.id) : Number(a.id) - Number(b.id);
     });
+  }
+
+  private matchesStrictSearch(ticket: any, rawQuery: string): boolean {
+    const query = (rawQuery || '').trim().toLowerCase();
+    if (!query) return true;
+
+    const ticketId = String(ticket?.t_id || '').trim().toLowerCase();
+    const numericId = String(ticket?.id || '').trim().toLowerCase();
+    const stationCode = String(ticket?.station_code || '').trim().toLowerCase();
+    const issue = String(ticket?.difficulty || '').trim().toLowerCase();
+
+    if (query.startsWith('cwt') || /^\d+$/.test(query)) {
+      const strippedQuery = query.replace(/^cwt/, '');
+      const strippedTicketId = ticketId.replace(/^cwt/, '');
+      return (
+        ticketId.includes(query) ||
+        strippedTicketId.includes(strippedQuery) ||
+        numericId.includes(strippedQuery)
+      );
+    }
+
+    if (/^[a-z0-9_-]+$/i.test(query) && /\d/.test(query)) {
+      return stationCode.includes(query);
+    }
+
+    return issue.includes(query);
   }
 
   private normalizeDateOnly(value: any): string | null {
@@ -660,6 +677,28 @@ export class ViewStatusVendorPage implements OnInit {
       : !!this.no_more_data[1] || this.loading_other_tickets;
   }
 
+
+  onTabSearch(ev: any) {
+    const val = ev?.detail?.value || '';
+    if (this.tab === 'raised_tickets') {
+      this.raisedSearchTerm = val;
+      this.raisedSearchRequestId++;
+      this.current_page[0] = 1;
+      this.no_more_data[0] = false;
+      this.tickets = [];
+      this.loading_tickets = true;
+      this.getTickets(null);
+    } else if (this.tab === 'assigned_tickets') {
+      this.assignedSearchTerm = val;
+      this.assignedSearchRequestId++;
+      this.current_page[1] = 1;
+      this.no_more_data[1] = false;
+      this.other_tickets = [];
+      this.loading_other_tickets = true;
+      this.getOtherTickets(null);
+    }
+    this.cdr.detectChanges();
+  }
 
   ngOnDestroy() {
     if (this.refreshSubscription) {
