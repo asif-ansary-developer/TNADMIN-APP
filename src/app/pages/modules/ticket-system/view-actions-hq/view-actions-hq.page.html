@@ -200,7 +200,7 @@ Data:   11/7/2022
   <div class="container" style="position: fixed; width: calc(100% - 0px);z-index: 2;margin: 0;padding: 0 16px;background: #fff;box-shadow: rgb(0 0 0 / 12%) 0px 0px 10px;  outline: 1.2px #d7d7d7 solid;
   ">
     <ion-card style="padding: 16px 10px 16px 10px; margin-top: 8px">
-      <ion-select label="{{ 'District' }}" label-placement="stacked" fill="outline" placeholder="Select district"
+      <ion-select label="{{ 'District' }}" label-placement="stacked" fill="outline" placeholder="Chennai"
         #districtCtrl="ngModel" [(ngModel)]="district_id"
         (ionChange)="this.tab=='open'?getActionTickets(null):getClosedTickets(null)" required
         errorText=" *Please select district" interface="action-sheet">

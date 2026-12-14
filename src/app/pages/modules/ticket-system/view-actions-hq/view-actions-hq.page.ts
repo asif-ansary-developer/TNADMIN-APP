@@ -38,7 +38,7 @@ export class ViewActionsHqPage implements OnInit {
 
   _moment;
 
-  district_id;
+  district_id = 2;
   stationCode;
   districts_data: any = [];
   constructor(

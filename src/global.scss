@@ -959,3 +959,51 @@ ion-popover::part(content) {
     }
   }
 }
+
+
+/* 1. Dashboard bottom text ("TNSMART") */
+.footer-text {
+  position: absolute;
+  bottom: calc(16px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  right: 0;
+  left: 0;
+  text-align: center;
+  padding: 20px 0 0 0;
+  font-size: 18px;
+  color: #192d5a33;
+  font-weight: var(--ion-font-weight-bold);
+}
+
+/* 2. Action Sheets (Android & iOS) */
+.action-sheet-wrapper.sc-ion-action-sheet-md,
+.action-sheet-wrapper.sc-ion-action-sheet-ios {
+  max-height: calc(100% - 120px - var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  padding: 8px 8px calc(10px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px))) 8px !important;
+}
+
+/* =====================================================
+   GLOBAL BOTTOM SAFE-AREA PROTECTION (ANDROID & iOS)
+   ===================================================== */
+
+/* 1. Ensures all scrollable lists & page contents clear the bottom gesture/nav bar */
+ion-content {
+  --padding-bottom: calc(16px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+/* 2. Protects any pinned bottom footers / action bars */
+ion-footer {
+  padding-bottom: var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px));
+  background: var(--ion-background-color, #ffffff);
+}
+
+/* 3. Lifts bottom toasts above the navigation bar */
+ion-toast {
+  --offset-bottom: calc(12px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+/* 4. Protects bottom-sheet modals and their inner scroll areas */
+ion-modal {
+  ion-content {
+    --padding-bottom: calc(20px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
