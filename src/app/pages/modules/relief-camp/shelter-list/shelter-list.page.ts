@@ -20,7 +20,7 @@ export class ShelterListPage implements OnInit {
     this.getSheleterList();
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
   closeModal() {
     this.modalCtrl.dismiss();
   }
@@ -60,6 +60,35 @@ export class ShelterListPage implements OnInit {
     }
   }
 
+  // getSheleterList() {
+  //   this.loadingCtrl
+  //     .create({
+  //       keyboardClose: true,
+  //       spinner: 'dots',
+  //       cssClass: 'loading-backdrop',
+  //       mode: 'ios',
+  //     })
+  //     .then((loadingEl) => {
+  //       loadingEl.present();
+  //       this.api
+  //         .get_relief_Shelters({ id: localStorage.getItem('username') })
+  //         .subscribe(
+  //           (data) => {
+  //             this.shelter_list = data;
+  //             if (this.shelter_list.length != 0) {
+  //               console.log('shelters', data);
+  //               this.filtered_list = this.shelter_list;
+  //             } else console.log('arg shelters', data);
+
+  //             loadingEl.dismiss();
+  //           },
+  //           (error) => {
+  //             loadingEl.dismiss();
+  //           }
+  //         );
+  //     });
+  // }
+
   getSheleterList() {
     this.loadingCtrl
       .create({
@@ -70,22 +99,25 @@ export class ShelterListPage implements OnInit {
       })
       .then((loadingEl) => {
         loadingEl.present();
-        this.api
-          .get_relief_Shelters({ id: localStorage.getItem('username') })
-          .subscribe(
-            (data) => {
-              this.shelter_list = data;
-              if (this.shelter_list.length != 0) {
-                console.log('shelters', data);
-                this.filtered_list = this.shelter_list;
-              } else console.log('arg shelters', data);
+        const username = localStorage.getItem('username');
+        const districtId = localStorage.getItem('district_id');
+        const queryId =
+          districtId && districtId !== '0' && districtId !== 'null'
+            ? districtId
+            : username;
 
-              loadingEl.dismiss();
-            },
-            (error) => {
-              loadingEl.dismiss();
-            }
-          );
+        this.api.get_relief_Shelters({ id: queryId }).subscribe(
+          (data: any) => {
+            this.shelter_list = Array.isArray(data) ? data : [];
+            this.filtered_list = [...this.shelter_list];
+            loadingEl.dismiss();
+          },
+          (error) => {
+            this.shelter_list = [];
+            this.filtered_list = [];
+            loadingEl.dismiss();
+          }
+        );
       });
   }
 }
