@@ -38,11 +38,14 @@ ion-input {
 ion-searchbar::before {
   content: "";
 }
+
 ion-searchbar::after {
   content: "";
 }
+
 .grey {
   background-color: #f3f3f3;
+
   ion-item {
     background: #f3f3f3;
   }
@@ -57,6 +60,7 @@ ion-searchbar::after {
 ion-item-option {
   border-radius: 4px;
   width: 70px;
+
   ion-icon {
     transform: scale(1.3);
   }
@@ -87,11 +91,13 @@ ion-footer {
   border-radius: 15px;
   padding-bottom: 0;
   padding-top: 0;
+
   div {
     height: calc(100vh - 200px);
     background: #fff;
     width: 100%;
   }
+
   ion-list {
     position: absolute;
     z-index: 4;
@@ -104,13 +110,16 @@ ion-footer {
       border-bottom: 0.5px solid #e6e6e6;
       text-transform: none;
       cursor: pointer;
+
       ion-label {
         letter-spacing: 1.5px;
       }
     }
+
     ion-item::part(native) {
       height: 56px;
     }
+
     ion-item:active::part(native) {
       background: #ececec;
     }
