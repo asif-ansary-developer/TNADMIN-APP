@@ -287,6 +287,18 @@ export class AppComponent implements OnInit, AfterViewInit {
   identifier = null;
 
   logDeviceIdnew = async () => {
+
+    //check for the token expiry instead of null phone. number other wise exit login page 
+
+    if (localStorage.getItem('official_login') == 'true') {
+      const token = localStorage.getItem('officer_jwt_token');
+      if (!token || this.isOfficialTokenExpired(token)) {
+        this.authService.reset();
+      }
+      return; // Exit early — do NOT call post_admin with phone: null
+    }
+
+
     if (
       localStorage.getItem('dev_login') == 'false' ||
       localStorage.getItem('dev_login') != 'true'
@@ -466,5 +478,17 @@ export class AppComponent implements OnInit, AfterViewInit {
     localStorage.setItem('user_type', this.user_data[0]['user_type']);
     localStorage.setItem('name', this.user_data[0]['full_name']);
     this.authService.isAuthenticated.next(true);
+  }
+
+  private isOfficialTokenExpired(token: string): boolean {
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const decodedJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = JSON.parse(decodedJson);
+      if (!payload.exp) return false;
+      return payload.exp < Math.floor(Date.now() / 1000);
+    } catch {
+      return true;
+    }
   }
 }

@@ -40,6 +40,13 @@ export class LoginPage implements OnInit {
   new_request = false;
   request_activation_count = 0;
   sign_request = false;
+
+  isDistrictOfficialLogin: boolean = false;
+  officials_username: string = '';
+  officials_password: string = '';
+  showPassword: boolean = false;
+  rememberMe: boolean = false;
+
   constructor(
     private authService: AuthService,
     private loadingCtrl: LoadingController,
@@ -444,6 +451,13 @@ export class LoginPage implements OnInit {
   }
 
   setUserData() {
+
+    localStorage.removeItem('official_login');
+    localStorage.removeItem('officer_jwt_token');
+    localStorage.removeItem('officer_profile');
+    localStorage.removeItem('officer_user_id');
+    localStorage.removeItem('officer_location_id');
+
     this.authService.setLoginState('true');
     localStorage.setItem('username', this.user_data[0]['username']);
     localStorage.setItem('district_id', this.user_data[0]['district_id']);
@@ -580,5 +594,78 @@ export class LoginPage implements OnInit {
 
   goToSignup() {
     this.navCtrl.navigateForward('/signup');
+  }
+
+
+
+  toggleLoginMode() {
+    this.isDistrictOfficialLogin = !this.isDistrictOfficialLogin;
+  }
+
+  async officialsSignIn() {
+    const username = this.officials_username?.trim();
+    const password = this.officials_password;
+
+    if (!username || !password) {
+      this.authService.showToast('Please enter both Username and Password');
+      return;
+    }
+
+    const loading = await this.loadingCtrl.create({
+      message: 'Signing in...',
+      spinner: 'crescent',
+    });
+    await loading.present();
+
+    const params = {
+      username: username,
+      password: password,
+    };
+
+    this.api.officials_login_api(params).subscribe({
+      next: async (res: any) => {
+        await loading.dismiss();
+
+        if (res?.token && res?.user) {
+          localStorage.setItem('official_login', 'true');
+          // 1. Set the exact auth state required by your AuthGuard
+          this.authService.setLoginState('true');
+
+          // 2. Set the standard localStorage keys your Home page expects
+          localStorage.setItem('username', res.user.username);
+          localStorage.setItem('district_id', String(res.user.district_id));
+          localStorage.setItem('role', String(res.user.role));
+          localStorage.setItem('name', res.user.username);
+
+          // 3. Also store official JWT & extra fields
+          localStorage.setItem('officer_jwt_token', res.token);
+          localStorage.setItem('officer_profile', JSON.stringify(res.user));
+          localStorage.setItem('officer_user_id', String(res.user.user_id));
+          localStorage.setItem('officer_location_id', String(res.user.location_id));
+
+          if (this.rememberMe) {
+            localStorage.setItem('tnsmart_officer_username', username);
+          } else {
+            localStorage.removeItem('tnsmart_officer_username');
+          }
+
+          // 4. Notify AuthGuard & navigate to home
+          this.authService.isAuthenticated.next(true);
+          this.authService.showToast(res.message || 'Login successful');
+          this.navCtrl.navigateForward('home', { replaceUrl: true });
+        } else {
+          this.authService.showToast(res?.message || 'Invalid credentials');
+        }
+      },
+      error: async (err: any) => {
+        await loading.dismiss();
+        const errMsg = err?.error?.message || 'Login failed. Please check your credentials.';
+        this.authService.showToast(errMsg);
+      },
+    });
+  }
+
+  forgotPassword() {
+    // Handle password reset flow or alert
   }
 }

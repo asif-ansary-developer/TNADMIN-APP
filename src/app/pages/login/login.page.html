@@ -1,4 +1,4 @@
-<ion-content class="ion-padding ion-margin">
+<!-- <ion-content class="ion-padding ion-margin">
   <ion-button [ngStyle]="{'display': new_request && phone_number.length == 10 ? 'block' :'none'}" id="info-trigger"
     class="more-btn" fill="clear">
     <ion-icon name="ellipsis-vertical-outline"></ion-icon>
@@ -65,11 +65,173 @@
         [ngClass]="selected_role ? 'ion-input-has-value':''" readonly placeholder="Select Role" type="tel"
         minlength="10" maxlength="10" [(ngModel)]="role" ngModel #ipSelectCtrl="ngModel" #ipSelect>
         <ion-label class="ion-align-items-center">Role</ion-label>
-        <!-- <ion-icon name="phone-portrait-outline" size="large"></ion-icon> -->
+     
         <ion-icon name="caret-down-outline"></ion-icon>
       </ion-input>
       <ion-button (click)="proceedClick()" class="ion-margin sign-in-btn" style="" shape="round" size="large"
         expand="block">Proceed</ion-button>
     </ng-container>
   </ion-card>
+</ion-content> -->
+
+
+
+
+
+<ion-content class="login-content" [scrollY]="false">
+  <ion-button
+    [ngStyle]="{'display': new_request && phone_number.length == 10 && !isDistrictOfficialLogin ? 'flex' : 'none'}"
+    id="info-trigger" class="more-btn" fill="clear">
+    <ion-icon name="ellipsis-vertical-outline"></ion-icon>
+  </ion-button>
+
+  <ion-popover trigger="info-trigger" triggerAction="click">
+    <ng-template>
+      <ion-content class="ion-no-padding">
+        <ion-button style="margin: 0" expand="full" fill="clear" (click)="resetAccessRequest()">
+          Request Access Reset
+        </ion-button>
+        <ion-button *ngIf="resetAccessRequested" style="margin: 0" expand="full" fill="clear" (click)="copyCode()">
+          Copy code
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-popover>
+
+  <img class="bg-top" src="../../../../assets/login/BG.svg" alt="" />
+  <img class="bg-bottom" src="../../../../assets/login/BG2.svg" alt="" />
+
+  <div class="login-wrapper">
+    <div class="flip-container" [class.flipped]="isDistrictOfficialLogin">
+      <div class="flipper">
+
+        <!-- ================= FRONT: PHONE LOGIN ================= -->
+        <div class="auth-screen front">
+          <button *ngIf="current_card=='card2'" type="button" class="top-circle-btn" (click)="resetCards()">
+            <ion-icon name="arrow-back-outline"></ion-icon>
+          </button>
+
+          <div class="brand-header">
+            <h1 class="brand-main">TNSMART</h1>
+            <div class="brand-sub-lines">
+              <span class="line"></span>
+              <span class="sub-text">ADMIN</span>
+              <span class="line"></span>
+            </div>
+          </div>
+
+          <div class="avatar-circle">
+            <ion-icon name="people"></ion-icon>
+          </div>
+
+          <p class="prompt-heading">
+            {{ current_card == 'card1' ? 'Sign in to Continue' : 'Select a Role to Proceed' }}
+          </p>
+
+          <!-- STEP 1: Phone Number -->
+          <ng-container *ngIf="current_card=='card1'">
+            <form #loginForm="ngForm" (ngSubmit)="signInClick()" class="auth-form">
+              <div class="soft-input-box" [class.focused]="has_value || phone_number?.length > 0">
+                <ion-icon name="call" class="left-icon"></ion-icon>
+                <ion-input name="phone" mode="ios" placeholder="Enter CUG Number" type="tel" minlength="10"
+                  maxlength="10" (click)="ipFocus()" [(ngModel)]="phone_number" #ipCtrl="ngModel" #ip
+                  (ionChange)="checkHasValue()" (ionBlur)="checkHasValue()">
+                </ion-input>
+              </div>
+
+              <ion-button *ngIf="!sign_request" type="submit" class="cta-pill-btn" shape="round" expand="block">
+                <span>CONTINUE</span>
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </ion-button>
+
+              <ion-button *ngIf="sign_request" class="cta-pill-btn cancel-btn" shape="round" expand="block"
+                (click)="cancelRequest()">
+                <span>CANCEL REQUEST</span>
+              </ion-button>
+            </form>
+
+            <div class="footer-links">
+              <p class="signup-text">
+                Don't have an account? <span (click)="goToSignup()">Sign Up</span>
+              </p>
+
+              <ion-button fill="solid" size="small" shape="round" class="mini-switch-btn" (click)="toggleLoginMode()">
+                <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
+                District Officials Login
+              </ion-button>
+            </div>
+          </ng-container>
+
+          <!-- STEP 2: Role Selection -->
+          <ng-container *ngIf="current_card=='card2'">
+            <div class="auth-form">
+              <div class="soft-input-box clickable" (click)="showRoleModal()">
+                <ion-icon name="briefcase" class="left-icon"></ion-icon>
+                <ion-input mode="ios" readonly placeholder="Select Role" [(ngModel)]="role" #ipSelectCtrl="ngModel"
+                  #ipSelect>
+                </ion-input>
+                <ion-icon name="caret-down-outline" class="right-icon"></ion-icon>
+              </div>
+
+              <ion-button (click)="proceedClick()" class="cta-pill-btn" shape="round" expand="block">
+                <span>PROCEED</span>
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- ================= BACK: TAHSILDAR LOGIN ================= -->
+        <div class="auth-screen back">
+          <button type="button" class="top-circle-btn" (click)="toggleLoginMode()">
+            <ion-icon name="arrow-back-outline"></ion-icon>
+          </button>
+
+          <div class="avatar-circle official-avatar">
+            <ion-icon name="person"></ion-icon>
+            <div class="shield-mini">
+              <ion-icon name="shield"></ion-icon>
+            </div>
+          </div>
+
+          <div class="brand-header compact">
+            <h1 class="brand-single">TNSMART ADMIN</h1>
+            <p class="welcome-sub">Welcome Back</p>
+          </div>
+
+          <form #officialsForm="ngForm" (ngSubmit)="officialsSignIn()" class="auth-form">
+            <div class="soft-input-box">
+              <ion-icon name="person" class="left-icon"></ion-icon>
+              <ion-input name="username" mode="ios" placeholder="Username" type="text" [(ngModel)]="officials_username"
+                required>
+              </ion-input>
+            </div>
+
+            <div class="soft-input-box">
+              <ion-icon name="lock-closed" class="left-icon"></ion-icon>
+              <ion-input name="password" mode="ios" placeholder="Password" [type]="showPassword ? 'text' : 'password'"
+                [(ngModel)]="officials_password" required>
+              </ion-input>
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" class="right-icon clickable"
+                (click)="showPassword = !showPassword">
+              </ion-icon>
+            </div>
+
+            <ion-button type="submit" class="cta-pill-btn" shape="round" expand="block">
+              <span>SIGN IN</span>
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </ion-button>
+          </form>
+
+          <div class="footer-links">
+            <ion-button fill="solid" size="small" shape="round" class="mini-switch-btn" (click)="toggleLoginMode()">
+              <ion-icon name="swap-horizontal-outline" slot="start"></ion-icon>
+              Back to Phone Login
+            </ion-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
 </ion-content>

@@ -59,6 +59,8 @@ export class HomePage implements OnInit {
       localStorage.getItem('dev_login') == 'true' ? true : false;
   }
 
+
+
   ngOnInit() { }
   ionViewWillEnter() {
     // this.logDeviceId();
@@ -202,6 +204,13 @@ export class HomePage implements OnInit {
   }
 
   setUserData() {
+
+    // localStorage.removeItem('official_login');
+    // localStorage.removeItem('officer_jwt_token');
+    // localStorage.removeItem('officer_profile');
+    // localStorage.removeItem('officer_user_id');
+    // localStorage.removeItem('officer_location_id');
+
     this.authService.setLoginState('true');
     localStorage.setItem('username', this.user_data[0]['username']);
     localStorage.setItem('district_id', this.user_data[0]['district_id']);
@@ -215,8 +224,12 @@ export class HomePage implements OnInit {
     localStorage.setItem('name', this.user_data[0]['full_name']);
     localStorage.setItem('dept_id', this.user_data[0]['dept_id']);
 
+    this._role = localStorage.getItem('role');
+    this._dept_id = localStorage.getItem('dept_id');
+    this.username = localStorage.getItem('username');
+
     this.authService.isAuthenticated.next(true);
-    this.navCtrl.navigateForward('home', { replaceUrl: true });
+
   }
 
   logDeviceId = async () => {
@@ -226,6 +239,40 @@ export class HomePage implements OnInit {
   };
   //here
   logDeviceIdnew = async () => {
+
+    // 1. District Official check: verify JWT instead of calling post_admin with mobilenumber if it is null backing login page 
+
+    if (localStorage.getItem('official_login') === 'true') {
+      const token = localStorage.getItem('officer_jwt_token');
+
+      if (!token || this.isOfficialTokenExpired(token)) {
+        this.authService.reset();
+        return;
+      }
+
+      const profile = JSON.parse(
+        localStorage.getItem('officer_profile') || '{}'
+      );
+
+      this.user_data = [
+        {
+          username: profile.username || localStorage.getItem('username'),
+          full_name: localStorage.getItem('name') || profile.username || 'Admin',
+          description: 'District Official',
+          last_login: null,
+          mobile_number: null,
+          district_id: profile.district_id || '',
+          role: String(profile.role || ''),
+          location_id: profile.location_id || ''
+        }
+      ];
+
+      console.log('Official welcome profile:', this.user_data);
+
+      return;
+    }
+
+
     if (
       localStorage.getItem('dev_login') == 'false' ||
       localStorage.getItem('dev_login') != 'true'
@@ -266,6 +313,8 @@ export class HomePage implements OnInit {
             .subscribe(
               (data) => {
                 console.log(data);
+                console.log('admin_post response:', data);
+                loadingEl.dismiss();
                 this.user_data = data;
                 loadingEl.dismiss();
 
@@ -526,6 +575,18 @@ export class HomePage implements OnInit {
       container.innerHTML = '';
       container.textContent =
         'Unable to load the User Manual. Please try again.';
+    }
+  }
+
+  private isOfficialTokenExpired(token: string): boolean {
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const decodedJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = JSON.parse(decodedJson);
+      if (!payload.exp) return false;
+      return payload.exp < Math.floor(Date.now() / 1000);
+    } catch {
+      return true;
     }
   }
 }

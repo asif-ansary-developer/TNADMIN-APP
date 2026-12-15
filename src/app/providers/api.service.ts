@@ -13,6 +13,7 @@ let headers = new HttpHeaders({
 export class ApiService {
   constructor(private http: HttpClient) { }
   base_url = 'https://beta-tnsmart.rimes.int/';
+  base_url2 = 'https://tnsmart.tnsdma.rimes.int/';
   //new
   // base_url = 'https://tnsmart.tnsdma.rimes.int/';
   // base_url = 'http://192.168.1.103/tn-pk-smart/';
@@ -1274,5 +1275,13 @@ export class ApiService {
       `${this.base_url}index.php/Api_mobile/Api_admin/cw_tickets_filtered_get`,
       { params }
     );
+  }
+
+  //district officials login 
+
+
+
+  officials_login_api(params: any) {
+    return this.http.post(`${this.base_url2}api/Auth/login`, params, { headers: { 'Content-Type': 'application/json' } });
   }
 }

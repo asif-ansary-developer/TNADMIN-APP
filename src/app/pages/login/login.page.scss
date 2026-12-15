@@ -1,165 +1,711 @@
-ion-card {
-  margin: auto auto;
-  top: -90px;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: fit-content;
-  position: absolute;
-  box-shadow: none;
-  outline: none;
+// ion-card {
+//   margin: auto auto;
+//   top: -90px;
+//   right: 0;
+//   bottom: 0;
+//   left: 0;
+//   height: fit-content;
+//   position: absolute;
+//   box-shadow: none;
+//   outline: none;
 
-  ion-card-title {
-    font-weight: 800;
-    font-size: 1.9rem;
-    // color: var(--ion-color-primary);
-    font-family: "Protest Strike", sans-serif !important;
-  }
+//   ion-card-title {
+//     font-weight: 800;
+//     font-size: 1.9rem;
+//     // color: var(--ion-color-primary);
+//     font-family: "Protest Strike", sans-serif !important;
+//   }
 
-  ion-card-subtitle {
-    font-weight: 500;
-    text-transform: none;
-    padding: 5px 0 20px 0;
-  }
-}
+//   ion-card-subtitle {
+//     font-weight: 500;
+//     text-transform: none;
+//     padding: 5px 0 20px 0;
+//   }
+// }
 
-.sign-in-btn {
-  margin-top: 50px;
-  --border-radius: 100px;
-  min-height: 67px;
-  font-size: 1.2rem;
-}
+// .sign-in-btn {
+//   margin-top: 50px;
+//   --border-radius: 100px;
+//   min-height: 67px;
+//   font-size: 1.2rem;
+// }
 
-.signup-link {
-  text-align: center;
-  margin-top: 25px;
-  margin-left: 80px;
-}
+// .signup-link {
+//   text-align: center;
+//   margin-top: 25px;
+//   margin-left: 80px;
+// }
 
-.signup-link span {
-  color: #3f80e2;
-  font-weight: bold;
-  cursor: pointer;
-}
+// .signup-link span {
+//   color: #3f80e2;
+//   font-weight: bold;
+//   cursor: pointer;
+// }
 
-.back-btn {
-  position: absolute;
-  margin: auto auto;
-  top: 54px;
-  left: 26px;
+// .back-btn {
+//   position: absolute;
+//   margin: auto auto;
+//   top: 54px;
+//   left: 26px;
 
-  ion-icon {
-    transform: scale(1.5);
-  }
-}
+//   ion-icon {
+//     transform: scale(1.5);
+//   }
+// }
 
-ion-input input::placeholder {
-  text-transform: lowercase;
-}
+// ion-input input::placeholder {
+//   text-transform: lowercase;
+// }
 
-ion-input.ip-select {
-  cursor: pointer;
-}
+// ion-input.ip-select {
+//   cursor: pointer;
+// }
 
-ion-input.ip {
-  height: 70px;
-  width: 90%;
-  margin: auto;
-  min-width: 220px;
-  border-radius: 15px;
-  background: #f2f3f5;
-  --padding-start: 20px;
-  --padding-end: 20px;
-  display: flex;
-  --border-color: none !important;
-  --highlight-color: none !important;
-  align-items: center;
+// ion-input.ip {
+//   height: 70px;
+//   width: 90%;
+//   margin: auto;
+//   min-width: 220px;
+//   border-radius: 15px;
+//   background: #f2f3f5;
+//   --padding-start: 20px;
+//   --padding-end: 20px;
+//   display: flex;
+//   --border-color: none !important;
+//   --highlight-color: none !important;
+//   align-items: center;
 
-  ion-label {
-    font-size: 1rem;
-    position: absolute;
-    transition: top 0.15s ease, font-size 0.15s ease;
-    height: 100%;
-    display: flex;
-    left: 20px;
-    top: 0px;
-  }
+//   ion-label {
+//     font-size: 1rem;
+//     position: absolute;
+//     transition: top 0.15s ease, font-size 0.15s ease;
+//     height: 100%;
+//     display: flex;
+//     left: 20px;
+//     top: 0px;
+//   }
 
-  ion-icon {
-    position: absolute;
-    right: 16px;
-    color: var(--ion-color-primary);
-  }
-}
+//   ion-icon {
+//     position: absolute;
+//     right: 16px;
+//     color: var(--ion-color-primary);
+//   }
+// }
 
-ion-input.ip:focus,
-ion-input.ip:active,
-ion-input.ip:focus:hover,
-ion-input.ip:focus:focus,
-ion-input.ip:focus-visible,
-ion-input.ip:focus-within {
-  outline: 1.4px solid var(--ion-color-primary);
+// ion-input.ip:focus,
+// ion-input.ip:active,
+// ion-input.ip:focus:hover,
+// ion-input.ip:focus:focus,
+// ion-input.ip:focus-visible,
+// ion-input.ip:focus-within {
+//   outline: 1.4px solid var(--ion-color-primary);
 
-  ion-label {
-    top: -12px;
-    font-size: 0.65rem;
-    height: 100%;
-    color: #555454;
-  }
-}
+//   ion-label {
+//     top: -12px;
+//     font-size: 0.65rem;
+//     height: 100%;
+//     color: #555454;
+//   }
+// }
 
-//a part is available in global css
-ion-input.has-value {
-  ion-label {
-    top: -12px;
-    font-size: 0.65rem;
-    height: 100%;
-    color: #555454;
-  }
+// //a part is available in global css
+// ion-input.has-value {
+//   ion-label {
+//     top: -12px;
+//     font-size: 0.65rem;
+//     height: 100%;
+//     color: #555454;
+//   }
+// }
+
+// img.bg-top {
+//   position: absolute;
+//   inset: 0;
+//   max-height: 30vh;
+//   min-width: 100vw;
+// }
+
+// img.bg-bottom {
+//   position: absolute;
+//   left: 0;
+//   right: 0;
+//   bottom: 0;
+//   max-height: 28vh;
+//   min-width: 100vw;
+// }
+
+// .glass-effect {
+//   background: rgba(255, 255, 255, 0.2);
+//   backdrop-filter: blur(10px);
+//   backdrop-filter: blur(30px);
+// }
+
+// .more-btn {
+//   position: fixed;
+//   top: 18px;
+//   right: 2px;
+//   z-index: 1;
+//   display: none;
+
+//   ion-icon {
+//     transform: scale(1.6);
+//     opacity: 0.8;
+//   }
+// }
+
+// ion-popover {
+//   ion-button {
+//     color: #555;
+//   }
+
+//   ion-button:last-child {
+//     color: #555;
+//     border-top: 1px #55555587 solid;
+//   }
+// }
+
+
+
+.login-content {
+  --background: #ffffff;
 }
 
 img.bg-top {
-  position: absolute;
-  inset: 0;
-  max-height: 30vh;
-  min-width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  max-height: 28vh;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
 }
 
 img.bg-bottom {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: fixed;
   bottom: 0;
+  left: 0;
+  width: 100vw;
   max-height: 28vh;
-  min-width: 100vw;
-}
-
-.glass-effect {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  backdrop-filter: blur(30px);
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .more-btn {
   position: fixed;
-  top: 18px;
-  right: 2px;
-  z-index: 1;
-  display: none;
+  top: 14px;
+  right: 8px;
+  z-index: 20;
+  --color: #ffffff;
 
   ion-icon {
-    transform: scale(1.6);
-    opacity: 0.8;
+    font-size: 1.5rem;
+    color: #ffffff !important;
   }
 }
 
-ion-popover {
-  ion-button {
-    color: #555;
+.top-circle-btn {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(22, 62, 130, 0.55), rgba(15, 42, 94, 0.45));
+  backdrop-filter: blur(6px);
+  box-shadow:
+    0 4px 10px rgba(15, 42, 94, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 1.2rem;
+    color: #ffffff !important;
+  }
+}
+
+.login-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  width: 100%;
+  padding: 20px 24px;
+}
+
+.flip-container {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.flipper {
+  display: grid;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.flip-container.flipped .flipper {
+  transform: rotateY(180deg);
+}
+
+.auth-screen {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 0 20px;
+}
+
+.front {
+  z-index: 2;
+  transform: rotateY(0deg);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* Brand Header */
+.brand-header {
+  margin-bottom: 18px;
+
+  .brand-main {
+    margin: 0;
+    font-size: 2.05rem;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #0f2a5e !important;
+    line-height: 1.1;
   }
 
-  ion-button:last-child {
-    color: #555;
-    border-top: 1px #55555587 solid;
+  .brand-sub-lines {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 5px;
+
+    .line {
+      width: 44px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #3b6cb7, transparent);
+    }
+
+    .sub-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      color: #163e82 !important;
+    }
+  }
+
+  &.compact {
+    margin-top: 12px;
+    margin-bottom: 18px;
+
+    .brand-single {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #0f2a5e !important;
+    }
+
+    .welcome-sub {
+      margin: 6px 0 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #334155 !important;
+    }
+  }
+}
+
+/* Softly Raised Avatar Circle */
+.avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #dbeafe 60%, #bfdbfe 100%);
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 10px 22px rgba(15, 42, 94, 0.14),
+    inset 0 2px 6px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(147, 197, 253, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 18px;
+
+  >ion-icon {
+    font-size: 2.8rem;
+    color: #163e82 !important;
+    filter: drop-shadow(0 2px 3px rgba(15, 42, 94, 0.2));
+  }
+
+  &.official-avatar {
+    margin-bottom: 6px;
+
+    .shield-mini {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 42, 94, 0.2);
+
+      ion-icon {
+        font-size: 1.15rem;
+        color: #163e82 !important;
+      }
+    }
+  }
+}
+
+.prompt-heading {
+  margin: 0 0 18px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #1e293b !important;
+}
+
+/* Bulged-Outward Input Container */
+.auth-form {
+  width: 100%;
+}
+
+.soft-input-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1.5px solid #e2e8f0;
+  box-shadow:
+    0 8px 18px rgba(15, 42, 94, 0.08),
+    0 2px 5px rgba(15, 42, 94, 0.05),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(203, 213, 225, 0.45);
+  transition: all 0.2s ease;
+
+  &:focus-within,
+  &.focused {
+    background: #ffffff;
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+    box-shadow:
+      0 10px 22px rgba(22, 62, 130, 0.13),
+      0 0 0 2px rgba(37, 99, 235, 0.12),
+      inset 0 2px 3px rgba(255, 255, 255, 1),
+      inset 0 -2px 5px rgba(191, 219, 254, 0.45);
+  }
+
+  &.clickable {
+    cursor: pointer;
+  }
+
+  .left-icon {
+    font-size: 1.25rem;
+    color: #163e82 !important;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  ion-input {
+    flex: 1;
+    min-width: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+    --placeholder-color: #64748b;
+    --placeholder-opacity: 1;
+    --color: #0f172a;
+    --highlight-color-focused: transparent !important;
+    --highlight-color-valid: transparent !important;
+    --highlight-color-invalid: transparent !important;
+    --border-width: 0 !important;
+    --border-color: transparent !important;
+
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px;
+    color: #0f172a !important;
+    text-align: left;
+
+    input,
+    .native-input {
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+      font-weight: 700 !important;
+      font-size: 1.05rem !important;
+      letter-spacing: 0.5px !important;
+      color: #0f172a !important;
+    }
+
+    input::placeholder {
+      font-weight: 500 !important;
+      font-size: 0.95rem !important;
+      color: #64748b !important;
+    }
+  }
+
+  .right-icon {
+    font-size: 1.25rem;
+    color: #475569 !important;
+    margin-left: 10px;
+    flex-shrink: 0;
+
+    &.clickable {
+      cursor: pointer;
+      padding: 4px;
+    }
+  }
+}
+
+/* Remember Me & Forgot Password */
+.options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 4px 10px;
+  font-size: 0.86rem;
+
+  .remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155 !important;
+    font-weight: 600;
+    cursor: pointer;
+
+    ion-checkbox {
+      --size: 18px;
+      --checkbox-background-checked: #163e82;
+      --checkmark-color: #ffffff;
+      --border-color: #64748b;
+      --border-color-checked: #163e82;
+      --border-radius: 4px;
+    }
+  }
+
+  .forgot-link {
+    color: #163e82 !important;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+}
+
+/* Sleeker Raised Deep Royal Navy Pill Button */
+.cta-pill-btn {
+  margin: 12px 0 0;
+  height: 48px;
+  --border-radius: 999px;
+  --background: linear-gradient(180deg, #1e4fa1 0%, #163e82 60%, #0f2a5e 100%);
+  --background-activated: #0b1f47;
+  --color: #ffffff !important;
+
+  border-radius: 999px;
+  border: 1px solid rgba(191, 219, 254, 0.45);
+  box-shadow:
+    0 8px 16px rgba(15, 42, 94, 0.24),
+    0 2px 5px rgba(15, 42, 94, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(8, 22, 52, 0.4);
+
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 0.98rem !important;
+  letter-spacing: 1px;
+  opacity: 1 !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: translateY(1.5px);
+    box-shadow:
+      0 4px 10px rgba(15, 42, 94, 0.22),
+      inset 0 1.5px 3px rgba(8, 22, 52, 0.35);
+  }
+
+  span {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    margin-right: 8px;
+  }
+
+  ion-icon {
+    color: #ffffff !important;
+    font-size: 1.15rem;
+  }
+
+  &.cancel-btn {
+    --background: linear-gradient(180deg, #dc2626 0%, #b91c1c 60%, #991b1b 100%);
+    border-color: rgba(254, 202, 202, 0.45);
+  }
+}
+
+/* Footer Links */
+.footer-links {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  .signup-text {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #334155 !important;
+
+    span {
+      color: #163e82 !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  }
+
+  .switch-link {
+    background: transparent;
+    border: none;
+    color: #163e82 !important;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 10px;
+    text-decoration: underline;
+  }
+}
+
+
+ion-input {
+  flex: 1;
+  min-width: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --placeholder-color: #64748b;
+  --placeholder-opacity: 1;
+  --color: #0f172a;
+  --highlight-color-focused: transparent !important;
+  --highlight-color-valid: transparent !important;
+  --highlight-color-invalid: transparent !important;
+  --border-width: 0 !important;
+  --border-color: transparent !important;
+
+  font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.6px;
+  color: #0f172a !important;
+  text-align: left;
+
+  /* Targets Ionic's Shadow DOM input directly */
+  &::part(native) {
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 1.08rem !important;
+    letter-spacing: 0.6px !important;
+    color: #0f172a !important;
+  }
+
+  &::part(native)::placeholder {
+    font-weight: 500 !important;
+    font-size: 0.95rem !important;
+    letter-spacing: 0.1px !important;
+    color: #64748b !important;
+  }
+}
+
+::ng-deep .soft-input-box ion-input input.native-input {
+  font-weight: 800 !important;
+  font-size: 1.08rem !important;
+  letter-spacing: 0.6px !important;
+  color: #0f172a !important;
+}
+
+.switch-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef4fc 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    0 3px 8px rgba(15, 42, 94, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  color: #163e82 !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  ion-icon {
+    font-size: 0.95rem;
+    color: #163e82 !important;
+  }
+
+  &:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 10px rgba(22, 62, 130, 0.18);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 4px rgba(15, 42, 94, 0.14);
+  }
+}
+
+.mini-switch-btn {
+  --background: #e2ecff;
+  --background-activated: #c7dbff;
+  --background-hover: #d4e3ff;
+  --color: #163e82 !important;
+  --border-radius: 999px;
+  --border-color: #93c5fd;
+  --border-style: solid;
+  --border-width: 1.5px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --box-shadow: 0 3px 8px rgba(22, 62, 130, 0.16);
+
+  height: 34px;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+  text-transform: none;
+  letter-spacing: 0.3px;
+  color: #163e82 !important;
+
+  ion-icon {
+    font-size: 1rem;
+    color: #163e82 !important;
+    margin-right: 6px;
   }
 }
