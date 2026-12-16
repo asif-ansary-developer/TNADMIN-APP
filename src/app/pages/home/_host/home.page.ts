@@ -15,6 +15,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import * as moment from 'moment';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import * as pdfjsLib from 'pdfjs-dist';
+import { HttpClient } from '@angular/common/http';
 
 @ViewChild('pdfContainer')
 @Component({
@@ -35,6 +36,14 @@ export class HomePage implements OnInit {
   @ViewChild('pdfContainer', { static: false })
   pdfContainer!: ElementRef<HTMLDivElement>;
   manualPdfPath = '';
+  isOfficialLogin = false;
+  officialWelcomeTitle = '';
+
+  private districtGeoJson: any = null;
+
+  private readonly districtGeoJsonPath =
+    'assets/geojsons/district_tn_new.geojson';
+
   constructor(
     private navCtrl: NavController,
     private authService: AuthService,
@@ -42,6 +51,7 @@ export class HomePage implements OnInit {
     private api: ApiService,
     private loadingCtrl: LoadingController,
     private platform: Platform,
+    private http: HttpClient
 
   ) {
     // localStorage.setItem('role', '96');
@@ -59,6 +69,16 @@ export class HomePage implements OnInit {
       localStorage.getItem('dev_login') == 'true' ? true : false;
   }
 
+
+  officialRoleMap: { [key: string]: string } = {
+    '96': 'DM Tahsildar',
+    '97': 'RDO',
+    '98': 'Collector',
+    '94': 'DRO',
+    '999': 'HQ / SEOC',
+    '95': 'HQ / SEOC',
+    '92': 'Department'
+  };
 
 
   ngOnInit() { }
@@ -203,34 +223,80 @@ export class HomePage implements OnInit {
     return txt;
   }
 
+  // setUserData() {
+
+  //   localStorage.removeItem('official_login');
+  //   localStorage.removeItem('officer_jwt_token');
+  //   localStorage.removeItem('officer_profile');
+  //   localStorage.removeItem('officer_user_id');
+  //   localStorage.removeItem('officer_location_id');
+
+  //   this.isOfficialLogin = false;
+  //   this.officialWelcomeTitle = '';
+
+  //   this.authService.setLoginState('true');
+  //   localStorage.setItem('username', this.user_data[0]['username']);
+  //   localStorage.setItem('district_id', this.user_data[0]['district_id']);
+  //   localStorage.setItem('district_name', this.user_data[0]['district_name']);
+  //   localStorage.setItem(
+  //     't_district_name',
+  //     this.user_data[0]['t_district_name']
+  //   );
+  //   localStorage.setItem('role', this.user_data[0]['role']);
+  //   localStorage.setItem('user_type', this.user_data[0]['user_type']);
+  //   localStorage.setItem('name', this.user_data[0]['full_name']);
+  //   localStorage.setItem('dept_id', this.user_data[0]['dept_id']);
+
+  //   this._role = localStorage.getItem('role');
+  //   this._dept_id = localStorage.getItem('dept_id');
+  //   this.username = localStorage.getItem('username');
+  //   localStorage.setItem('user_type', this.user_data[0]['user_type']);
+  //   localStorage.setItem('name', this.user_data[0]['full_name']);
+
+
+  //   this.authService.isAuthenticated.next(true);
+
+  // }
+
+
   setUserData() {
 
-    // localStorage.removeItem('official_login');
-    // localStorage.removeItem('officer_jwt_token');
-    // localStorage.removeItem('officer_profile');
-    // localStorage.removeItem('officer_user_id');
-    // localStorage.removeItem('officer_location_id');
+    // Clear previous District Official login session
+    localStorage.removeItem('official_login');
+    localStorage.removeItem('officer_jwt_token');
+    localStorage.removeItem('officer_profile');
+    localStorage.removeItem('officer_user_id');
+    localStorage.removeItem('officer_location_id');
+
+    // Set login type
+    this.isOfficialLogin = false;
+    this.officialWelcomeTitle = '';
 
     this.authService.setLoginState('true');
-    localStorage.setItem('username', this.user_data[0]['username']);
-    localStorage.setItem('district_id', this.user_data[0]['district_id']);
-    localStorage.setItem('district_name', this.user_data[0]['district_name']);
-    localStorage.setItem(
-      't_district_name',
-      this.user_data[0]['t_district_name']
-    );
-    localStorage.setItem('role', this.user_data[0]['role']);
-    localStorage.setItem('user_type', this.user_data[0]['user_type']);
-    localStorage.setItem('name', this.user_data[0]['full_name']);
-    localStorage.setItem('dept_id', this.user_data[0]['dept_id']);
 
+    // Store user information
+    localStorage.setItem('username', this.user_data[0]['username'] || '');
+    localStorage.setItem('district_id', this.user_data[0]['district_id'] || '');
+    localStorage.setItem('district_name', this.user_data[0]['district_name'] || '');
+    localStorage.setItem('t_district_name', this.user_data[0]['t_district_name'] || '');
+    localStorage.setItem('role', this.user_data[0]['role'] || '');
+    localStorage.setItem('user_type', this.user_data[0]['user_type'] || '');
+    localStorage.setItem('name', this.user_data[0]['full_name'] || '');
+    localStorage.setItem('dept_id', this.user_data[0]['dept_id'] || '');
+
+    // Store welcome card details
+    localStorage.setItem('description', this.user_data[0]['description'] || '');
+    localStorage.setItem('mobile_number', this.user_data[0]['mobile_number'] || '');
+    localStorage.setItem('last_login', this.user_data[0]['last_login'] || '');
+
+    // Update component properties
     this._role = localStorage.getItem('role');
     this._dept_id = localStorage.getItem('dept_id');
     this.username = localStorage.getItem('username');
 
     this.authService.isAuthenticated.next(true);
-
   }
+
 
   logDeviceId = async () => {
     const info = await Device.getId();
@@ -242,7 +308,40 @@ export class HomePage implements OnInit {
 
     // 1. District Official check: verify JWT instead of calling post_admin with mobilenumber if it is null backing login page 
 
+    // if (localStorage.getItem('official_login') === 'true') {
+    //   const token = localStorage.getItem('officer_jwt_token');
+
+    //   if (!token || this.isOfficialTokenExpired(token)) {
+    //     this.authService.reset();
+    //     return;
+    //   }
+
+    //   const profile = JSON.parse(
+    //     localStorage.getItem('officer_profile') || '{}'
+    //   );
+
+    //   this.user_data = [
+    //     {
+    //       username: profile.username || localStorage.getItem('username'),
+    //       full_name: localStorage.getItem('name') || profile.username || 'Admin',
+    //       description: 'District Official',
+    //       last_login: null,
+    //       mobile_number: null,
+    //       district_id: profile.district_id || '',
+    //       role: String(profile.role || ''),
+    //       location_id: profile.location_id || ''
+    //     }
+    //   ];
+
+    //   console.log('Official welcome profile:', this.user_data);
+
+    //   return;
+    // }
+
     if (localStorage.getItem('official_login') === 'true') {
+
+      this.isOfficialLogin = true;
+
       const token = localStorage.getItem('officer_jwt_token');
 
       if (!token || this.isOfficialTokenExpired(token)) {
@@ -250,28 +349,44 @@ export class HomePage implements OnInit {
         return;
       }
 
-      const profile = JSON.parse(
-        localStorage.getItem('officer_profile') || '{}'
-      );
+      try {
 
-      this.user_data = [
-        {
-          username: profile.username || localStorage.getItem('username'),
-          full_name: localStorage.getItem('name') || profile.username || 'Admin',
-          description: 'District Official',
-          last_login: null,
-          mobile_number: null,
-          district_id: profile.district_id || '',
-          role: String(profile.role || ''),
-          location_id: profile.location_id || ''
-        }
-      ];
+        const profile = JSON.parse(
+          localStorage.getItem('officer_profile') || '{}'
+        );
 
-      console.log('Official welcome profile:', this.user_data);
+        console.log('District Official Profile:', profile);
+
+        // Generate district name + role description
+        await this.buildOfficialWelcomeTitle(profile);
+
+        // No additional details are required for official login
+        this.user_data = [
+          {
+            full_name: this.officialWelcomeTitle,
+            district_id: profile.district_id,
+            role: profile.role
+          }
+        ];
+
+      } catch (error) {
+
+        console.error('Official profile processing failed:', error);
+
+        this.officialWelcomeTitle = 'District Official';
+
+        this.user_data = [
+          {
+            full_name: 'District Official'
+          }
+        ];
+      }
 
       return;
     }
 
+    this.isOfficialLogin = false;
+    this.officialWelcomeTitle = '';
 
     if (
       localStorage.getItem('dev_login') == 'false' ||
@@ -588,5 +703,164 @@ export class HomePage implements OnInit {
     } catch {
       return true;
     }
+  }
+
+
+  // Load the district GeoJSON file
+  private async loadDistrictGeoJson(): Promise<void> {
+    if (this.districtGeoJson) {
+      return;
+    }
+
+    try {
+      this.districtGeoJson = await firstValueFrom(
+        this.http.get<any>(this.districtGeoJsonPath)
+      );
+
+      console.log('District GeoJSON loaded:', this.districtGeoJson);
+
+      if (this.districtGeoJson?.features?.length) {
+        console.log(
+          'First district GeoJSON properties:',
+          this.districtGeoJson.features[0].properties
+        );
+      }
+
+    } catch (error) {
+      console.error('Unable to load district GeoJSON:', error);
+      this.districtGeoJson = null;
+    }
+  }
+
+
+  // Normalize IDs for comparison
+  private normalizeDistrictId(value: any): string {
+    return String(value ?? '').trim().replace(/\.0$/, '');
+  }
+
+
+  // Find district name using district ID
+  private async getDistrictNameById(districtId: any): Promise<string> {
+
+    await this.loadDistrictGeoJson();
+
+    if (!this.districtGeoJson?.features?.length) {
+      console.warn('District GeoJSON features are unavailable');
+      return 'Unknown District';
+    }
+
+    const searchId = this.normalizeDistrictId(districtId);
+
+    if (!searchId) {
+      return 'Unknown District';
+    }
+
+    // Common district ID property names
+    const districtIdKeys = [
+      'district_id',
+      'districtid',
+      'district_code',
+      'districtcode',
+      'dtcode',
+      'dt_code',
+      'dt_cen_cd',
+      'dtcen_cd',
+      'censuscode',
+      'census_code',
+      'dist_code',
+      'distcode'
+    ];
+
+    // Common English district name property names
+    const districtNameKeys = [
+      'district_name',
+      'districtname',
+      'district',
+      'dtname',
+      'dt_name',
+      'dist_name',
+      'distname',
+      'name'
+    ];
+
+    for (const feature of this.districtGeoJson.features) {
+
+      const properties = feature.properties || {};
+
+      // Make GeoJSON property lookup case-insensitive
+      const normalizedProperties: any = {};
+
+      Object.keys(properties).forEach(key => {
+        const normalizedKey = key
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+
+        normalizedProperties[normalizedKey] = properties[key];
+      });
+
+      // Find the matching district ID
+      let featureDistrictId: any = null;
+
+      for (const key of districtIdKeys) {
+        const normalizedKey = key
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+
+        if (normalizedProperties[normalizedKey] !== undefined) {
+          featureDistrictId = normalizedProperties[normalizedKey];
+          break;
+        }
+      }
+
+      if (
+        this.normalizeDistrictId(featureDistrictId) === searchId
+      ) {
+
+        // Find English district name
+        for (const key of districtNameKeys) {
+
+          const normalizedKey = key
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '');
+
+          const districtName = normalizedProperties[normalizedKey];
+
+          if (districtName) {
+            console.log('Matched district:', districtName);
+            console.log('Matched district ID:', searchId);
+
+            return String(districtName).trim();
+          }
+        }
+
+        console.warn(
+          'District matched, but English name property was not found:',
+          properties
+        );
+      }
+    }
+
+    console.warn('No district matched for ID:', searchId);
+
+    return 'Unknown District';
+  }
+
+
+  // Build District Official welcome heading
+  private async buildOfficialWelcomeTitle(profile: any): Promise<void> {
+
+    const districtId = profile?.district_id;
+
+    const roleId = String(profile?.role ?? '');
+
+    const districtName = await this.getDistrictNameById(districtId);
+
+    const roleDescription =
+      this.officialRoleMap[roleId] || 'District Official';
+
+    this.officialWelcomeTitle =
+      `${districtName} - ${roleDescription}`;
+
+    console.log('Official Welcome Title:', this.officialWelcomeTitle);
   }
 }

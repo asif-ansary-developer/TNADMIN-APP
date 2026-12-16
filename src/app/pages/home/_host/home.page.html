@@ -188,7 +188,7 @@
     </ion-button>
   </div>
 
-  <ion-card class="welcome-dashboard-card" *ngIf="user_data">
+  <!-- <ion-card class="welcome-dashboard-card" *ngIf="user_data">
     <div class="welcome-card-top">
       <div class="welcome-content">
         <span class="welcome-greeting">WELCOME BACK,</span>
@@ -231,6 +231,87 @@
         </div>
       </div>
     </div>
+
+   
+
+  </ion-card> -->
+
+
+  <ion-card class="welcome-dashboard-card" *ngIf="user_data?.length">
+
+    <div class="welcome-card-top">
+
+      <div class="welcome-content">
+
+        <span class="welcome-greeting">WELCOME BACK,</span>
+
+        <!-- District Official -->
+        <h2 *ngIf="isOfficialLogin">
+          {{ officialWelcomeTitle }}
+        </h2>
+
+        <!-- HQ / Mobile Login -->
+        <h2 *ngIf="!isOfficialLogin">
+          {{ user_data[0]['full_name'] || user_data[0]['description'] || 'Admin' }}
+        </h2>
+
+      </div>
+
+      <div class="welcome-avatar">
+        <ion-icon name="person"></ion-icon>
+      </div>
+
+    </div>
+
+
+    <!-- Details only for mobile-number login -->
+    <div class="welcome-details" *ngIf="!isOfficialLogin">
+
+      <div class="welcome-detail" *ngIf="user_data[0]['last_login']">
+
+        <div class="welcome-detail-icon login-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+
+        <div class="welcome-detail-text">
+          <span>Last Login</span>
+          <strong>
+            {{ _moment(user_data[0]['last_login']).format('DD-MM-YYYY HH:mm') }}
+          </strong>
+        </div>
+
+      </div>
+
+
+      <div class="welcome-detail">
+
+        <div class="welcome-detail-icon phone-icon">
+          <ion-icon name="call-outline"></ion-icon>
+        </div>
+
+        <div class="welcome-detail-text">
+          <span>Phone</span>
+          <strong>{{ user_data[0]['mobile_number'] }}</strong>
+        </div>
+
+      </div>
+
+
+      <div class="welcome-detail">
+
+        <div class="welcome-detail-icon description-icon">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+
+        <div class="welcome-detail-text">
+          <span>Role</span>
+          <strong>{{ user_data[0]['description'] }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
   </ion-card>
 
   <ion-card class="ion-padding-top ion-padding-bottom">
