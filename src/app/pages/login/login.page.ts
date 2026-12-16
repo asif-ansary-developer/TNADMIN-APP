@@ -267,16 +267,31 @@ export class LoginPage implements OnInit {
               this.user_data = data;
               loadingEl.dismiss();
 
+              // if (Array.isArray(this.user_data)) {
+              //   if (this.user_data[0]['user_type'] == 'admin') {
+              //     // this.showAlertAdmin();
+              //     // this.authService.showAlert('Welcome!', null);
+              //     this.setUserData();
+              //   } else if (this.user_data[0]['user_type'] == 'other') {
+              //     // this.authService.showAlert('Welcome!', null);
+              //     this.setUserData();
+              //   }
+              // } 
               if (Array.isArray(this.user_data)) {
-                if (this.user_data[0]['user_type'] == 'admin') {
-                  // this.showAlertAdmin();
-                  // this.authService.showAlert('Welcome!', null);
-                  this.setUserData();
-                } else if (this.user_data[0]['user_type'] == 'other') {
-                  // this.authService.showAlert('Welcome!', null);
-                  this.setUserData();
+                const allowedRoles = ['1', 'ven', 'ven_master', 'camp'];
+                const userRole = String(this.user_data[0]['role']).trim();
+
+                if (allowedRoles.includes(userRole)) {
+                  if (this.user_data[0]['user_type'] == 'admin') {
+                    this.setUserData();
+                  } else if (this.user_data[0]['user_type'] == 'other') {
+                    this.setUserData();
+                  }
+                } else {
+                  this.showDistrictOfficialAlert();
                 }
-              } else if (data == 'success') {
+              }
+              else if (data == 'success') {
                 this.sign_request = true;
                 this.showAlert(
                   'Approval Email Sent to Registered Email id',
@@ -667,5 +682,54 @@ export class LoginPage implements OnInit {
 
   forgotPassword() {
     // Handle password reset flow or alert
+  }
+
+  showDistrictOfficialAlert() {
+    this.alertCtrl
+      .create({
+        cssClass: 'login-info-alert',
+        header: this.translate.instant('Alert'),
+        message: this.translate.instant(
+          'Please use District Officials Login to sign in.'
+        ),
+        buttons: [
+          {
+            text: this.translate.instant('Go to Official Login'),
+            handler: () => {
+              this.isDistrictOfficialLogin = true;
+            },
+          },
+        ],
+      })
+      .then((alertEl) => alertEl.present());
+  }
+
+
+
+
+  async showDistrictOfficialRedirectAlert() {
+    const alert = await this.alertCtrl.create({
+      cssClass: 'login-info-alert',
+      header: this.translate.instant('Use District Officials Login'),
+      message: this.translate.instant(
+        'Mobile number login is restricted to HQ, Vendor, and Camp users. Please use the District Officials Login with your username and password to continue.'
+      ),
+      buttons: [
+        {
+          text: this.translate.instant('Cancel'),
+          role: 'cancel',
+        },
+        {
+          text: this.translate.instant('Go to Official Login'),
+          handler: () => {
+            this.isDistrictOfficialLogin = true;
+            this.phone_number = '';
+            this.has_value = false;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 }

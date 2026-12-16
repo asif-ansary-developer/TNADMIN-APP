@@ -863,4 +863,16 @@ export class HomePage implements OnInit {
 
     console.log('Official Welcome Title:', this.officialWelcomeTitle);
   }
+
+  getRoleLabel(role: any): string {
+    const roleMap: { [key: string]: string } = {
+      '1': 'HQ-ADMIN',
+      'ven': 'Feild staff',
+      'ven_master': 'vender master',
+      'camp': 'camp',
+    };
+
+    const key = String(role || '').trim();
+    return roleMap[key] || this.user_data?.[0]?.['description'] || '';
+  }
 }

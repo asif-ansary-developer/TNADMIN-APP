@@ -1,11 +1,11 @@
-<ion-header class="ion-no-border ion-text-center">
+<!-- <ion-header class="ion-no-border ion-text-center">
   <ion-toolbar mode="ios">
     <ion-title>{{"ARG/AWS Ticket" | translate}}</ion-title>
     <ion-buttons slot="start" class="module-close-btn">
       <ion-button mode="ios" (click)="back()">
         <ion-icon name="close"></ion-icon>
       </ion-button>
-      <!-- <ion-back-button mode="ios" class="back-button" defaultHref="home"></ion-back-button> -->
+     
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -72,24 +72,7 @@
           </ion-card>
         </ion-col>
 
-        <!-- <ion-col size="12">
-          <ion-card class="btn-card" (click)="route('ticket-system/view-complaints')">
-            <div>
-              <div>
-                <ion-icon src="../../../../../assets/home/btn_report_complaint_ic_l.svg" size="large"></ion-icon>
-                <ion-text class="ion-text-start">Complaint Registry</ion-text>
-              </div>
-              <ion-button size="small" fill="clear" class="nxt-btn">
-                <ion-icon name="caret-forward-outline" size="large"></ion-icon>
-                <ng-container *ngIf="pending_complaints">
-                  <ion-badge *ngIf="pending_complaints['count']!=0"
-                    slot="start">{{pending_complaints['count']}}</ion-badge>
-                </ng-container>
-
-              </ion-button>
-            </div>
-          </ion-card>
-        </ion-col> -->
+     
 
       </ion-row>
 
@@ -179,7 +162,7 @@
       <ng-container *ngIf="_role=='ven'">
 
 
-        <!-- ven assigned tickets -->
+
         <ion-row class="ion-text-center">
           <ion-col size="12">
             <ion-card class="btn-card" (click)="route('ticket-system/view-status-vendor?tab=assigned_tickets')">
@@ -220,7 +203,7 @@
 
 
 
-        <!-- ven raised tickets -->
+      
         <ion-row class="ion-text-center">
           <ion-col size="12">
             <ion-card class="btn-card" (click)="route('ticket-system/view-status-vendor?tab=raised_tickets')">
@@ -369,4 +352,1077 @@
 
 </ion-content>
 
-<div class="footer-text" style="position: relative;">T N S M A R T</div>
+<div class="footer-text" style="position: relative;">T N S M A R T</div> -->
+
+<!-- <ion-col size="12">
+          <ion-card class="btn-card" (click)="route('ticket-system/view-complaints')">
+            <div>
+              <div>
+                <ion-icon src="../../../../../assets/home/btn_report_complaint_ic_l.svg" size="large"></ion-icon>
+                <ion-text class="ion-text-start">Complaint Registry</ion-text>
+              </div>
+              <ion-button size="small" fill="clear" class="nxt-btn">
+                <ion-icon name="caret-forward-outline" size="large"></ion-icon>
+                <ng-container *ngIf="pending_complaints">
+                  <ion-badge *ngIf="pending_complaints['count']!=0"
+                    slot="start">{{pending_complaints['count']}}</ion-badge>
+                </ng-container>
+
+              </ion-button>
+            </div>
+          </ion-card>
+        </ion-col> -->
+
+
+
+
+
+
+
+
+
+<ion-header class="ion-no-border ion-text-center">
+  <ion-toolbar mode="ios">
+    <ion-title>{{"ARG/AWS Ticket" | translate}}</ion-title>
+    <ion-buttons slot="start" class="module-close-btn">
+      <ion-button mode="ios" (click)="back()">
+        <ion-icon name="home"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="formal-content">
+  <!-- Shared 3D Bulge Filter & Specular Gloss -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="bulge3d" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+      </filter>
+      <linearGradient id="ticketTopGloss" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+        <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+      </linearGradient>
+      <radialGradient id="sphereGloss" cx="30%" cy="25%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+        <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- ==================== PAYMENT INVOLVED (ROLE 1) ==================== -->
+  <div *ngIf="_role == '1'" class="module-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-dot dot-gold"></span>
+        <span class="section-label">Payment Involved</span>
+      </div>
+      <span class="section-pill pill-gold">Penalty</span>
+    </div>
+
+    <div class="module-list">
+      <!-- 1. Raised Tickets (Paid) - Dual Fanned 3D Blue Ticket Stubs + 3D Rupee Coin -->
+      <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=vendor_payment_tickets')">
+        <div class="module-icon-box bulge-amber">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tBlueBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA" />
+                <stop offset="1" stop-color="#1E3A8A" />
+              </linearGradient>
+              <linearGradient id="tBlue3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B82F6" />
+                <stop offset="0.6" stop-color="#1D4ED8" />
+                <stop offset="1" stop-color="#1E3A8A" />
+              </linearGradient>
+              <linearGradient id="coin3d" x1="28" y1="24" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDE047" />
+                <stop offset="0.5" stop-color="#F59E0B" />
+                <stop offset="1" stop-color="#B45309" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub (Peeking Out) -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tBlueBack)" stroke="#BFDBFE" stroke-width="1.2" />
+            </g>
+            <!-- 3D Bottom Thickness Rim -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#172554" />
+            <!-- Front 3D Ticket Body -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tBlue3d)" stroke="#93C5FD" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <!-- Perforation & Stub -->
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#DBEAFE" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#BFDBFE" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#BFDBFE" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#93C5FD" />
+            <!-- 3D Bulged Rupee Coin -->
+            <circle cx="40" cy="38" r="11" fill="url(#coin3d)" stroke="#FEF08A" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M36 33.5h8M36 37.1h8M40 33.5c2 0 3.1 1.1 3.1 2.7 0 1.6-1.3 2.7-3.4 2.7h-3.4l5.5 5" stroke="#FFFFFF"
+              stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Raised Tickets</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+
+      <!-- 2. Report Issue - Dual Fanned 3D Slate Ticket Stubs + Alert Sphere -->
+      <div class="module-card" (click)="route('ticket-system/raise-ticket')">
+        <div class="module-icon-box bulge-orange">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tSlateBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#64748B" />
+                <stop offset="1" stop-color="#1E293B" />
+              </linearGradient>
+              <linearGradient id="tSlate3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#475569" />
+                <stop offset="0.6" stop-color="#1E293B" />
+                <stop offset="1" stop-color="#0F172A" />
+              </linearGradient>
+              <linearGradient id="alert3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C" />
+                <stop offset="0.5" stop-color="#EA580C" />
+                <stop offset="1" stop-color="#9A3412" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tSlateBack)" stroke="#CBD5E1" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#020617" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tSlate3d)" stroke="#94A3B8" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#94A3B8" opacity="0.85" />
+            <path d="M19.5 19.5v9M15 24h9" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" />
+            <!-- 3D Bulged Warning Sphere -->
+            <circle cx="40" cy="38" r="11" fill="url(#alert3d)" stroke="#FED7AA" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M40 32v6.8m0 3.2v.6" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Report Issue</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+
+      <!-- 3. Ticket Closure Requests - Dual Fanned 3D Emerald Ticket Stubs + Seal -->
+      <div class="module-card" (click)="route('ticket-system/view-closures')">
+        <div class="module-icon-box bulge-emerald">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tEmBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#34D399" />
+                <stop offset="1" stop-color="#065F46" />
+              </linearGradient>
+              <linearGradient id="tEm3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#10B981" />
+                <stop offset="0.6" stop-color="#059669" />
+                <stop offset="1" stop-color="#064E3B" />
+              </linearGradient>
+              <linearGradient id="seal3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#34D399" />
+                <stop offset="0.5" stop-color="#047857" />
+                <stop offset="1" stop-color="#022C22" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tEmBack)" stroke="#A7F3D0" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#022C22" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tEm3d)" stroke="#6EE7B7" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#A7F3D0" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#A7F3D0" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#6EE7B7" />
+            <!-- 3D Bulged Verified Check Seal -->
+            <circle cx="40" cy="38" r="11" fill="url(#seal3d)" stroke="#A7F3D0" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M35.2 38.2l3 3 6.2-6.4" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Ticket Closure Requests</div>
+
+        </div>
+
+        <div class="module-right">
+          <span *ngIf="closure_count && closure_count['closure_requests'] != 0" class="formal-badge badge-emerald">
+            {{closure_count['closure_requests']}}
+          </span>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NON-PAYMENT INVOLVED (ROLE 1) ==================== -->
+  <div *ngIf="_role == '1'" class="module-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-dot dot-navy"></span>
+        <span class="section-label">Non-Payment Involved</span>
+      </div>
+      <span class="section-pill pill-navy">Standard / Free</span>
+    </div>
+
+    <div class="module-list">
+      <!-- 4. Assigned Tickets - Dual Fanned 3D Teal Ticket Stubs + User Sphere -->
+      <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=assigned_tickets')">
+        <div class="module-icon-box bulge-teal">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tTealBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2DD4BF" />
+                <stop offset="1" stop-color="#115E59" />
+              </linearGradient>
+              <linearGradient id="tTeal3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#14B8A6" />
+                <stop offset="0.6" stop-color="#0F766E" />
+                <stop offset="1" stop-color="#134E4A" />
+              </linearGradient>
+              <linearGradient id="user3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8" />
+                <stop offset="0.5" stop-color="#0284C7" />
+                <stop offset="1" stop-color="#0C4A6E" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tTealBack)" stroke="#99F6E4" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#042F2E" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tTeal3d)" stroke="#5EEAD4" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#99F6E4" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#99F6E4" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#99F6E4" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#5EEAD4" />
+            <!-- 3D Bulged Person Badge -->
+            <circle cx="40" cy="38" r="11" fill="url(#user3d)" stroke="#BAE6FD" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <circle cx="40" cy="34.8" r="2.9" fill="#FFFFFF" />
+            <path d="M35 42.6c.9-2.5 2.8-3.6 5-3.6s4.1 1.1 5 3.6" stroke="#FFFFFF" stroke-width="2.2"
+              stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Assigned Tickets</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+
+      <!-- 5. Unassigned Tickets - Dual Fanned 3D Rose Ticket Stubs + Clock Sphere -->
+      <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=unassigned_tickets')">
+        <div class="module-icon-box bulge-rose">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tRoseBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB7185" />
+                <stop offset="1" stop-color="#9F1239" />
+              </linearGradient>
+              <linearGradient id="tRose3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F43F5E" />
+                <stop offset="0.6" stop-color="#BE123C" />
+                <stop offset="1" stop-color="#881337" />
+              </linearGradient>
+              <linearGradient id="clock3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FBBF24" />
+                <stop offset="0.5" stop-color="#D97706" />
+                <stop offset="1" stop-color="#78350F" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tRoseBack)" stroke="#FECDD3" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#4C0519" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tRose3d)" stroke="#FDA4AF" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#FECDD3" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#FECDD3" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#FECDD3" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#FDA4AF" />
+            <!-- 3D Bulged Waiting Clock -->
+            <circle cx="40" cy="38" r="11" fill="url(#clock3d)" stroke="#FDE68A" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M40 32.8V38l3.6 2.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Unassigned Tickets</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+
+      <!-- 6. Raised Tickets (Free) - Dual Fanned 3D Indigo Ticket Stubs + Upward Arrow Sphere -->
+      <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=raised_tickets')">
+        <div class="module-icon-box bulge-indigo">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tIndBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#818CF8" />
+                <stop offset="1" stop-color="#312E81" />
+              </linearGradient>
+              <linearGradient id="tInd3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366F1" />
+                <stop offset="0.6" stop-color="#4338CA" />
+                <stop offset="1" stop-color="#1E1B4B" />
+              </linearGradient>
+              <linearGradient id="up3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA" />
+                <stop offset="0.5" stop-color="#2563EB" />
+                <stop offset="1" stop-color="#1E3A8A" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tIndBack)" stroke="#C7D2FE" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#1E1B4B" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tInd3d)" stroke="#A5B4FC" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#C7D2FE" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#C7D2FE" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#C7D2FE" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#A5B4FC" />
+            <!-- 3D Bulged Raise Arrow Sphere -->
+            <circle cx="40" cy="38" r="11" fill="url(#up3d)" stroke="#BFDBFE" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M40 43v-9.2m-3.8 3.8L40 33.8l3.8 3.8" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Raised Tickets</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OPERATIONS & MONITORING ==================== -->
+  <div class="module-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <span class="section-dot dot-slate"></span>
+        <span class="section-label">Operations &amp; Monitoring</span>
+      </div>
+
+    </div>
+
+    <div class="module-list">
+
+
+
+      <!-- HQ ROLE ('1') -->
+      <ng-container *ngIf="_role == '1'">
+        <!-- 7. District-wise Action Requests - Dual Fanned 3D Crimson Ticket Stubs + Lightning Sphere -->
+        <div class="module-card" (click)="route('ticket-system/view-actions-hq')">
+          <div class="module-icon-box bulge-crimson">
+            <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+              <defs>
+                <linearGradient id="tCrimBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F87171" />
+                  <stop offset="1" stop-color="#991B1B" />
+                </linearGradient>
+                <linearGradient id="tCrim3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#EF4444" />
+                  <stop offset="0.6" stop-color="#B91C1C" />
+                  <stop offset="1" stop-color="#7F1D1D" />
+                </linearGradient>
+                <linearGradient id="bolt3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FDE047" />
+                  <stop offset="0.5" stop-color="#EAB308" />
+                  <stop offset="1" stop-color="#A16207" />
+                </linearGradient>
+              </defs>
+              <!-- Back Ticket Stub -->
+              <g transform="rotate(-10 20 18)">
+                <path
+                  d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                  fill="url(#tCrimBack)" stroke="#FECACA" stroke-width="1.2" />
+              </g>
+              <!-- Bottom Thickness -->
+              <path
+                d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                fill="#450A0A" />
+              <!-- Front Ticket Stub -->
+              <path
+                d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                fill="url(#tCrim3d)" stroke="#FCA5A5" stroke-width="1.3" />
+              <path
+                d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                fill="url(#ticketTopGloss)" />
+              <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#FECACA" stroke-width="1.5" stroke-dasharray="2 2.2" />
+              <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#FECACA" opacity="0.85" />
+              <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+              <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#FECACA" />
+              <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#FCA5A5" />
+              <!-- 3D Bulged Urgent Action Lightning -->
+              <circle cx="40" cy="38" r="11" fill="url(#bolt3d)" stroke="#FEF08A" stroke-width="1.8" />
+              <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+              <path d="M41 31.2l-5 6.9h3.8l-1 5.9 5-6.9H40l1-5.9z" fill="#FFFFFF" />
+            </svg>
+          </div>
+
+          <div class="module-info">
+            <div class="module-title">District-wise Action Requests</div>
+
+          </div>
+
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+
+        <!-- 8. View All Tickets - Dual Fanned 3D Violet Ticket Stubs + Search Lens -->
+        <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=others_admin&tab2=district')">
+          <div class="module-icon-box bulge-violet">
+            <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+              <defs>
+                <linearGradient id="tViolBack3d" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A78BFA" />
+                  <stop offset="1" stop-color="#4C1D95" />
+                </linearGradient>
+                <linearGradient id="tViolFront3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#8B5CF6" />
+                  <stop offset="0.6" stop-color="#6D28D9" />
+                  <stop offset="1" stop-color="#3B0764" />
+                </linearGradient>
+              </defs>
+              <!-- Back Tilted Ticket Stub -->
+              <g transform="rotate(-10 20 18)">
+                <path
+                  d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                  fill="url(#tViolBack3d)" stroke="#DDD6FE" stroke-width="1.2" />
+              </g>
+              <!-- 3D Bottom Thickness Rim -->
+              <path
+                d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                fill="#2E1065" />
+              <!-- Front Ticket Stub -->
+              <path
+                d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                fill="url(#tViolFront3d)" stroke="#DDD6FE" stroke-width="1.3" />
+              <path
+                d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                fill="url(#ticketTopGloss)" />
+              <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#EDE9FE" stroke-width="1.5" stroke-dasharray="2 2.2" />
+              <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#DDD6FE" opacity="0.85" />
+              <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+              <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#DDD6FE" />
+              <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#C4B5FD" />
+              <!-- 3D Bulged Search Lens -->
+              <circle cx="40" cy="38" r="11" fill="url(#up3d)" stroke="#BFDBFE" stroke-width="1.8" />
+              <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+              <circle cx="38.5" cy="36.5" r="3.8" stroke="#FFFFFF" stroke-width="2.3" />
+              <path d="M41.5 39.5l2.8 2.8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="module-info">
+            <div class="module-title">View All Tickets</div>
+
+          </div>
+
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </ng-container>
+
+
+      <!-- DISTRICT OFFICIAL ROLE ('96') -->
+      <ng-container *ngIf="_role == '96'">
+        <!-- View Action Requests -->
+        <div class="module-card" (click)="route('ticket-system/visit-list')">
+          <div class="module-icon-box bulge-crimson">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulge96_1" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="gloss96_1" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="sphere96_1" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </radialGradient>
+                <linearGradient id="tCrimBack96" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F87171" />
+                  <stop offset="1" stop-color="#991B1B" />
+                </linearGradient>
+                <linearGradient id="tCrim3d96" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#EF4444" />
+                  <stop offset="0.6" stop-color="#B91C1C" />
+                  <stop offset="1" stop-color="#7F1D1D" />
+                </linearGradient>
+                <linearGradient id="bolt3d96" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FDE047" />
+                  <stop offset="0.5" stop-color="#EAB308" />
+                  <stop offset="1" stop-color="#A16207" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulge96_1)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tCrimBack96)" stroke="#FECACA" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#450A0A" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tCrim3d96)" stroke="#FCA5A5" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#gloss96_1)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#FECACA" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#FECACA" opacity="0.85" />
+                <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+                <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#FECACA" />
+                <circle cx="40" cy="38" r="11" fill="url(#bolt3d96)" stroke="#FEF08A" stroke-width="1.8" />
+                <circle cx="40" cy="38" r="11" fill="url(#sphere96_1)" />
+                <path d="M41 31.2l-5 6.9h3.8l-1 5.9 5-6.9H40l1-5.9z" fill="#FFFFFF" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">View Action Requests</div>
+            <div class="module-desc">Approve vendor site entry &amp; field requests</div>
+          </div>
+          <div class="module-right">
+            <span *ngIf="action_pending_count && action_pending_count['count'] != 0" class="formal-badge badge-crimson">
+              {{action_pending_count['count']}}
+            </span>
+            <div class="module-action">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- District Tickets -->
+        <div class="module-card" (click)="route('ticket-system/view-status-admin?tab=others')">
+          <div class="module-icon-box bulge-teal">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulge96_2" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="gloss96_2" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <linearGradient id="tTealBack96" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2DD4BF" />
+                  <stop offset="1" stop-color="#115E59" />
+                </linearGradient>
+                <linearGradient id="tTeal3d96" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#14B8A6" />
+                  <stop offset="0.6" stop-color="#0F766E" />
+                  <stop offset="1" stop-color="#134E4A" />
+                </linearGradient>
+                <linearGradient id="pin3d96" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8" />
+                  <stop offset="0.5" stop-color="#0284C7" />
+                  <stop offset="1" stop-color="#0C4A6E" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulge96_2)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tTealBack96)" stroke="#99F6E4" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#042F2E" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tTeal3d96)" stroke="#5EEAD4" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#gloss96_2)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#99F6E4" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#99F6E4" opacity="0.85" />
+                <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+                <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#99F6E4" />
+                <path d="M40 26c-4.8 0-8.8 3.8-8.8 8.6 0 5.8 8.8 13.8 8.8 13.8s8.8-8 8.8-13.8c0-4.8-4-8.6-8.8-8.6z"
+                  fill="url(#pin3d96)" stroke="#BAE6FD" stroke-width="1.8" />
+                <circle cx="40" cy="34.4" r="3" fill="#FFFFFF" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">District Tickets</div>
+            <div class="module-desc">Monitor all active tickets in your district</div>
+          </div>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Report Complaints -->
+        <div class="module-card" (click)="route('ticket-system/arg-complaints')">
+          <div class="module-icon-box bulge-orange">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulge96_3" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="gloss96_3" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="sphere96_3" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </radialGradient>
+                <linearGradient id="tSlateBack96" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#64748B" />
+                  <stop offset="1" stop-color="#1E293B" />
+                </linearGradient>
+                <linearGradient id="tSlate3d96" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#475569" />
+                  <stop offset="0.6" stop-color="#1E293B" />
+                  <stop offset="1" stop-color="#0F172A" />
+                </linearGradient>
+                <linearGradient id="alert3d96" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FB923C" />
+                  <stop offset="0.5" stop-color="#EA580C" />
+                  <stop offset="1" stop-color="#9A3412" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulge96_3)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tSlateBack96)" stroke="#CBD5E1" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#020617" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tSlate3d96)" stroke="#94A3B8" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#gloss96_3)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#CBD5E1" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#94A3B8" opacity="0.85" />
+                <path d="M19.5 19.5v9M15 24h9" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" />
+                <circle cx="40" cy="38" r="11" fill="url(#alert3d96)" stroke="#FED7AA" stroke-width="1.8" />
+                <circle cx="40" cy="38" r="11" fill="url(#sphere96_3)" />
+                <path d="M40 32v6.8m0 3.2v.6" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">Report Complaints</div>
+            <div class="module-desc">Log station complaints for your district</div>
+          </div>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- VENDOR ROLE ('ven') -->
+      <ng-container *ngIf="_role == 'ven'">
+        <!-- Assigned Tickets -->
+        <div class="module-card" (click)="route('ticket-system/view-status-vendor?tab=assigned_tickets')">
+          <div class="module-icon-box bulge-teal">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulgeVen_1" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="glossVen_1" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="sphereVen_1" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </radialGradient>
+                <linearGradient id="tTealBackVen" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2DD4BF" />
+                  <stop offset="1" stop-color="#115E59" />
+                </linearGradient>
+                <linearGradient id="tTeal3dVen" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#14B8A6" />
+                  <stop offset="0.6" stop-color="#0F766E" />
+                  <stop offset="1" stop-color="#134E4A" />
+                </linearGradient>
+                <linearGradient id="user3dVen" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8" />
+                  <stop offset="0.5" stop-color="#0284C7" />
+                  <stop offset="1" stop-color="#0C4A6E" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulgeVen_1)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tTealBackVen)" stroke="#99F6E4" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#042F2E" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tTeal3dVen)" stroke="#5EEAD4" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#glossVen_1)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#99F6E4" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#99F6E4" opacity="0.85" />
+                <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+                <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#99F6E4" />
+                <circle cx="40" cy="38" r="11" fill="url(#user3dVen)" stroke="#BAE6FD" stroke-width="1.8" />
+                <circle cx="40" cy="38" r="11" fill="url(#sphereVen_1)" />
+                <circle cx="40" cy="34.8" r="2.9" fill="#FFFFFF" />
+                <path d="M35 42.6c.9-2.5 2.8-3.6 5-3.6s4.1 1.1 5 3.6" stroke="#FFFFFF" stroke-width="2.2"
+                  stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">Assigned Tickets</div>
+            <div class="module-desc">Service tickets assigned to your team</div>
+          </div>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Report Issue -->
+        <div class="module-card" (click)="route('ticket-system/raise-ticket')">
+          <div class="module-icon-box bulge-orange">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulgeVen_2" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="glossVen_2" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="sphereVen_2" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </radialGradient>
+                <linearGradient id="tSlateBackVen" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#64748B" />
+                  <stop offset="1" stop-color="#1E293B" />
+                </linearGradient>
+                <linearGradient id="tSlate3dVen" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#475569" />
+                  <stop offset="0.6" stop-color="#1E293B" />
+                  <stop offset="1" stop-color="#0F172A" />
+                </linearGradient>
+                <linearGradient id="alert3dVen" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FB923C" />
+                  <stop offset="0.5" stop-color="#EA580C" />
+                  <stop offset="1" stop-color="#9A3412" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulgeVen_2)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tSlateBackVen)" stroke="#CBD5E1" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#020617" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tSlate3dVen)" stroke="#94A3B8" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#glossVen_2)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#CBD5E1" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#94A3B8" opacity="0.85" />
+                <path d="M19.5 19.5v9M15 24h9" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" />
+                <circle cx="40" cy="38" r="11" fill="url(#alert3dVen)" stroke="#FED7AA" stroke-width="1.8" />
+                <circle cx="40" cy="38" r="11" fill="url(#sphereVen_2)" />
+                <path d="M40 32v6.8m0 3.2v.6" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">Report Issue</div>
+            <div class="module-desc">Log a new field or station issue</div>
+          </div>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Raised Tickets -->
+        <div class="module-card" (click)="route('ticket-system/view-status-vendor?tab=raised_tickets')">
+          <div class="module-icon-box bulge-indigo">
+            <svg viewBox="0 0 56 56" fill="none">
+              <defs>
+                <filter id="bulgeVen_3" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3.5" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.32" />
+                </filter>
+                <linearGradient id="glossVen_3" x1="6" y1="8" x2="40" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </linearGradient>
+                <radialGradient id="sphereVen_3" cx="30%" cy="25%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8" />
+                  <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                </radialGradient>
+                <linearGradient id="tIndBackVen" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#818CF8" />
+                  <stop offset="1" stop-color="#312E81" />
+                </linearGradient>
+                <linearGradient id="tInd3dVen" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#6366F1" />
+                  <stop offset="0.6" stop-color="#4338CA" />
+                  <stop offset="1" stop-color="#1E1B4B" />
+                </linearGradient>
+                <linearGradient id="up3dVen" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60A5FA" />
+                  <stop offset="0.5" stop-color="#2563EB" />
+                  <stop offset="1" stop-color="#1E3A8A" />
+                </linearGradient>
+              </defs>
+              <g filter="url(#bulgeVen_3)">
+                <g transform="rotate(-10 20 18)">
+                  <path
+                    d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                    fill="url(#tIndBackVen)" stroke="#C7D2FE" stroke-width="1.2" />
+                </g>
+                <path
+                  d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+                  fill="#1E1B4B" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#tInd3dVen)" stroke="#A5B4FC" stroke-width="1.3" />
+                <path
+                  d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+                  fill="url(#glossVen_3)" />
+                <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#C7D2FE" stroke-width="1.5"
+                  stroke-dasharray="2 2.2" />
+                <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#C7D2FE" opacity="0.85" />
+                <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+                <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#C7D2FE" />
+                <circle cx="40" cy="38" r="11" fill="url(#up3dVen)" stroke="#BFDBFE" stroke-width="1.8" />
+                <circle cx="40" cy="38" r="11" fill="url(#sphereVen_3)" />
+                <path d="M40 43v-9.2m-3.8 3.8L40 33.8l3.8 3.8" stroke="#FFFFFF" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-info">
+            <div class="module-title">Raised Tickets</div>
+            <div class="module-desc">Track status of tickets raised by you</div>
+          </div>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </ng-container>
+
+
+      <!-- 9. VIEW STATION INFO (ALL ROLES - 3D Automated Weather Station: Anemometer, Solar Panel & Rain Gauge) -->
+      <div class="module-card" (click)="route('ticket-system/fence-status')">
+        <div class="module-icon-box bulge-sky">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="awsMast3d" x1="24" y1="14" x2="32" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E2E8F0" />
+                <stop offset="0.5" stop-color="#64748B" />
+                <stop offset="1" stop-color="#1E293B" />
+              </linearGradient>
+              <linearGradient id="awsSolar3d" x1="7" y1="22" x2="22" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8" />
+                <stop offset="0.6" stop-color="#1D4ED8" />
+                <stop offset="1" stop-color="#1E3A8A" />
+              </linearGradient>
+              <linearGradient id="awsRain3d" x1="35" y1="22" x2="48" y2="38" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF" />
+                <stop offset="0.7" stop-color="#E0F2FE" />
+                <stop offset="1" stop-color="#7DD3FC" />
+              </linearGradient>
+            </defs>
+
+            <!-- Concrete Station Pedestal Base -->
+            <path d="M15 44h26l2 4H13l2-4z" fill="#1E293B" />
+            <rect x="17" y="40" width="22" height="4.5" rx="2" fill="url(#awsMast3d)" stroke="#F8FAFC"
+              stroke-width="1" />
+
+            <!-- Tripod Support Legs & Central Mast -->
+            <path d="M28 24L20 40M28 24L36 40" stroke="#475569" stroke-width="2.6" stroke-linecap="round" />
+            <rect x="25.8" y="13" width="4.4" height="27" rx="2" fill="url(#awsMast3d)" stroke="#F8FAFC"
+              stroke-width="0.9" />
+
+            <!-- Sensor Cross-Arm -->
+            <rect x="11" y="25" width="34" height="3.6" rx="1.8" fill="#0F2942" />
+
+            <!-- Left: Tilted 3D Solar Panel with Grid Lines -->
+            <g transform="rotate(-18 14 25)">
+              <rect x="7" y="20" width="14" height="10" rx="2" fill="url(#awsSolar3d)" stroke="#BAE6FD"
+                stroke-width="1.3" />
+              <line x1="11.6" y1="20.5" x2="11.6" y2="29.5" stroke="#93C5FD" stroke-width="0.9" />
+              <line x1="16.3" y1="20.5" x2="16.3" y2="29.5" stroke="#93C5FD" stroke-width="0.9" />
+              <line x1="7.5" y1="25" x2="20.5" y2="25" stroke="#93C5FD" stroke-width="0.9" />
+            </g>
+
+            <!-- Right: Tipping-Bucket Rain Gauge Cylinder with Water Level -->
+            <rect x="36" y="19" width="11" height="15" rx="2.5" fill="url(#awsRain3d)" stroke="#0284C7"
+              stroke-width="1.5" />
+            <path d="M36.8 27.5h9.4v4.5a1.5 1.5 0 0 1-1.5 1.5h-6.4a1.5 1.5 0 0 1-1.5-1.5v-4.5z" fill="#38BDF8" />
+            <path d="M35 19h13" stroke="#0F2942" stroke-width="2.2" stroke-linecap="round" />
+
+            <!-- Top: 3-Cup Wind Anemometer & Telemetry Signal Arcs -->
+            <line x1="19" y1="13" x2="37" y2="13" stroke="#0F2942" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="18.5" cy="13" r="3" fill="url(#coin3d)" stroke="#FFFFFF" stroke-width="1.1" />
+            <circle cx="37.5" cy="13" r="3" fill="url(#coin3d)" stroke="#FFFFFF" stroke-width="1.1" />
+            <circle cx="28" cy="13" r="3.4" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2" />
+            <path d="M21 7.5a11 11 0 0 1 14 0" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">View Station Info</div>
+
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+
+<ion-footer class="ion-no-border">
+
+</ion-footer>

@@ -94,6 +94,7 @@ ion-header {
   transform: rotate(-20deg);
   background: #3a3a3a;
 }
+
 .icon-band {
   font-size: 0.44rem;
   font-weight: 900;
@@ -106,4 +107,532 @@ ion-badge {
   background: #f2c84d;
   font-weight: 600;
   box-shadow: rgba(0, 0, 0, 0.14) 0px 0px 3px;
+}
+
+
+.formal-toolbar {
+  --background: #ffffff;
+  --color: #0f2942;
+  --border-width: 0 0 1px 0;
+  --border-color: #e2e8f0;
+
+  ion-title {
+    font-size: 1.02rem;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px;
+    color: #0f2942;
+  }
+
+  .close-btn {
+    --color: #334155;
+    font-size: 1.35rem;
+  }
+}
+
+.formal-content {
+  --background: #eef2f6;
+}
+
+.module-section {
+  margin: 14px 14px 8px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 8px;
+
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .section-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &.dot-gold {
+      background: #d97706;
+    }
+
+    &.dot-navy {
+      background: #1d4ed8;
+    }
+
+    &.dot-slate {
+      background: #334155;
+    }
+  }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #1e293b;
+  }
+
+  .section-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+
+    &.pill-gold {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    &.pill-navy {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    &.pill-slate {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+  }
+}
+
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.module-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid #dbe3ec;
+  box-shadow: 0 3px 10px rgba(15, 41, 66, 0.06), 0 1px 2px rgba(15, 41, 66, 0.04);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 5px 14px rgba(15, 41, 66, 0.1);
+  }
+
+  &:active {
+    transform: scale(0.98);
+    background: #f8fafc;
+    box-shadow: 0 1px 4px rgba(15, 41, 66, 0.08);
+  }
+
+  .module-icon-box {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 13px;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(15, 41, 66, 0.1), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+
+    svg {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
+    }
+
+    &.frost-amber {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    }
+
+    &.frost-orange {
+      background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+    }
+
+    &.frost-emerald {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    }
+
+    &.frost-teal {
+      background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+    }
+
+    &.frost-rose {
+      background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+    }
+
+    &.frost-blue {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    }
+
+    &.frost-crimson {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    }
+
+    &.frost-indigo {
+      background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+    }
+
+    &.frost-sky {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    }
+  }
+
+  .module-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+
+    .module-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f2942;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .module-desc {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .module-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+  }
+
+  .formal-badge {
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 10px;
+    line-height: 1.3;
+
+    &.badge-emerald {
+      background: #047857;
+    }
+
+    &.badge-crimson {
+      background: #b91c1c;
+    }
+  }
+
+  .module-action {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e3a5f;
+    margin-left: 6px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+
+  &:active .module-action {
+    background: #1e3a5f;
+    color: #ffffff;
+  }
+}
+
+.footer-text {
+  background: #eef2f6;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  color: #64748b;
+  padding: 10px 0 12px;
+  border-top: 1px solid #dbe3ec;
+}
+
+
+
+.tnsmart-bottom-bar {
+  background: #eef2f6;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #64748b;
+  padding: 10px 0 12px;
+  border-top: 1px solid #dbe3ec;
+}
+
+.formal-content {
+  --background: #e9eff5;
+  --padding-bottom: 24px;
+}
+
+.module-section {
+  margin: 14px 14px 6px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 8px;
+
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .section-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &.dot-gold {
+      background: #d97706;
+    }
+
+    &.dot-navy {
+      background: #1d4ed8;
+    }
+
+    &.dot-slate {
+      background: #334155;
+    }
+  }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #1e293b;
+  }
+
+  .section-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+
+    &.pill-gold {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    &.pill-navy {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    &.pill-slate {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+  }
+}
+
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 3D Bulged Module Card */
+.module-card {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 16px;
+  padding: 10px 13px;
+  border: 1px solid #d8e1eb;
+  border-bottom: 3px solid #cbd5e1;
+  box-shadow:
+    0 6px 14px rgba(15, 41, 66, 0.08),
+    0 2px 4px rgba(15, 41, 66, 0.05),
+    inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-bottom-width 0.12s ease;
+
+  &:active {
+    transform: translateY(2px) scale(0.99);
+    border-bottom-width: 1px;
+    box-shadow:
+      0 2px 5px rgba(15, 41, 66, 0.08),
+      inset 0 1px 2px rgba(15, 41, 66, 0.06);
+  }
+
+  /* 3D Bulged & Frosted Icon Pill */
+  .module-icon-box {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 13px;
+    border: 1.5px solid #ffffff;
+    box-shadow:
+      0 6px 12px rgba(15, 41, 66, 0.14),
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -3px 5px rgba(15, 41, 66, 0.12);
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+
+    &.bulge-amber {
+      background: linear-gradient(145deg, #fef3c7 0%, #fcd34d 100%);
+    }
+
+    &.bulge-orange {
+      background: linear-gradient(145deg, #ffedd5 0%, #fdba74 100%);
+    }
+
+    &.bulge-emerald {
+      background: linear-gradient(145deg, #d1fae5 0%, #6ee7b7 100%);
+    }
+
+    &.bulge-teal {
+      background: linear-gradient(145deg, #ccfbf1 0%, #5eead4 100%);
+    }
+
+    &.bulge-rose {
+      background: linear-gradient(145deg, #ffe4e6 0%, #fda4af 100%);
+    }
+
+    &.bulge-indigo {
+      background: linear-gradient(145deg, #e0e7ff 0%, #a5b4fc 100%);
+    }
+
+    &.bulge-crimson {
+      background: linear-gradient(145deg, #fee2e2 0%, #fca5a5 100%);
+    }
+
+    &.bulge-violet {
+      background: linear-gradient(145deg, #ede9fe 0%, #c4b5fd 100%);
+    }
+
+    &.bulge-sky {
+      background: linear-gradient(145deg, #e0f2fe 0%, #7dd3fc 100%);
+    }
+  }
+
+  .module-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+
+    .module-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f2942;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .module-desc {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .module-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .formal-badge {
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 10px;
+    line-height: 1.3;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+
+    &.badge-emerald {
+      background: #047857;
+    }
+
+    &.badge-crimson {
+      background: #b91c1c;
+    }
+  }
+
+  .module-action {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1e3a5f;
+    margin-left: 6px;
+    box-shadow: 0 1px 2px rgba(15, 41, 66, 0.08);
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+
+  &:active .module-action {
+    background: #1e3a5f;
+    color: #ffffff;
+    border-color: #1e3a5f;
+  }
+}
+
+.tnsmart-bottom-bar {
+  background: #eef2f6;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #64748b;
+  padding: 10px 0 12px;
+  border-top: 1px solid #dbe3ec;
+}
+
+ion-title {
+  font-size: 1.02rem;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px;
+  color: #0f2942;
 }

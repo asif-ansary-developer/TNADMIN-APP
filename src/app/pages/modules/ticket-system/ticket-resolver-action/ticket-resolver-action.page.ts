@@ -549,7 +549,7 @@ export class TicketResolverActionPage implements OnInit {
           {
             text: 'No',
             role: 'cancel',
-            handler: async () => {},
+            handler: async () => { },
           },
           {
             text: 'Continue',
@@ -599,7 +599,7 @@ export class TicketResolverActionPage implements OnInit {
         }
         this.modalState = false;
       });
-      return await modal.present().then(() => {});
+      return await modal.present().then(() => { });
     }
   }
 
@@ -830,7 +830,7 @@ export class TicketResolverActionPage implements OnInit {
       {
         text: 'Cancel',
         role: 'cancel',
-        handler: () => {},
+        handler: () => { },
       },
     ];
 
