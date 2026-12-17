@@ -1,24 +1,26 @@
 <ion-content [fullscreen]="true">
 
-  <!-- Full-Screen Map Layer -->
   <div class="fullscreen-map-wrapper">
-    <div id="stationMap" [class.hidden]="viewMode === 'list'"></div>
+    <div id="stationMap"></div>
 
-    <!-- Floating Top Header Bar -->
+    <!-- Floating Top Header -->
     <div class="floating-header">
       <div class="header-card">
         <button type="button" class="header-back-btn" (click)="goBack()" aria-label="Back">
           <ion-icon name="chevron-back-outline"></ion-icon>
         </button>
 
-        <h1 class="header-title">Fence Status</h1>
+        <h1 class="header-title">Station Info</h1>
 
-        <button type="button" class="header-action-btn" (click)="refreshData()" aria-label="Refresh">
-          <ion-icon name="refresh-outline"></ion-icon>
+        <button type="button" class="header-filter-btn"
+          [class.active]="showFilters || selectedDistrict !== 'all' || selectedTaluk !== 'all'"
+          (click)="toggleFilters()" aria-label="Filter Stations">
+          <ion-icon name="options-outline"></ion-icon>
+          <span class="filter-badge" *ngIf="selectedDistrict !== 'all' || selectedTaluk !== 'all'"></span>
         </button>
       </div>
 
-      <!-- Floating Map / List Toggle Pill -->
+      <!-- Map / List Toggle Pill -->
       <div class="view-toggle-pill">
         <button type="button" class="toggle-btn" [class.active]="viewMode === 'map'" (click)="switchView('map')">
           <ion-icon name="map-outline"></ion-icon>
@@ -29,9 +31,37 @@
           List
         </button>
       </div>
+
+      <!-- Floating Filter Panel -->
+      <div class="filter-panel" *ngIf="showFilters">
+        <div class="filter-grid">
+          <ion-item lines="none">
+            <ion-label position="stacked">District</ion-label>
+            <ion-select [(ngModel)]="selectedDistrict" (ionChange)="updateTaluks()" interface="popover"
+              placeholder="All">
+              <ion-select-option value="all">All Districts</ion-select-option>
+              <ion-select-option *ngFor="let d of districts" [value]="d">{{ d }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item lines="none">
+            <ion-label position="stacked">Taluk</ion-label>
+            <ion-select [(ngModel)]="selectedTaluk" (ionChange)="filterStations()" interface="popover"
+              placeholder="All">
+              <ion-select-option value="all">All Taluks</ion-select-option>
+              <ion-select-option *ngFor="let t of taluks" [value]="t">{{ t }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="filter-clear-btn" (click)="clearFilters()">Clear</button>
+          <button type="button" class="filter-done-btn" (click)="toggleFilters()">Apply</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Left-Side Floating Map Controls (+ / - / Reset) -->
+    <!-- Left Floating Controls (+ / - / Home) -->
     <div class="map-controls-left" *ngIf="viewMode === 'map'">
       <div class="zoom-group">
         <button type="button" class="ctrl-btn" (click)="zoomIn()" aria-label="Zoom In">
@@ -43,66 +73,224 @@
         </button>
       </div>
 
-      <button type="button" class="ctrl-btn home-btn" (click)="resetMap()" aria-label="Reset Map">
+      <button type="button" class="ctrl-btn home-btn" (click)="refreshData()" aria-label="Refresh and Reset Map">
         <ion-icon name="home-outline"></ion-icon>
       </button>
     </div>
 
-    <!-- Bottom Floating Legend Card -->
+    <!-- Bottom Floating Legend -->
     <div class="floating-legend" *ngIf="viewMode === 'map'">
       <div class="legend-col">
-        <span class="legend-bar arg"></span>
-        <span class="legend-label">ARG Station</span>
+        <div class="legend-top">
+          <span class="legend-dot arg"></span>
+          <span class="legend-count arg-text">{{ legendArgCount }}</span>
+        </div>
+        <span class="legend-label">ARG</span>
       </div>
+
+      <div class="legend-divider"></div>
+
       <div class="legend-col">
-        <span class="legend-bar other"></span>
-        <span class="legend-label">Other Stations</span>
+        <div class="legend-top">
+          <span class="legend-dot aws"></span>
+          <span class="legend-count aws-text">{{ legendAwsCount }}</span>
+        </div>
+        <span class="legend-label">AWS</span>
       </div>
+
+      <div class="legend-divider"></div>
+
       <div class="legend-col">
-        <span class="legend-count">{{ filteredStations.length }}</span>
+        <div class="legend-top">
+          <span class="legend-dot srg"></span>
+          <span class="legend-count srg-text">{{ legendSrgCount }}</span>
+        </div>
+        <span class="legend-label">SRG</span>
+      </div>
+
+      <ng-container *ngIf="legendOtherCount > 0">
+        <div class="legend-divider"></div>
+        <div class="legend-col">
+          <div class="legend-top">
+            <span class="legend-dot other"></span>
+            <span class="legend-count other-text">{{ legendOtherCount }}</span>
+          </div>
+          <span class="legend-label">Other</span>
+        </div>
+      </ng-container>
+
+      <div class="legend-divider"></div>
+
+      <div class="legend-col">
+        <span class="legend-count total-text">{{ filteredStations.length }}</span>
         <span class="legend-label">Total</span>
       </div>
     </div>
 
-    <!-- Loading & Error Overlays -->
-    <div class="map-loading" *ngIf="loading && viewMode === 'map'">
-      <ion-spinner name="crescent"></ion-spinner>
-      <span>Loading stations...</span>
+    <!-- Full-Screen Non-Interactable Loading Overlay -->
+    <div class="map-loading-backdrop" *ngIf="loading">
+      <div class="map-loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Loading stations...</span>
+      </div>
     </div>
 
     <div class="map-error" *ngIf="errorMessage && viewMode === 'map'">
       {{ errorMessage }}
     </div>
 
-    <!-- Station List View (when "List" pill is active) -->
-    <div class="list-view-overlay" *ngIf="viewMode === 'list'">
-      <div class="section-heading">
+    <!-- Bottom Sheet Backdrop -->
+    <div class="sheet-backdrop" *ngIf="viewMode === 'list'" (click)="switchView('map')"></div>
+
+    <!-- Bottom Sheet: Source Summary Buttons + Compact Station Cards -->
+    <div class="bottom-sheet" *ngIf="viewMode === 'list'">
+      <div class="sheet-handle-bar" (click)="switchView('map')">
+        <span class="sheet-handle"></span>
+      </div>
+
+      <div class="sheet-header">
         <div>
-          <h3>Station Locations</h3>
-          <p>Tap a station to view it on the map</p>
+          <h3>Station List</h3>
+          <p>Showing {{ displayedStations.length }} of {{ filteredStations.length }} stations</p>
         </div>
-        <span class="station-count">{{ filteredStations.length }} Stations</span>
+        <button type="button" class="sheet-close-btn" (click)="switchView('map')" aria-label="Close">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
       </div>
 
-      <div class="station-card" *ngFor="let station of filteredStations" (click)="focusStationFromList(station)">
-        <div class="station-location-icon">
+      <!-- 4 Source Summary Filter Cards (IMD Excluded) -->
+
+      <div class="source-summary-grid">
+        <button type="button" class="source-card tndrra" [class.active]="selectedSource === 'TNDRRA'"
+          (click)="selectSource('TNDRRA')" style="background: #ffc107; color: #111111;">
+          <span class="src-title" style="color: #111111;">TNDRRA</span>
+          <span class="src-counts" style="color: #111111;">
+            ARG: <strong style="color: #111111;">{{ sourceSummary.tndrra.arg }}</strong> AWS: <strong
+              style="color: #111111;">{{ sourceSummary.tndrra.aws }}</strong>
+          </span>
+        </button>
+
+        <button type="button" class="source-card rtff" [class.active]="selectedSource === 'RTFF'"
+          (click)="selectSource('RTFF')" style="background: #28a745; color: #ffffff;">
+          <span class="src-title" style="color: #ffffff;">RTFF</span>
+          <span class="src-counts" style="color: #ffffff;">
+            ARG: <strong style="color: #ffffff;">{{ sourceSummary.rtff.arg }}</strong> AWS: <strong
+              style="color: #ffffff;">{{ sourceSummary.rtff.aws }}</strong>
+          </span>
+        </button>
+
+        <button type="button" class="source-card gcc" [class.active]="selectedSource === 'GCC'"
+          (click)="selectSource('GCC')" style="background: #17a2b8; color: #ffffff;">
+          <span class="src-title" style="color: #ffffff;">GCC</span>
+          <span class="src-counts" style="color: #ffffff;">
+            ARG: <strong style="color: #ffffff;">{{ sourceSummary.gcc.arg }}</strong>
+            <ng-container *ngIf="sourceSummary.gcc.aws > 0">
+              · AWS: <strong style="color: #ffffff;">{{ sourceSummary.gcc.aws }}</strong>
+            </ng-container>
+            <ng-container *ngIf="sourceSummary.gcc.srg > 0">
+              · SRG: <strong style="color: #ffffff;">{{ sourceSummary.gcc.srg }}</strong>
+            </ng-container>
+            <ng-container *ngIf="sourceSummary.gcc.other > 0">
+              · GCC: <strong style="color: #ffffff;">{{ sourceSummary.gcc.other }}</strong>
+            </ng-container>
+          </span>
+        </button>
+
+        <button type="button" class="source-card srg" [class.active]="selectedSource === 'Revenue-SRG'"
+          (click)="selectSource('Revenue-SRG')" style="background: #e07b27; color: #ffffff;">
+          <span class="src-title" style="color: #ffffff;">Revenue-SRG</span>
+          <span class="src-counts" style="color: #ffffff;">
+            SRG: <strong style="color: #ffffff;">{{ sourceSummary.revenueSrg.srg }}</strong>
+          </span>
+        </button>
+      </div>
+
+      <!-- Scrollable Compact Glass-Style Cards -->
+      <div class="cards-scroll-wrapper">
+        <div class="station-card" *ngFor="let station of displayedStations; trackBy: trackByStation">
+
+          <div class="station-banner">
+            <div class="banner-top">
+              <span class="station-code">{{ station.station_code || '-' }}</span>
+              <span class="arg-badge">{{ station.type || '-' }}</span>
+            </div>
+            <div class="station-location">
+              {{ lang == 'ta' && station.location_name_ta ? station.location_name_ta : station.location_name }},
+              {{ lang == 'ta' && station.district_name_ta ? station.district_name_ta : station.district_name }}
+            </div>
+            <div class="station-type-pill">
+              <ion-icon name="rainy-outline"></ion-icon>
+              <span>{{ getStationSource(station) }}</span>
+            </div>
+          </div>
+
+          <div class="details-body">
+            <div class="info-grid-2col">
+              <div class="info-box">
+                <span class="info-label">{{ 'District' | translate }}</span>
+                <span class="info-value">
+                  {{ lang == 'ta' && station.district_name_ta ? station.district_name_ta : (station.district_name ||
+                  '-') }}
+                </span>
+              </div>
+
+              <div class="info-box">
+                <span class="info-label">{{ 'Taluk' | translate }}</span>
+                <span class="info-value">
+                  {{ lang == 'ta' && station.taluk_name_ta ? station.taluk_name_ta : (station.taluk_name || '-') }}
+                </span>
+              </div>
+
+              <div class="info-box">
+                <span class="info-label">{{ 'Block' | translate }}</span>
+                <span class="info-value">{{ station.block_name || '-' }}</span>
+              </div>
+
+              <div class="info-box">
+                <span class="info-label">{{ 'Firka' | translate }}</span>
+                <span class="info-value">{{ station.firka_name || '-' }}</span>
+              </div>
+
+              <div class="info-box">
+                <span class="info-label">{{ 'Location' | translate }}</span>
+                <span class="info-value">
+                  {{ lang == 'ta' && station.location_name_ta ? station.location_name_ta : (station.location_name ||
+                  '-') }}
+                </span>
+              </div>
+
+              <div class="info-box">
+                <span class="info-label">{{ 'Managed By' | translate }}</span>
+                <span class="info-value agency-tag">{{ getStationSource(station) }}</span>
+              </div>
+            </div>
+
+            <div class="gps-box">
+              <div class="gps-text">
+                <span class="info-label">{{ 'GPS Coordinates' | translate }}</span>
+                <span class="gps-coords">{{ station.latitude }}, {{ station.longitude }}</span>
+              </div>
+
+              <div class="map-chip" (click)="focusStationFromList(station)">
+                <ion-icon name="navigate-outline"></ion-icon>
+                <span>{{ 'View Map' | translate }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <button type="button" class="load-more-btn" *ngIf="displayedStations.length < filteredStations.length"
+          (click)="loadMoreStations()">
+          Load More ({{ filteredStations.length - displayedStations.length }} remaining)
+        </button>
+
+        <div class="empty-state" *ngIf="!loading && filteredStations.length === 0">
           <ion-icon name="location-outline"></ion-icon>
+          <p>No stations found.</p>
         </div>
-
-        <div class="station-details">
-          <h4>{{ station.location_name }}</h4>
-          <p>{{ station.district_name }} · {{ station.taluk_name }}</p>
-          <span>{{ station.station_code }}</span>
-        </div>
-
-        <ion-icon name="chevron-forward-outline" class="station-arrow"></ion-icon>
-      </div>
-
-      <div class="empty-state" *ngIf="!loading && filteredStations.length === 0">
-        <ion-icon name="location-outline"></ion-icon>
-        <p>No stations found.</p>
       </div>
     </div>
-  </div>
 
+  </div>
 </ion-content>

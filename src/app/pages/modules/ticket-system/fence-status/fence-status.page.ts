@@ -8,17 +8,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, Subscription } from 'rxjs';
-
-import { NavController, Platform } from '@ionic/angular';
+import { finalize } from 'rxjs/operators';
 
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
+  NavController,
+  Platform,
   IonContent,
-  IonButtons,
-  IonBackButton,
-  IonButton,
   IonItem,
   IonLabel,
   IonSelect,
@@ -28,7 +23,6 @@ import {
 } from '@ionic/angular/standalone';
 
 import { TranslateModule } from '@ngx-translate/core';
-
 import * as L from 'leaflet';
 
 import { ApiService } from 'src/app/providers/api.service';
@@ -60,8 +54,6 @@ interface Station {
 
   basin_name: string;
   subbasin_name: string;
-
-
 }
 
 @Component({
@@ -73,13 +65,7 @@ interface Station {
     CommonModule,
     FormsModule,
     TranslateModule,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonButtons,
-    IonBackButton,
-    IonButton,
     IonItem,
     IonLabel,
     IonSelect,
@@ -91,35 +77,45 @@ interface Station {
 export class FenceStatusPage implements AfterViewInit, OnDestroy {
 
   map!: L.Map;
-
   markersLayer = L.layerGroup();
-
   labelMarkerLayer = L.layerGroup();
-
   districtLayer!: L.GeoJSON;
-
   countryLayer!: L.GeoJSON;
 
   stations: Station[] = [];
-
   filteredStations: Station[] = [];
+  displayedStations: Station[] = []; // Paginated slice for smooth bottom sheet scrolling
 
   districts: string[] = [];
-
   taluks: string[] = [];
 
   selectedDistrict = 'all';
-
   selectedTaluk = 'all';
+  expandedDistrict: string | null = null;
 
   loading = true;
-
   errorMessage = '';
-
   mapInitialized = false;
-
   geoJsonLoaded = false;
+
   viewMode: 'map' | 'list' = 'map';
+  showFilters = false;
+
+  lang = localStorage.getItem('language') || 'en';
+  selectedSource: 'all' | 'TNDRRA' | 'RTFF' | 'GCC' | 'Revenue-SRG' = 'all';
+  sortColumn: 'district_name' | 'taluk_name' | 'firka_name' | 'location_name' | 'source' | 'type' = 'district_name';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  // Pagination to prevent UI hang
+  visibleCount = 30;
+  readonly pageSize = 30;
+
+  sourceSummary = {
+    tndrra: { arg: 0, aws: 0, srg: 0, other: 0 },
+    rtff: { arg: 0, aws: 0, srg: 0, other: 0 },
+    gcc: { arg: 0, aws: 0, srg: 0, other: 0 },
+    revenueSrg: { arg: 0, aws: 0, srg: 0, other: 0 }
+  };
 
   private subscriptions = new Subscription();
 
@@ -127,13 +123,8 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     private api: ApiService,
     private http: HttpClient,
     private platform: Platform,
-    private navCtrl: NavController,
-
+    private navCtrl: NavController
   ) { }
-
-  // -----------------------------------------
-  // INITIALIZE MAP
-  // -----------------------------------------
 
   ngAfterViewInit(): void {
     this.initializeMap();
@@ -145,29 +136,26 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   // -----------------------------------------
 
   initializeMap(): void {
-
     if (this.mapInitialized) {
       return;
     }
 
     this.map = L.map('stationMap', {
       center: [10.8505, 78.6500],
-      zoom: 7,
-      zoomSnap: 0.1,        // Fractional zooming for pixel-perfect edge rendering
+      zoom: 7.5,
+      zoomSnap: 0.1,
       zoomDelta: 0.5,
       minZoom: 5,
       maxZoom: 12,
       attributionControl: false,
-      zoomControl: false    // Turned off default so your custom toolbar + / - buttons handle it
+      zoomControl: false,
+      preferCanvas: true
     });
 
-    // Attribution control
     L.control.attribution({
-      prefix:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      prefix: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(this.map);
 
-    // Platform-specific map tiles
     const tileUrl = this.platform.is('ios')
       ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
       : 'https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}{r}.png';
@@ -177,13 +165,10 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     }).addTo(this.map);
 
     this.markersLayer.addTo(this.map);
-
     this.mapInitialized = true;
 
-    // Load geographical boundaries
     this.loadGeoJsonLayers();
 
-    // Show district labels depending on zoom
     this.map.on('zoomend', () => {
       this.updateDistrictLabels();
     });
@@ -194,21 +179,17 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   // -----------------------------------------
 
   loadGeoJsonLayers(): void {
-
     const geoJsonRequests = forkJoin({
       country: this.http.get<any>('assets/geojson/map_country.geojson'),
       districts: this.http.get<any>('assets/geojson/districts.geojson')
     });
 
     const sub = geoJsonRequests.subscribe({
-
       next: (data) => {
-
         if (!this.map) {
           return;
         }
 
-        // Country boundary
         this.countryLayer = L.geoJSON(data.country, {
           style: () => ({
             color: '#303030',
@@ -217,7 +198,6 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
           })
         }).addTo(this.map);
 
-        // District boundaries
         this.districtLayer = L.geoJSON(data.districts, {
           style: () => ({
             color: '#505050',
@@ -230,34 +210,49 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
 
         this.geoJsonLoaded = true;
 
-        // Adjust map to fit phone screen size cleanly
         setTimeout(() => {
           if (this.map && this.districtLayer) {
             this.map.invalidateSize({ animate: false });
-
-            const bounds = this.districtLayer.getBounds();
-            if (bounds.isValid()) {
-              this.map.fitBounds(bounds, {
-                padding: [10, 10],
-                animate: false
-              });
-            }
-
+            this.fitToDistrictBounds(false);
             this.updateDistrictLabels();
             this.displayMarkers();
           }
         }, 200);
       },
-
       error: (error) => {
         console.error('GeoJSON loading error:', error);
         this.geoJsonLoaded = false;
         this.displayMarkers();
       }
-
     });
 
     this.subscriptions.add(sub);
+  }
+
+  private fitToDistrictBounds(animate: boolean): void {
+    if (!this.map || !this.districtLayer) {
+      return;
+    }
+
+    const bounds = this.districtLayer.getBounds();
+    if (!bounds.isValid()) {
+      return;
+    }
+
+    if (animate) {
+      this.map.flyToBounds(bounds, {
+        padding: [10, 10],
+        maxZoom: 10,
+        duration: 0.7,
+        easeLinearity: 0.25
+      });
+    } else {
+      this.map.fitBounds(bounds, {
+        padding: [10, 10],
+        maxZoom: 10,
+        animate: false
+      });
+    }
   }
 
   // -----------------------------------------
@@ -265,17 +260,13 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   // -----------------------------------------
 
   updateDistrictLabels(): void {
-
     if (!this.map || !this.districtLayer) {
       return;
     }
 
     this.labelMarkerLayer.clearLayers();
 
-    const currentZoom = this.map.getZoom();
-    const minZoomLevel = 8;
-
-    if (currentZoom < minZoomLevel) {
+    if (this.map.getZoom() < 8) {
       if (this.map.hasLayer(this.labelMarkerLayer)) {
         this.map.removeLayer(this.labelMarkerLayer);
       }
@@ -283,10 +274,7 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     }
 
     this.districtLayer.eachLayer((layer: any) => {
-
-      const feature = layer.feature;
-      const properties = feature?.properties || {};
-
+      const properties = layer.feature?.properties || {};
       const districtName =
         properties.district_name ||
         properties.DISTRICT ||
@@ -301,7 +289,6 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
       }
 
       const center = layer.getBounds().getCenter();
-
       const labelIcon = L.divIcon({
         className: 'district-label-icon',
         html: `<span>${this.escapeHtml(String(districtName))}</span>`,
@@ -313,17 +300,12 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
         icon: labelIcon,
         interactive: false
       }).addTo(this.labelMarkerLayer);
-
     });
 
     if (!this.map.hasLayer(this.labelMarkerLayer)) {
       this.labelMarkerLayer.addTo(this.map);
     }
   }
-
-  // -----------------------------------------
-  // SAFE HTML TEXT
-  // -----------------------------------------
 
   private escapeHtml(value: string): string {
     return value.replace(/[&<>"']/g, (character) => {
@@ -339,22 +321,23 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   }
 
   // -----------------------------------------
-  // FETCH TNDRRA STATIONS
+  // FETCH TNDRRA STATIONS (Excludes IMD)
   // -----------------------------------------
 
   fetchStations(): void {
-
     this.loading = true;
     this.errorMessage = '';
 
-    const sub = this.api.getTndrraStationList().subscribe({
-
+    const sub = this.api.getTndrraStationList().pipe(
+      finalize(() => {
+        this.loading = false;
+      })
+    ).subscribe({
       next: (response: any[]) => {
-
         if (!Array.isArray(response)) {
           this.stations = [];
           this.filteredStations = [];
-          this.loading = false;
+          this.displayedStations = [];
           this.errorMessage = 'Invalid station API response.';
           return;
         }
@@ -362,6 +345,11 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
         this.stations = response.filter((station: Station) => {
           const latitude = Number(station.latitude);
           const longitude = Number(station.longitude);
+
+          // Exclude IMD stations from map & bottom sheet
+          if (this.getStationSource(station).toUpperCase().includes('IMD')) {
+            return false;
+          }
 
           return (
             Number.isFinite(latitude) &&
@@ -373,55 +361,44 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
           );
         });
 
-        this.filteredStations = [...this.stations];
-
+        this.calculateSourceSummary();
+        this.selectedSource = 'all';
         this.districts = [
-          ...new Set(
-            this.stations
-              .map(station => station.district_name)
-              .filter(Boolean)
-          )
+          ...new Set(this.stations.map(s => s.district_name).filter(Boolean))
         ].sort();
 
+        this.expandedDistrict = null;
         this.selectedDistrict = 'all';
         this.selectedTaluk = 'all';
 
+        // Single call (removed duplicate)
         this.updateTaluks();
-        this.loading = false;
-        this.displayMarkers();
       },
-
       error: (error) => {
         console.error('Station API Error:', error);
-        this.loading = false;
-        this.errorMessage =
-          'Unable to load station locations. Please try again.';
+        this.errorMessage = 'Unable to load station locations. Please try again.';
       }
-
     });
 
     this.subscriptions.add(sub);
   }
 
   // -----------------------------------------
-  // UPDATE TALUK DROPDOWN
+  // FILTERS & PAGINATION
   // -----------------------------------------
 
   updateTaluks(): void {
+    if (this.selectedDistrict === 'all') {
+      this.expandedDistrict = null;
+    }
 
     const districtStations =
       this.selectedDistrict === 'all'
         ? this.stations
-        : this.stations.filter(
-          station => station.district_name === this.selectedDistrict
-        );
+        : this.stations.filter(s => s.district_name === this.selectedDistrict);
 
     this.taluks = [
-      ...new Set(
-        districtStations
-          .map(station => station.taluk_name)
-          .filter(Boolean)
-      )
+      ...new Set(districtStations.map(s => s.taluk_name).filter(Boolean))
     ].sort();
 
     if (!this.taluks.includes(this.selectedTaluk)) {
@@ -431,12 +408,7 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     this.filterStations();
   }
 
-  // -----------------------------------------
-  // FILTER STATIONS
-  // -----------------------------------------
-
   filterStations(): void {
-
     this.filteredStations = this.stations.filter(station => {
       const districtMatch =
         this.selectedDistrict === 'all' ||
@@ -446,46 +418,216 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
         this.selectedTaluk === 'all' ||
         station.taluk_name === this.selectedTaluk;
 
-      return districtMatch && talukMatch;
+      const sourceMatch =
+        this.selectedSource === 'all' ||
+        this.getStationSource(station) === this.selectedSource;
+
+      return districtMatch && talukMatch && sourceMatch;
     });
 
+    this.applySort();
+    this.visibleCount = this.pageSize;
+    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
     this.displayMarkers();
   }
 
+  loadMoreStations(): void {
+    this.visibleCount += this.pageSize;
+    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
+  }
+
+  trackByStation(_index: number, station: Station): string {
+    return station.station_code || `${station.latitude}-${station.longitude}`;
+  }
+
   // -----------------------------------------
-  // DISPLAY STATION MARKERS
+  // SOURCE HELPER (Excludes IMD)
   // -----------------------------------------
 
-  displayMarkers(): void {
+  getStationSource(station: any): string {
+    const raw = (station.source || station.agency || station.code || 'TNDRRA')
+      .toString()
+      .trim()
+      .toUpperCase();
 
+    if (raw.includes('RTFF')) return 'RTFF';
+    if (raw.includes('GCC')) return 'GCC';
+    if (raw.includes('SRG') || raw.includes('REVENUE')) return 'Revenue-SRG';
+    if (raw.includes('IMD')) return 'IMD';
+    return 'TNDRRA';
+  }
+
+
+  private calculateSourceSummary(): void {
+    const summary = {
+      tndrra: { arg: 0, aws: 0, srg: 0, other: 0 },
+      rtff: { arg: 0, aws: 0, srg: 0, other: 0 },
+      gcc: { arg: 0, aws: 0, srg: 0, other: 0 },
+      revenueSrg: { arg: 0, aws: 0, srg: 0, other: 0 }
+    };
+
+    this.stations.forEach(station => {
+      const src = this.getStationSource(station);
+      const type = String(station.type || '').trim().toUpperCase();
+
+      const target =
+        src === 'TNDRRA' ? summary.tndrra :
+          src === 'RTFF' ? summary.rtff :
+            src === 'GCC' ? summary.gcc :
+              src === 'Revenue-SRG' ? summary.revenueSrg :
+                null;
+
+      if (!target) {
+        return;
+      }
+
+      if (type === 'ARG' || (src === 'GCC' && type === 'GCC')) {
+        target.arg++;
+
+      } else if (type === 'AWS') {
+        target.aws++;
+      } else if (type === 'SRG') {
+        target.srg++;
+      } else {
+        target.other++;
+        // if (src === 'GCC') {
+        //   console.log('Other GCC station type:', station.station_code, station.type, station);
+        // }
+      }
+    });
+
+    this.sourceSummary = summary;
+  }
+
+  selectSource(source: 'all' | 'TNDRRA' | 'RTFF' | 'GCC' | 'Revenue-SRG'): void {
+    this.selectedSource = this.selectedSource === source ? 'all' : source;
+    this.filterStations();
+  }
+
+  sortBy(column: 'district_name' | 'taluk_name' | 'firka_name' | 'location_name' | 'source' | 'type'): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+    this.applySort();
+    this.visibleCount = this.pageSize;
+    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
+  }
+
+  private applySort(): void {
+    const dir = this.sortDirection === 'asc' ? 1 : -1;
+    this.filteredStations.sort((a, b) => {
+      const valA = this.sortColumn === 'source'
+        ? this.getStationSource(a)
+        : String(a[this.sortColumn] || '');
+      const valB = this.sortColumn === 'source'
+        ? this.getStationSource(b)
+        : String(b[this.sortColumn] || '');
+
+      return valA.localeCompare(valB) * dir;
+    });
+  }
+
+  // -----------------------------------------
+  // DISPLAY MARKERS (38 District Bubbles -> Expand)
+  // -----------------------------------------
+
+  displayMarkers(animate = false): void {
     if (!this.mapInitialized || !this.map) {
       return;
     }
 
     this.markersLayer.clearLayers();
 
-    const bounds: L.LatLngTuple[] = [];
+    if (this.selectedDistrict !== 'all' || this.expandedDistrict) {
+      const targetDistrict = this.selectedDistrict !== 'all'
+        ? this.selectedDistrict
+        : this.expandedDistrict!;
+      this.renderStationsForDistrict(targetDistrict);
+      return;
+    }
+
+    this.renderDistrictBubbles(animate);
+  }
+
+  private renderDistrictBubbles(animate = false): void {
+    const grouped = new Map<string, Station[]>();
 
     this.filteredStations.forEach(station => {
+      const key = (station.district_name || 'Unknown').trim();
+      if (!grouped.has(key)) {
+        grouped.set(key, []);
+      }
+      grouped.get(key)!.push(station);
+    });
 
+    const bounds: L.LatLngTuple[] = [];
+
+    grouped.forEach((stations, districtName) => {
+      const avgLat = stations.reduce((sum, s) => sum + Number(s.latitude), 0) / stations.length;
+      const avgLng = stations.reduce((sum, s) => sum + Number(s.longitude), 0) / stations.length;
+      const count = stations.length;
+
+      const bubbleIcon = L.divIcon({
+        className: 'district-count-bubble',
+        html: `<div class="bubble-inner"><span class="bubble-count">${count}</span></div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      const bubbleMarker = L.marker([avgLat, avgLng], { icon: bubbleIcon });
+      bubbleMarker.on('click', () => {
+        this.expandedDistrict = districtName;
+        this.selectedDistrict = districtName;
+        this.updateTaluks();
+      });
+
+      bubbleMarker.addTo(this.markersLayer);
+      bounds.push([avgLat, avgLng]);
+    });
+
+    if (this.districtLayer && this.districtLayer.getBounds().isValid()) {
+      this.fitToDistrictBounds(animate);
+    } else if (bounds.length > 0) {
+      this.map.flyToBounds(L.latLngBounds(bounds), {
+        padding: [10, 10],
+        maxZoom: 10,
+        duration: animate ? 0.7 : 0
+      });
+    }
+
+    this.updateDistrictLabels();
+  }
+
+  private renderStationsForDistrict(districtName: string): void {
+    const districtStations = this.filteredStations.filter(
+      s => (s.district_name || '').trim() === districtName.trim()
+    );
+
+    const bounds: L.LatLngTuple[] = [];
+
+    districtStations.forEach(station => {
       const latitude = Number(station.latitude);
       const longitude = Number(station.longitude);
+      const isARG = String(station.type || '').toUpperCase() === 'ARG';
 
-      const isARG =
-        String(station.type || '').toUpperCase() === 'ARG';
+      const stationType = String(station.type || '').trim().toUpperCase();
+      const markerColor =
+        stationType === 'ARG' ? '#2563eb' :  // Royal Blue
+          stationType === 'AWS' ? '#ea580c' :  // Vibrant Orange
+            stationType === 'SRG' ? '#eab308' :  // Bright Yellow
+              '#64748b';                           // Soft Gray (Other / GCC)
 
-      const marker = L.circleMarker(
-        [latitude, longitude],
-        {
-          radius: 7,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: isARG ? '#1565a8' : '#e89b31',
-          fillOpacity: 1
-        }
-      );
+      const marker = L.circleMarker([latitude, longitude], {
+        radius: 7,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: markerColor,
+        fillOpacity: 1
+      });
 
-      // Popup content
       const popup = document.createElement('div');
       popup.className = 'station-popup';
 
@@ -510,82 +652,59 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
       const subbasin = document.createElement('div');
       subbasin.textContent = `Sub Basin: ${station.subbasin_name || '-'}`;
 
-      popup.append(
-        title,
-        district,
-        taluk,
-        code,
-        type,
-        basin,
-        subbasin
-      );
+      popup.append(title, district, taluk, code, type, basin, subbasin);
 
       marker.bindPopup(popup);
       marker.addTo(this.markersLayer);
-
       bounds.push([latitude, longitude]);
     });
 
-    // Fit visible stations
     if (bounds.length > 0) {
-      this.map.fitBounds(bounds, {
-        padding: [30, 30],
-        maxZoom: 10,
-        animate: true
+      this.map.flyToBounds(L.latLngBounds(bounds), {
+        padding: [40, 40],
+        maxZoom: 11,
+        duration: 0.7,
+        easeLinearity: 0.25
       });
-    } else if (
-      this.districtLayer &&
-      this.districtLayer.getBounds().isValid()
-    ) {
-      this.map.fitBounds(this.districtLayer.getBounds(), {
-        padding: [10, 10]
-      });
-    } else {
-      this.map.setView([10.8505, 78.6500], 7);
     }
 
     this.updateDistrictLabels();
   }
 
   // -----------------------------------------
-  // FOCUS SELECTED STATION
+  // FOCUS & MAP CONTROLS
   // -----------------------------------------
 
   focusStation(station: Station): void {
-
     const latitude = Number(station.latitude);
     const longitude = Number(station.longitude);
 
-    this.map.flyTo([latitude, longitude], 11, {
-      duration: 1
-    });
+    if (station.district_name) {
+      this.expandedDistrict = station.district_name;
+      this.selectedDistrict = station.district_name;
+      this.updateTaluks();
+    }
 
-    this.markersLayer.eachLayer((layer: any) => {
-      const position = layer.getLatLng();
+    this.map.flyTo([latitude, longitude], 11, { duration: 0.8 });
 
-      if (
-        position.lat === latitude &&
-        position.lng === longitude
-      ) {
-        layer.openPopup();
-      }
-    });
+    setTimeout(() => {
+      this.markersLayer.eachLayer((layer: any) => {
+        if (typeof layer.getLatLng === 'function') {
+          const pos = layer.getLatLng();
+          if (pos.lat === latitude && pos.lng === longitude) {
+            layer.openPopup();
+          }
+        }
+      });
+    }, 300);
   }
 
-  // -----------------------------------------
-  // TOOLBAR ACTIONS: ZOOM IN / OUT / REFRESH / RESET
-  // -----------------------------------------
-
   zoomIn(): void {
-    if (this.map) {
-      this.map.zoomIn(0.5);
-    }
+    if (this.map) this.map.zoomIn(0.5);
   }
 
   zoomOut(): void {
-    if (this.map) {
-      this.map.zoomOut(0.5);
-    }
+    if (this.map) this.map.zoomOut(0.5);
   }
 
   refreshData(): void {
@@ -594,69 +713,35 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   }
 
   resetMap(): void {
-
-    if (!this.map) {
-      return;
-    }
+    if (!this.map) return;
 
     this.map.closePopup();
+    this.expandedDistrict = null;
+    this.selectedDistrict = 'all';
+    this.selectedTaluk = 'all';
+    this.selectedSource = 'all';
 
-    if (
-      this.districtLayer &&
-      this.districtLayer.getBounds().isValid()
-    ) {
-      this.map.invalidateSize({ animate: false });
+    this.taluks = [
+      ...new Set(this.stations.map(s => s.taluk_name).filter(Boolean))
+    ].sort();
+    this.filteredStations = [...this.stations];
+    this.visibleCount = this.pageSize;
+    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
 
-      this.map.fitBounds(this.districtLayer.getBounds(), {
-        padding: [10, 10],
-        animate: true,
-        duration: 0.5
-      });
-    } else {
-      this.map.setView([10.8505, 78.6500], 7);
-    }
-
-    const currentZoom = this.map.getZoom();
-    const minZoomLevel = 8;
-    if (currentZoom < minZoomLevel && this.map.hasLayer(this.labelMarkerLayer)) {
-      this.map.removeLayer(this.labelMarkerLayer);
-    } else {
-      this.updateDistrictLabels();
-    }
+    this.displayMarkers(true);
   }
-
-  // -----------------------------------------
-  // IONIC PAGE RE-ENTRY
-  // -----------------------------------------
 
   ionViewDidEnter(): void {
     if (this.mapInitialized && this.map) {
       setTimeout(() => {
         this.map.invalidateSize({ animate: false });
-        if (this.districtLayer && this.districtLayer.getBounds().isValid()) {
-          this.map.fitBounds(this.districtLayer.getBounds(), {
-            padding: [10, 10],
-            animate: false
-          });
+        if (this.districtLayer && this.districtLayer.getBounds().isValid() && !this.expandedDistrict) {
+          this.fitToDistrictBounds(false);
         }
         this.updateDistrictLabels();
       }, 200);
     }
   }
-
-  // -----------------------------------------
-  // CLEANUP
-  // -----------------------------------------
-
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
-
-    if (this.mapInitialized && this.map) {
-      this.map.remove();
-      this.mapInitialized = false;
-    }
-  }
-
 
   goBack(): void {
     this.navCtrl.navigateBack('/home');
@@ -677,5 +762,53 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
       this.map.invalidateSize({ animate: false });
       this.focusStation(station);
     }, 150);
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  clearFilters(): void {
+    this.expandedDistrict = null;
+    this.selectedDistrict = 'all';
+    this.selectedTaluk = 'all';
+    this.selectedSource = 'all';
+    this.updateTaluks();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+    if (this.mapInitialized && this.map) {
+      this.map.remove();
+      this.mapInitialized = false;
+    }
+  }
+
+
+  get legendArgCount(): number {
+    return this.filteredStations.filter(
+      s => String(s.type || '').trim().toUpperCase() === 'ARG'
+    ).length;
+  }
+
+  get legendAwsCount(): number {
+    return this.filteredStations.filter(
+      s => String(s.type || '').trim().toUpperCase() === 'AWS'
+    ).length;
+  }
+
+  get legendSrgCount(): number {
+    return this.filteredStations.filter(
+      s => String(s.type || '').trim().toUpperCase() === 'SRG'
+    ).length;
+  }
+
+  get legendOtherCount(): number {
+    return (
+      this.filteredStations.length -
+      this.legendArgCount -
+      this.legendAwsCount -
+      this.legendSrgCount
+    );
   }
 }
