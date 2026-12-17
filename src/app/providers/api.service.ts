@@ -1284,4 +1284,13 @@ export class ApiService {
   officials_login_api(params: any) {
     return this.http.post(`${this.base_url2}api/Auth/login`, params, { headers: { 'Content-Type': 'application/json' } });
   }
+
+  getTndrraStationList(): Observable<any[]> {
+
+    const url =
+      'https://tnsmart.tnsdma.rimes.int/api/fetch/tndrra/FetchData/stationList';
+
+    return this.http.get<any[]>(url);
+
+  }
 }

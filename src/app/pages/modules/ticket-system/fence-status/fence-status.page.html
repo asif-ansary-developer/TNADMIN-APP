@@ -1,210 +1,108 @@
-<!-- 
-<ion-header class="ion-no-border ion-text-center">
-  <ion-toolbar mode="ios">
-    <ion-title>{{"Station Info"| translate}}</ion-title>
-    <ion-buttons slot="start">
-      <ion-back-button mode="ios" defaultHref="/ticket-system"></ion-back-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true">
 
-<ion-content class="ion-padding">
-  <ion-card style="padding: 16px 10px 16px 10px; margin-top: 8px">
+  <!-- Full-Screen Map Layer -->
+  <div class="fullscreen-map-wrapper">
+    <div id="stationMap" [class.hidden]="viewMode === 'list'"></div>
 
+    <!-- Floating Top Header Bar -->
+    <div class="floating-header">
+      <div class="header-card">
+        <button type="button" class="header-back-btn" (click)="goBack()" aria-label="Back">
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
 
+        <h1 class="header-title">Fence Status</h1>
 
-    <ion-select label="{{ 'District' | translate}}" label-placement="stacked" fill="outline"
-      placeholder="Select district" #districtCtrl="ngModel" [(ngModel)]="district_id"
-      (ionChange)="getStationsByDistrict()" required errorText=" *Please select district" interface="action-sheet">
-      <ion-select-option *ngFor="let dis of districts_data" value="{{dis.district_id}}">
-        <span *ngIf="lang=='en'">{{dis.district_name}}</span>
-        <span *ngIf="lang=='ta'">{{dis.t_district_name}}</span>
-      </ion-select-option>
-    </ion-select>
+        <button type="button" class="header-action-btn" (click)="refreshData()" aria-label="Refresh">
+          <ion-icon name="refresh-outline"></ion-icon>
+        </button>
+      </div>
 
-
-    <ion-select label="{{ 'Station' | translate}}" label-placement="stacked" fill="outline" placeholder="Select station"
-      #districtCtrl="ngModel" [(ngModel)]="stationCode" required errorText=" *Please select station"
-      (ionChange)="setSelectedStation()" interface="action-sheet">
-      <ion-select-option *ngFor="let stat of stations" value="{{stat.station_code}}">
-        <span *ngIf="lang=='en'">{{stat.station_code}} - {{stat.location_name}}</span>
-        <span *ngIf="lang=='ta'">{{stat.station_code}} - {{stat.location_name}}</span>
-      </ion-select-option>
-    </ion-select>
-
-    
-  </ion-card>
-
-  <ion-card class="ion-padding ticket-card" *ngFor="let station of selected_station">
-   
-    <ion-grid>
-      <ion-row style="background: #3b93ed7a">
-        <ion-col> <ion-label>{{"Station code"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['station_code'] | translate}}</ion-label>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>
-        <ion-col> <ion-label>{{"District"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['district_name'] | translate}}</ion-label>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>
-        <ion-col> <ion-label>{{"Taluk"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['taluk_name'] | translate}}</ion-label>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>
-        <ion-col> <ion-label>{{"Firka"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['firka_name'] | translate}}</ion-label>
-        </ion-col>
-      </ion-row>
-
-      <ion-row>
-        <ion-col><ion-label>{{"Location"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['location_name'] | translate}}</ion-label>
-        </ion-col>
-      </ion-row>
-
-      <ion-row *ngIf="station['type']">
-        <ion-col><ion-label>{{"Type"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label style="text-transform:uppercase;">{{station['type'] }}</ion-label>
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col><ion-label>{{"Coordinates"}} :</ion-label></ion-col>
-        <ion-col>
-          <ion-label>{{station['latitude'] }}, {{station['longitude'] }}</ion-label>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </ion-card>
-</ion-content> -->
-
-
-
-
-
-
-
-<ion-header class="ion-no-border">
-  <ion-toolbar mode="ios" class="clean-toolbar">
-    <ion-buttons slot="start">
-      <ion-back-button mode="ios" defaultHref="/ticket-system" text=""></ion-back-button>
-    </ion-buttons>
-    <ion-title>{{ 'Station Info' | translate }}</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="clean-page-bg ion-padding">
-  <!-- Standard Flat Selection Card -->
-  <div class="selection-card">
-    <div class="select-group">
-      <ion-select label="{{ 'District' | translate }}" label-placement="stacked" fill="outline"
-        placeholder="Select district" #districtCtrl="ngModel" [(ngModel)]="district_id"
-        (ionChange)="getStationsByDistrict()" required interface="action-sheet">
-        <ion-select-option *ngFor="let dis of districts_data" [value]="dis.district_id">
-          {{ lang == 'ta' && dis.t_district_name ? dis.t_district_name : dis.district_name }}
-        </ion-select-option>
-      </ion-select>
+      <!-- Floating Map / List Toggle Pill -->
+      <div class="view-toggle-pill">
+        <button type="button" class="toggle-btn" [class.active]="viewMode === 'map'" (click)="switchView('map')">
+          <ion-icon name="map-outline"></ion-icon>
+          Map
+        </button>
+        <button type="button" class="toggle-btn" [class.active]="viewMode === 'list'" (click)="switchView('list')">
+          <ion-icon name="list-outline"></ion-icon>
+          List
+        </button>
+      </div>
     </div>
 
-    <div class="select-group">
-      <ion-select label="{{ 'Station' | translate }}" label-placement="stacked" fill="outline"
-        placeholder="Select station" #stationCtrl="ngModel" [(ngModel)]="stationCode" required
-        (ionChange)="setSelectedStation()" interface="action-sheet">
-        <ion-select-option *ngFor="let stat of stations" [value]="stat.station_code">
-          {{ stat.station_code }} - {{ lang == 'ta' && stat.location_name_ta ? stat.location_name_ta :
-          stat.location_name }}
-        </ion-select-option>
-      </ion-select>
+    <!-- Left-Side Floating Map Controls (+ / - / Reset) -->
+    <div class="map-controls-left" *ngIf="viewMode === 'map'">
+      <div class="zoom-group">
+        <button type="button" class="ctrl-btn" (click)="zoomIn()" aria-label="Zoom In">
+          <ion-icon name="add-outline"></ion-icon>
+        </button>
+        <div class="ctrl-divider"></div>
+        <button type="button" class="ctrl-btn" (click)="zoomOut()" aria-label="Zoom Out">
+          <ion-icon name="remove-outline"></ion-icon>
+        </button>
+      </div>
+
+      <button type="button" class="ctrl-btn home-btn" (click)="resetMap()" aria-label="Reset Map">
+        <ion-icon name="home-outline"></ion-icon>
+      </button>
+    </div>
+
+    <!-- Bottom Floating Legend Card -->
+    <div class="floating-legend" *ngIf="viewMode === 'map'">
+      <div class="legend-col">
+        <span class="legend-bar arg"></span>
+        <span class="legend-label">ARG Station</span>
+      </div>
+      <div class="legend-col">
+        <span class="legend-bar other"></span>
+        <span class="legend-label">Other Stations</span>
+      </div>
+      <div class="legend-col">
+        <span class="legend-count">{{ filteredStations.length }}</span>
+        <span class="legend-label">Total</span>
+      </div>
+    </div>
+
+    <!-- Loading & Error Overlays -->
+    <div class="map-loading" *ngIf="loading && viewMode === 'map'">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>Loading stations...</span>
+    </div>
+
+    <div class="map-error" *ngIf="errorMessage && viewMode === 'map'">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Station List View (when "List" pill is active) -->
+    <div class="list-view-overlay" *ngIf="viewMode === 'list'">
+      <div class="section-heading">
+        <div>
+          <h3>Station Locations</h3>
+          <p>Tap a station to view it on the map</p>
+        </div>
+        <span class="station-count">{{ filteredStations.length }} Stations</span>
+      </div>
+
+      <div class="station-card" *ngFor="let station of filteredStations" (click)="focusStationFromList(station)">
+        <div class="station-location-icon">
+          <ion-icon name="location-outline"></ion-icon>
+        </div>
+
+        <div class="station-details">
+          <h4>{{ station.location_name }}</h4>
+          <p>{{ station.district_name }} · {{ station.taluk_name }}</p>
+          <span>{{ station.station_code }}</span>
+        </div>
+
+        <ion-icon name="chevron-forward-outline" class="station-arrow"></ion-icon>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && filteredStations.length === 0">
+        <ion-icon name="location-outline"></ion-icon>
+        <p>No stations found.</p>
+      </div>
     </div>
   </div>
 
-  <!-- ONLY This Card Gets the Glassmorphic Outward-Bulge Effect -->
-  <div class="station-card" *ngFor="let station of selected_station">
-    <!-- Top Banner -->
-    <div class="station-banner">
-      <div class="banner-top">
-        <span class="station-code">{{ station.station_code }}</span>
-        <span class="arg-badge">{{ station.arg_code }}</span>
-      </div>
-      <div class="station-location">
-        {{ lang == 'ta' && station.location_name_ta ? station.location_name_ta : station.location_name }},
-        {{ lang == 'ta' && station.district_name_ta ? station.district_name_ta : station.district_name }}
-      </div>
-      <div class="station-type-pill">
-        <ion-icon name="rainy-outline"></ion-icon>
-        <span>{{ getStationType(station) }}</span>
-      </div>
-    </div>
-
-    <!-- Administrative Hierarchy -->
-    <div class="details-body">
-      <div class="section-heading">{{ 'Details :-' | translate }}</div>
-
-      <div class="info-grid-2col">
-        <div class="info-box">
-          <span class="info-label">{{ 'District' | translate }}</span>
-          <span class="info-value">
-            {{ lang == 'ta' && station.district_name_ta ? station.district_name_ta : station.district_name }}
-          </span>
-        </div>
-
-        <div class="info-box">
-          <span class="info-label">{{ 'Taluk' | translate }}</span>
-          <span class="info-value">
-            {{ lang == 'ta' && station.taluk_name_ta ? station.taluk_name_ta : station.taluk_name }}
-          </span>
-        </div>
-
-        <div class="info-box">
-          <span class="info-label">{{ 'Block' | translate }}</span>
-          <span class="info-value">
-            {{ lang == 'ta' && station.block_name_ta ? station.block_name_ta : station.block_name }}
-          </span>
-        </div>
-
-        <div class="info-box">
-          <span class="info-label">{{ 'Firka' | translate }}</span>
-          <span class="info-value">
-            {{ lang == 'ta' && station.firka_name_ta ? station.firka_name_ta : station.firka_name }}
-          </span>
-        </div>
-
-        <div class="info-box">
-          <span class="info-label">{{ 'Location' | translate }}</span>
-          <span class="info-value">
-            {{ lang == 'ta' && station.location_name_ta ? station.location_name_ta : station.location_name }}
-          </span>
-        </div>
-
-        <div class="info-box" *ngIf="station.source">
-          <span class="info-label">{{ 'Managed By' | translate }}</span>
-          <span class="info-value agency-tag">{{ station.source }}</span>
-        </div>
-      </div>
-
-      <!-- Bottom GPS Footer -->
-      <div class="gps-box">
-        <div class="gps-text">
-          <span class="info-label">{{ 'GPS Coordinates' | translate }}</span>
-          <span class="gps-coords">{{ station.latitude }}, {{ station.longitude }}</span>
-        </div>
-
-        <div class="map-chip" (click)="openInMaps(station.latitude, station.longitude)">
-          <ion-icon name="navigate-outline"></ion-icon>
-          <span>{{ 'View Map' | translate }}</span>
-        </div>
-      </div>
-    </div>
-  </div>
 </ion-content>
