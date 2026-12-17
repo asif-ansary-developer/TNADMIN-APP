@@ -1,4 +1,4 @@
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" [scrollY]="false" class="no-scroll">
 
   <div class="fullscreen-map-wrapper">
     <div id="stationMap"></div>
@@ -12,11 +12,10 @@
 
         <h1 class="header-title">Station Info</h1>
 
-        <button type="button" class="header-filter-btn"
-          [class.active]="showFilters || selectedDistrict !== 'all' || selectedTaluk !== 'all'"
+        <button type="button" class="header-filter-btn" [class.active]="showFilters || activeFilterCount > 0"
           (click)="toggleFilters()" aria-label="Filter Stations">
           <ion-icon name="options-outline"></ion-icon>
-          <span class="filter-badge" *ngIf="selectedDistrict !== 'all' || selectedTaluk !== 'all'"></span>
+          <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
         </button>
       </div>
 
@@ -127,6 +126,14 @@
       </div>
     </div>
 
+    <div class="active-district-chip" *ngIf="viewMode === 'map' && selectedDistrict !== 'all'">
+      <span class="district-chip-name">{{ selectedDistrict }}</span>
+      <span class="district-chip-count">{{ filteredStations.length }}</span>
+      <button type="button" class="district-chip-close" (click)="resetMap()" aria-label="Clear district">
+        ×
+      </button>
+    </div>
+
     <!-- Full-Screen Non-Interactable Loading Overlay -->
     <div class="map-loading-backdrop" *ngIf="loading">
       <div class="map-loading">
@@ -153,9 +160,16 @@
           <h3>Station List</h3>
           <p>Showing {{ displayedStations.length }} of {{ filteredStations.length }} stations</p>
         </div>
-        <button type="button" class="sheet-close-btn" (click)="switchView('map')" aria-label="Close">
-          <ion-icon name="close-outline"></ion-icon>
-        </button>
+        <div class="sheet-header-actions">
+          <button type="button" class="header-filter-btn" [class.active]="showFilters || activeFilterCount > 0"
+            (click)="toggleFilters()" aria-label="Filter Stations">
+            <ion-icon name="options-outline"></ion-icon>
+            <span class="filter-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+          </button>
+          <button type="button" class="sheet-close-btn" (click)="switchView('map')" aria-label="Close">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
       </div>
 
       <!-- 4 Source Summary Filter Cards (IMD Excluded) -->
@@ -288,6 +302,72 @@
         <div class="empty-state" *ngIf="!loading && filteredStations.length === 0">
           <ion-icon name="location-outline"></ion-icon>
           <p>No stations found.</p>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Centered Filter Modal (Shared by Map Toolbar & Bottom Sheet) -->
+    <div class="center-filter-backdrop" *ngIf="showFilters" (click)="closeFilterPopup()">
+      <div class="center-filter-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header"
+          style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+          <h3 style="margin: 0; text-align: left;">Filter Stations</h3>
+          <button type="button" class="modal-close-btn" (click)="closeFilterPopup()" aria-label="Close filter"
+            style="position: static; margin-left: auto;">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- Departments -->
+          <div class="filter-field">
+            <label>Select Departments</label>
+            <ion-select [(ngModel)]="tempDepartments" [multiple]="true" interface="alert" placeholder="All Departments"
+              okText="Done" cancelText="Cancel">
+              <ion-select-option *ngFor="let dept of departments" [value]="dept">
+                {{ dept }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <!-- Districts -->
+          <div class="filter-field">
+            <label>Select Districts</label>
+            <ion-select [(ngModel)]="tempDistricts" [multiple]="true" (ionChange)="onTempDistrictChange()"
+              interface="alert" placeholder="All Districts" okText="Done" cancelText="Cancel">
+              <ion-select-option *ngFor="let d of districts" [value]="d">
+                {{ d }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <!-- Taluks -->
+          <div class="filter-field">
+            <label>Select Taluks</label>
+            <ion-select [(ngModel)]="tempTaluks" [multiple]="true" interface="alert" placeholder="All Taluks"
+              okText="Done" cancelText="Cancel">
+              <ion-select-option *ngFor="let t of taluks" [value]="t">
+                {{ t }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <!-- Station Types -->
+          <div class="filter-field">
+            <label>Select Types</label>
+            <ion-select [(ngModel)]="tempTypes" [multiple]="true" interface="alert"
+              placeholder="All Types (ARG, AWS, SRG...)" okText="Done" cancelText="Cancel">
+              <ion-select-option *ngFor="let type of stationTypes" [value]="type">
+                {{ type }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="filter-clear-btn" (click)="clearFilters()">Clear All</button>
+          <button type="button" class="filter-done-btn" (click)="applyPopupFilters()">Apply</button>
         </div>
       </div>
     </div>

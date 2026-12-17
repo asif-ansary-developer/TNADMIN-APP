@@ -1008,3 +1008,10 @@ ion-modal {
     --padding-bottom: calc(20px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
   }
 }
+
+
+ion-alert .alert-checkbox-group,
+ion-alert .alert-radio-group {
+  border-top: none !important;
+  border-bottom: none !important;
+}

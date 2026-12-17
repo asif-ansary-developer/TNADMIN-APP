@@ -2,6 +2,7 @@
   --primary: #1565a8;
   --primary-dark: #104b83;
   --accent: #f5b82e;
+
   --light-blue: #eaf4fd;
   --text-dark: #20364d;
   --text-muted: #718096;
@@ -58,8 +59,8 @@ ion-content {
 .floating-header {
   position: absolute;
   top: calc(var(--safe-top) + clamp(8px, 1.5vh, 14px));
-  left: calc(var(--safe-left) + clamp(10px, 3vw, 16px));
-  right: calc(var(--safe-right) + clamp(10px, 3vw, 16px));
+  left: calc(var(--safe-left) + clamp(20px, 5vw, 23px));
+  right: calc(var(--safe-right) + clamp(20px, 5vw, 23px));
   z-index: 600;
   display: flex;
   flex-direction: column;
@@ -98,7 +99,7 @@ ion-content {
   padding: 0;
 
   ion-icon {
-    font-size: clamp(18px, 5vw, 22px);
+    font-size: 22px;
   }
 
   &:active {
@@ -124,7 +125,7 @@ ion-content {
 
 .header-title {
   margin: 0;
-  font-size: clamp(14px, 4vw, 17px);
+  font-size: 18px;
   font-weight: 700;
   color: #1f2937;
   text-align: center;
@@ -1350,4 +1351,339 @@ ion-content {
   &.total-text {
     color: var(--primary-dark);
   }
+}
+
+
+
+
+.active-district-chip {
+  position: absolute;
+  // Always sits cleanly above the floating legend on all screen sizes
+  bottom: calc(var(--safe-bottom) + clamp(72px, 11vh, 88px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 501;
+
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 8px);
+  max-width: calc(100% - 24px);
+  padding: clamp(5px, 1.5vw, 7px) clamp(8px, 2.2vw, 10px) clamp(5px, 1.5vw, 7px) clamp(12px, 3vw, 14px);
+
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  white-space: nowrap;
+
+  .district-chip-name {
+    font-size: clamp(11.5px, 3vw, 13px);
+    font-weight: 800;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: clamp(130px, 45vw, 260px);
+  }
+
+  .district-chip-count {
+    font-size: clamp(10px, 2.6vw, 11px);
+    font-weight: 700;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 2px clamp(6px, 1.8vw, 8px);
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .district-chip-close {
+    width: clamp(20px, 5vw, 22px);
+    height: clamp(20px, 5vw, 22px);
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: clamp(13px, 3.5vw, 15px);
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+
+    &:active {
+      background: #e2e8f0;
+    }
+  }
+}
+
+// Move OpenStreetMap attribution to the very bottom edge below the legend
+::ng-deep .leaflet-bottom.leaflet-right {
+  bottom: 0 !important;
+  right: 0 !important;
+  z-index: 400 !important;
+}
+
+::ng-deep .leaflet-control-attribution {
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+  border-top-left-radius: 6px;
+}
+
+
+
+.header-filter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid #2563eb;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.16);
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+
+  ion-icon {
+    font-size: 20px;
+    color: inherit;
+    pointer-events: none;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  // Highlighted when panel is open or a filter is active
+  &.active {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  }
+
+  .filter-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ea580c; // High-contrast orange dot
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.sheet-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Centered Filter Popup (appears above both map and bottom sheet)
+.center-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.center-filter-modal {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .modal-close-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}
+
+.modal-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  ion-select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0f172a;
+    --placeholder-color: #64748b;
+    --placeholder-opacity: 1;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+
+  button {
+    flex: 1;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filter-clear-btn {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #475569;
+  }
+
+  .filter-done-btn {
+    background: #2563eb;
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+  }
+}
+
+
+
+.modal-header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 14px 16px !important;
+  border-bottom: 1px solid #e2e8f0;
+  box-sizing: border-box !important;
+
+  h3 {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    text-align: left !important;
+    flex: 1 1 auto !important;
+    position: static !important;
+  }
+
+  .modal-close-btn {
+    position: static !important;
+    margin: 0 0 0 12px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    flex: 0 0 32px !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 20px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+
+    ion-icon {
+      font-size: 20px !important;
+      color: #475569 !important;
+    }
+
+    &:active {
+      background: #e2e8f0 !important;
+    }
+  }
+}
+
+
+.filter-badge {
+  position: absolute;
+  top: -6px;
+
+  margin-right: -6px;
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  min-height: 19px !important;
+  padding: 0 4px;
+  border-radius: 999px !important;
+  background: #f22b04;
+  color: #ffffff;
+  font-size: 11px !important;
+  font-weight: 800;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  pointer-events: none;
 }

@@ -117,6 +117,21 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     revenueSrg: { arg: 0, aws: 0, srg: 0, other: 0 }
   };
 
+  departments: string[] = ['TNDRRA', 'RTFF', 'GCC', 'Revenue-SRG'];
+  stationTypes: string[] = [];
+
+  // Multi-select filter state (used by the centered popup)
+  selectedDepartments: string[] = [];
+  selectedDistricts: string[] = [];
+  selectedTaluks: string[] = [];
+  selectedTypes: string[] = [];
+
+  // Temporary draft state inside popup (so Cancel/backdrop doesn't break current view)
+  tempDepartments: string[] = [];
+  tempDistricts: string[] = [];
+  tempTaluks: string[] = [];
+  tempTypes: string[] = [];
+
   private subscriptions = new Subscription();
 
   constructor(
@@ -178,10 +193,19 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   // LOAD GEOJSON BOUNDARIES
   // -----------------------------------------
 
+  get activeFilterCount(): number {
+    return (
+      this.selectedDepartments.length +
+      this.selectedDistricts.length +
+      this.selectedTaluks.length +
+      this.selectedTypes.length
+    );
+  }
+
   loadGeoJsonLayers(): void {
     const geoJsonRequests = forkJoin({
       country: this.http.get<any>('assets/geojson/map_country.geojson'),
-      districts: this.http.get<any>('assets/geojson/districts.geojson')
+      districts: this.http.get<any>('assets/geojsons/district_tn_new.geojson')
     });
 
     const sub = geoJsonRequests.subscribe({
@@ -367,6 +391,26 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
           ...new Set(this.stations.map(s => s.district_name).filter(Boolean))
         ].sort();
 
+        this.departments = [
+          ...new Set(this.stations.map(s => this.getStationSource(s)).filter(Boolean))
+        ].sort((a, b) => {
+          const indexA = this.departments.indexOf(a);
+          const indexB = this.departments.indexOf(b);
+
+          if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+          if (indexA === -1) return 1;
+          if (indexB === -1) return -1;
+          return indexA - indexB;
+        });
+
+        this.stationTypes = [
+          ...new Set(
+            this.stations
+              .map(s => String(s.type || '').trim().toUpperCase())
+              .filter(Boolean)
+          )
+        ].sort();
+
         this.expandedDistrict = null;
         this.selectedDistrict = 'all';
         this.selectedTaluk = 'all';
@@ -387,49 +431,8 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   // FILTERS & PAGINATION
   // -----------------------------------------
 
-  updateTaluks(): void {
-    if (this.selectedDistrict === 'all') {
-      this.expandedDistrict = null;
-    }
 
-    const districtStations =
-      this.selectedDistrict === 'all'
-        ? this.stations
-        : this.stations.filter(s => s.district_name === this.selectedDistrict);
 
-    this.taluks = [
-      ...new Set(districtStations.map(s => s.taluk_name).filter(Boolean))
-    ].sort();
-
-    if (!this.taluks.includes(this.selectedTaluk)) {
-      this.selectedTaluk = 'all';
-    }
-
-    this.filterStations();
-  }
-
-  filterStations(): void {
-    this.filteredStations = this.stations.filter(station => {
-      const districtMatch =
-        this.selectedDistrict === 'all' ||
-        station.district_name === this.selectedDistrict;
-
-      const talukMatch =
-        this.selectedTaluk === 'all' ||
-        station.taluk_name === this.selectedTaluk;
-
-      const sourceMatch =
-        this.selectedSource === 'all' ||
-        this.getStationSource(station) === this.selectedSource;
-
-      return districtMatch && talukMatch && sourceMatch;
-    });
-
-    this.applySort();
-    this.visibleCount = this.pageSize;
-    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
-    this.displayMarkers();
-  }
 
   loadMoreStations(): void {
     this.visibleCount += this.pageSize;
@@ -499,10 +502,7 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     this.sourceSummary = summary;
   }
 
-  selectSource(source: 'all' | 'TNDRRA' | 'RTFF' | 'GCC' | 'Revenue-SRG'): void {
-    this.selectedSource = this.selectedSource === source ? 'all' : source;
-    this.filterStations();
-  }
+
 
   sortBy(column: 'district_name' | 'taluk_name' | 'firka_name' | 'location_name' | 'source' | 'type'): void {
     if (this.sortColumn === column) {
@@ -764,17 +764,7 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
     }, 150);
   }
 
-  toggleFilters(): void {
-    this.showFilters = !this.showFilters;
-  }
 
-  clearFilters(): void {
-    this.expandedDistrict = null;
-    this.selectedDistrict = 'all';
-    this.selectedTaluk = 'all';
-    this.selectedSource = 'all';
-    this.updateTaluks();
-  }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
@@ -810,5 +800,156 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
       this.legendAwsCount -
       this.legendSrgCount
     );
+  }
+
+
+
+  // Open / close centered filter popup
+  toggleFilters(): void {
+    if (!this.showFilters) {
+      // Load current active filters into draft state
+      this.tempDepartments = [...this.selectedDepartments];
+      this.tempDistricts = [...this.selectedDistricts];
+      this.tempTaluks = [...this.selectedTaluks];
+      this.tempTypes = [...this.selectedTypes];
+      this.updateTaluksForTempDistricts();
+    }
+    this.showFilters = !this.showFilters;
+  }
+
+  closeFilterPopup(): void {
+    this.showFilters = false;
+  }
+
+  onTempDistrictChange(): void {
+    this.updateTaluksForTempDistricts();
+  }
+
+  private updateTaluksForTempDistricts(): void {
+    const pool =
+      this.tempDistricts.length === 0
+        ? this.stations
+        : this.stations.filter(s => this.tempDistricts.includes(s.district_name));
+
+    this.taluks = [
+      ...new Set(pool.map(s => s.taluk_name).filter(Boolean))
+    ].sort();
+
+    // Remove any selected taluks that no longer belong to the chosen districts
+    this.tempTaluks = this.tempTaluks.filter(t => this.taluks.includes(t));
+  }
+
+  applyPopupFilters(): void {
+    this.selectedDepartments = [...this.tempDepartments];
+    this.selectedDistricts = [...this.tempDistricts];
+    this.selectedTaluks = [...this.tempTaluks];
+    this.selectedTypes = [...this.tempTypes];
+
+    // Sync legacy single-select fields for map bubbles & active chip
+    if (this.selectedDistricts.length === 1) {
+      this.selectedDistrict = this.selectedDistricts[0];
+      this.expandedDistrict = this.selectedDistricts[0];
+    } else {
+      this.selectedDistrict = 'all';
+      this.expandedDistrict = null;
+    }
+
+    if (this.selectedDepartments.length === 1) {
+      const dept = this.selectedDepartments[0] as any;
+      this.selectedSource = dept;
+    } else {
+      this.selectedSource = 'all';
+    }
+
+    this.showFilters = false;
+    this.filterStations();
+  }
+
+  clearFilters(): void {
+    this.tempDepartments = [];
+    this.tempDistricts = [];
+    this.tempTaluks = [];
+    this.tempTypes = [];
+
+    this.selectedDepartments = [];
+    this.selectedDistricts = [];
+    this.selectedTaluks = [];
+    this.selectedTypes = [];
+
+    this.expandedDistrict = null;
+    this.selectedDistrict = 'all';
+    this.selectedTaluk = 'all';
+    this.selectedSource = 'all';
+
+    this.taluks = [
+      ...new Set(this.stations.map(s => s.taluk_name).filter(Boolean))
+    ].sort();
+
+    this.filterStations();
+  }
+
+  updateTaluks(): void {
+    if (this.selectedDistrict === 'all') {
+      this.expandedDistrict = null;
+      this.selectedDistricts = [];
+    } else {
+      this.selectedDistricts = [this.selectedDistrict];
+    }
+
+    const districtStations =
+      this.selectedDistricts.length === 0
+        ? this.stations
+        : this.stations.filter(s => this.selectedDistricts.includes(s.district_name));
+
+    this.taluks = [
+      ...new Set(districtStations.map(s => s.taluk_name).filter(Boolean))
+    ].sort();
+
+    if (!this.taluks.includes(this.selectedTaluk)) {
+      this.selectedTaluk = 'all';
+    }
+
+    this.filterStations();
+  }
+
+  filterStations(): void {
+    this.filteredStations = this.stations.filter(station => {
+      const dept = this.getStationSource(station);
+      const type = String(station.type || '').trim().toUpperCase();
+
+      const deptMatch =
+        this.selectedDepartments.length === 0 ||
+        this.selectedDepartments.includes(dept);
+
+      const districtMatch =
+        this.selectedDistricts.length === 0 ||
+        this.selectedDistricts.includes(station.district_name);
+
+      const talukMatch =
+        this.selectedTaluks.length === 0 ||
+        this.selectedTaluks.includes(station.taluk_name);
+
+      const typeMatch =
+        this.selectedTypes.length === 0 ||
+        this.selectedTypes.includes(type);
+
+      return deptMatch && districtMatch && talukMatch && typeMatch;
+    });
+
+    this.applySort();
+    this.visibleCount = this.pageSize;
+    this.displayedStations = this.filteredStations.slice(0, this.visibleCount);
+    this.displayMarkers();
+  }
+
+  selectSource(source: 'all' | 'TNDRRA' | 'RTFF' | 'GCC' | 'Revenue-SRG'): void {
+    if (this.selectedSource === source || source === 'all') {
+      this.selectedSource = 'all';
+      this.selectedDepartments = [];
+    } else {
+      this.selectedSource = source;
+      this.selectedDepartments = [source];
+    }
+    this.filterStations();
   }
 }
