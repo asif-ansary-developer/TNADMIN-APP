@@ -1,0 +1,914 @@
+:host {
+    --primary: #1565a8;
+    --primary-dark: #0e4478;
+    --muted: #647587;
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   CLEAN TOOLBAR (BACK + TITLE + FILTER)
+   ========================================= */
+.safe-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding-top: 0;
+}
+
+.app-toolbar {
+    --background: #ffffff;
+    --color: var(--primary-dark);
+    --min-height: 54px;
+    --padding-start: 4px;
+    --padding-end: 10px;
+}
+
+.toolbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    padding-inline: 4px;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: left;
+}
+
+.tb-btn {
+    position: relative;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.tb-btn ion-icon {
+    font-size: 18px;
+}
+
+.filter-btn {
+    background: #fff3c4;
+    color: #6b4f00;
+    border: 1px solid #f5d66b;
+}
+
+.filter-btn.active {
+    background: #ffe066;
+    border-color: #eab308;
+}
+
+.filter-count-badge {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   SOFT BACKGROUND & WRAPPER
+   ========================================= */
+ion-content.pure-white-bg {
+    --background: linear-gradient(155deg, #eef4fb 0%, #f8fafc 45%, #e6eef8 100%);
+}
+
+.reports-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom, var(--ion-safe-area-bottom, 0px)));
+}
+
+/* =========================================
+   FILTER PANEL (2-COL GRID)
+   ========================================= */
+.filter-section {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid #ffffff;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 24px -8px rgba(15, 45, 85, 0.14);
+}
+
+.filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.filter-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.filter-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.full-span {
+    grid-column: 1 / -1;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.filter-field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.filter-field input,
+.custom-ion-select {
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+}
+
+.filter-field.has-value label {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.filter-field.has-value input,
+.filter-field.has-value .custom-ion-select {
+    border-color: var(--primary);
+    background: #f0f7ff;
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.search-input {
+    position: relative;
+}
+
+.search-input ion-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.search-input input {
+    padding-left: 32px;
+}
+
+.filter-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.reset-btn,
+.apply-btn {
+    height: 36px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reset-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}
+
+.apply-btn {
+    background: var(--primary);
+    border: none;
+    color: #ffffff;
+}
+
+/* =========================================
+   SUMMARY
+   ========================================= */
+.reports-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 2px;
+}
+
+.reports-info p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.reports-info p strong {
+    color: var(--primary-dark);
+}
+
+.reset-text {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* =========================================
+   REFINED TN-SMART REPORT CARDS
+   ========================================= */
+.reports-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+}
+
+.report-card {
+    position: relative;
+    overflow: hidden;
+    padding: 13px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid #d9e7f3;
+    box-shadow:
+        0 10px 24px -8px rgba(16, 75, 131, 0.14),
+        0 2px 6px rgba(16, 75, 131, 0.05),
+        inset 0 1px 0 #ffffff;
+    min-width: 0;
+}
+
+/* Subtle top blue accent bar */
+.report-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    background: linear-gradient(90deg, #104b83, #258bc8, #9bd8f2);
+    border-radius: 0 0 4px 4px;
+}
+
+.report-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.report-number {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #193e5b;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 0;
+}
+
+.report-number>span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.number-box {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #edf7ff, #dceeff);
+    border: 1px solid #d0e4f5;
+    color: #14598f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.time-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eff6fc;
+    border: 1px solid #dce9f4;
+    color: #175b91;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.time-badge ion-icon {
+    font-size: 13px;
+}
+
+/* =========================================
+   PDF DOCUMENT PRESENTATION
+   ========================================= */
+.report-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+    min-width: 0;
+}
+
+/* Actual PDF document icon */
+.pdf-icon {
+    position: relative;
+    flex: 0 0 45px;
+    width: 45px;
+    height: 53px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    background: linear-gradient(145deg, #fff1f1, #ffe0e2);
+    border: 1px solid #f2c4c8;
+    border-radius: 8px;
+    color: #d52e40;
+    box-shadow:
+        0 4px 9px rgba(190, 45, 60, 0.12),
+        inset 0 1px 0 #ffffff;
+}
+
+.pdf-icon ion-icon {
+    font-size: 25px;
+    color: #d52e40;
+}
+
+.pdf-chip {
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
+    color: #c52236;
+}
+
+/* Filename */
+.title-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.title-details h3 {
+    margin: 0;
+    color: #193d5b;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Document metadata */
+.report-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 9px 0 13px 0;
+}
+
+.hazard-tag {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #eff6fc;
+    border: 1px solid #d7e6f2;
+    color: #45647c;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.bulletin-tag {
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #1675b5;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.bulletin-tag.dsu {
+    background: #128b76;
+}
+
+.date-tag {
+    color: #718294;
+    font-size: 10px;
+    font-weight: 550;
+}
+
+/* =========================================
+   SLIM, CONTAINED 4-BUTTON ACTION ROW
+   ========================================= */
+.report-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 9px;
+    border-top: 1px solid #e9eff5;
+}
+
+.report-actions button,
+.report-actions a {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 2px 4px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+}
+
+.report-actions button:active,
+.report-actions a:active {
+    transform: scale(0.95);
+}
+
+.report-actions ion-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.email-action {
+    background: #edf5ff;
+    color: #155b91;
+    border: 1px solid #d1e3f3;
+}
+
+.whatsapp-action {
+    background: #edf8f1;
+    color: #16804e;
+    border: 1px solid #d0ead9;
+}
+
+.download-action {
+    background: #f2f5f8;
+    color: #4b6073;
+    border: 1px solid #dce4eb;
+}
+
+.view-action {
+    background: linear-gradient(135deg, #267fba, #14578f);
+    color: #ffffff;
+    border: 1px solid #14578f;
+}
+
+/* =========================================
+   STATES, MODAL & TOAST
+   ========================================= */
+.status-message,
+.empty-state {
+    padding: 32px 16px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    color: var(--muted);
+}
+
+.error-message {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.empty-state>ion-icon {
+    font-size: 36px;
+    color: #64748b;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding:
+        calc(12px + env(safe-area-inset-top, var(--ion-safe-area-top, 0px))) 12px calc(12px + env(safe-area-inset-bottom, var(--ion-safe-area-bottom, 0px)));
+}
+
+.modal-dialog {
+    width: 100%;
+    max-width: 920px;
+    height: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.modal-title-wrap {
+    min-width: 0;
+}
+
+.modal-title-wrap h3 {
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.modal-title-wrap p {
+    margin: 2px 0 0;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.modal-download {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #16a34a;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.modal-close {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.pdf-viewer {
+    flex: 1;
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.toast {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom, var(--ion-safe-area-bottom, 0px)));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1100;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+/* =========================================
+   TABLET & DESKTOP
+   ========================================= */
+@media (min-width: 768px) {
+    .filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .full-span {
+        grid-column: auto;
+    }
+
+    .reports-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-actions button,
+    .report-actions a {
+        flex-direction: row;
+        height: 32px;
+        font-size: 10.5px;
+        gap: 5px;
+    }
+}
+
+/* =========================================
+   COMPACT REPORT CARDS
+   ========================================= */
+.reports-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.report-card {
+    position: relative;
+    overflow: hidden;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid #d9e7f3;
+    box-shadow: 0 4px 12px rgba(16, 75, 131, 0.08);
+    min-width: 0;
+}
+
+.report-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* Soft-red PDF icon (compact) */
+.pdf-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    background: linear-gradient(145deg, #fff1f1, #ffe0e2);
+    border: 1px solid #f2c4c8;
+    border-radius: 8px;
+    color: #d52e40;
+    box-shadow: 0 3px 6px rgba(190, 45, 60, 0.1), inset 0 1px 0 #ffffff;
+}
+
+.pdf-icon ion-icon {
+    font-size: 20px;
+    color: #d52e40;
+}
+
+.pdf-chip {
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #c52236;
+}
+
+/* Center Info */
+.title-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.district-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #193d5b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.time-badge {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eff6fc;
+    border: 1px solid #dce9f4;
+    color: #175b91;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.title-details h3 {
+    margin: 0;
+    color: #45647c;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.report-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.hazard-tag {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #eff6fc;
+    border: 1px solid #d7e6f2;
+    color: #45647c;
+    font-size: 9.5px;
+    font-weight: 600;
+}
+
+.bulletin-tag {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #1675b5;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+}
+
+.bulletin-tag.dsu {
+    background: #128b76;
+}
+
+.date-tag {
+    color: #718294;
+    font-size: 9.5px;
+    font-weight: 800;
+}
+
+/* Right Side Icons Only */
+.report-actions {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.report-actions button,
+.report-actions a {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+}
+
+.report-actions button:active,
+.report-actions a:active {
+    transform: scale(0.92);
+}
+
+.report-actions ion-icon {
+    font-size: 17px;
+}
+
+.whatsapp-action {
+    background: #edf8f1;
+    color: #16804e;
+    border: 1px solid #d0ead9;
+}
+
+.download-action {
+    background: #edf5ff;
+    color: #155b91;
+    border: 1px solid #d1e3f3;
+}
+
+@media (min-width: 768px) {
+    .reports-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.title-details h3 {
+    margin: 0;
+    color: #45647c;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.report-card {
+    cursor: pointer;
+}
+
+.error-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-left: 3px solid #dc2626;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #193d5b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.error-strip>ion-icon {
+    font-size: 18px;
+    color: #dc2626;
+    flex-shrink: 0;
+}
+
+.error-strip span {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.error-strip button {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #1565a8;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}

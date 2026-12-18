@@ -1293,4 +1293,17 @@ export class ApiService {
     return this.http.get<any[]>(url);
 
   }
+
+  getDailyReportsPdf(ddmmyyyy: string) {
+    return this.http.get(
+      `https://tnsmart.tnsdma.rimes.int/api/shared/daily_report/pdf/${ddmmyyyy}/`,
+
+    );
+  }
+
+  getHeatwaveReportsPdf(ddmmyyyy: string) {
+    return this.http.get(
+      `https://tnsmart.tnsdma.rimes.int/api/shared/daily_report/heatwaveReportsPdf/${ddmmyyyy}/`
+    );
+  }
 }

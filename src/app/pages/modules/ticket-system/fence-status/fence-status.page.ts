@@ -205,7 +205,7 @@ export class FenceStatusPage implements AfterViewInit, OnDestroy {
   loadGeoJsonLayers(): void {
     const geoJsonRequests = forkJoin({
       country: this.http.get<any>('assets/geojson/map_country.geojson'),
-      districts: this.http.get<any>('assets/geojsons/district_tn_new.geojson')
+      districts: this.http.get<any>('assets/geojsons/distr_tn_new.geojson')
     });
 
     const sub = geoJsonRequests.subscribe({

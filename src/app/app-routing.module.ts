@@ -164,6 +164,10 @@ const routes: Routes = [
     path: 'ticket-inbox',
     loadChildren: () => import('./pages/modules/ticket-inbox/ticket-inbox.module').then(m => m.TicketInboxPageModule)
   },
+  {
+    path: 'reports',
+    loadChildren: () => import('./pages/modules/reports/reports.module').then( m => m.ReportsPageModule)
+  },
 ];
 
 @NgModule({

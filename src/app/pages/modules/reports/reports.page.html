@@ -1,0 +1,192 @@
+<ion-header class="ion-no-border safe-header">
+  <ion-toolbar class="app-toolbar" mode="md">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="toolbar-title">Reports Logs</ion-title>
+
+    <ion-buttons slot="end">
+      <button type="button" class="tb-btn filter-btn" [class.active]="showFilters || activeFilterCount > 0"
+        (click)="showFilters = !showFilters">
+        <ion-icon name="options-outline"></ion-icon>
+        <span class="filter-count-badge" *ngIf="activeFilterCount > 0">
+          {{ activeFilterCount }}
+        </span>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="pure-white-bg">
+  <!-- PULL TO REFRESH -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="reports-wrapper">
+
+    <!-- COLLAPSIBLE FILTER PANEL -->
+    <section class="filter-section" *ngIf="showFilters">
+      <div class="filter-header">
+        <h3>Filter Reports</h3>
+        <button type="button" class="filter-close" (click)="showFilters = false">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-field" [class.has-value]="selectedHazard !== 'ALL'">
+          <label>Disaster Type</label>
+          <ion-select interface="popover" [interfaceOptions]="{ cssClass: 'filter-popover' }"
+            [(ngModel)]="selectedHazard" (ionChange)="applyFilters()" toggleIcon="chevron-down-outline"
+            class="custom-ion-select">
+            <ion-select-option value="ALL">All Hazards</ion-select-option>
+            <ion-select-option value="Rainfall">Rainfall</ion-select-option>
+            <ion-select-option value="Heatwave">Heatwave</ion-select-option>
+          </ion-select>
+        </div>
+
+        <div class="filter-field" [class.has-value]="selectedBulletin !== 'ALL'">
+          <label>Bulletin Type</label>
+          <ion-select interface="popover" [interfaceOptions]="{ cssClass: 'filter-popover' }"
+            [(ngModel)]="selectedBulletin" (ionChange)="applyFilters()" toggleIcon="chevron-down-outline"
+            class="custom-ion-select">
+            <ion-select-option value="ALL">All Types</ion-select-option>
+            <ion-select-option value="DWO">DWO</ion-select-option>
+            <ion-select-option value="DSU">DSU</ion-select-option>
+          </ion-select>
+        </div>
+
+        <div class="filter-field" [class.has-value]="selectedDistrictCode !== 'ALL'">
+          <label>District / State</label>
+          <ion-select interface="popover" [interfaceOptions]="{ cssClass: 'filter-popover' }"
+            [(ngModel)]="selectedDistrictCode" (ionChange)="applyFilters()" toggleIcon="chevron-down-outline"
+            class="custom-ion-select">
+            <ion-select-option value="ALL">All Districts</ion-select-option>
+            <ion-select-option value="State">State</ion-select-option>
+            <ion-select-option *ngFor="let d of districts" [value]="d.district_code">
+              {{ d.district_name }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+
+        <div class="filter-field" [class.has-value]="selectedTime !== 'ALL'">
+          <label>Time</label>
+          <ion-select interface="popover" [interfaceOptions]="{ cssClass: 'filter-popover' }" [(ngModel)]="selectedTime"
+            (ionChange)="applyFilters()" toggleIcon="chevron-down-outline" class="custom-ion-select">
+            <ion-select-option value="ALL">All Times</ion-select-option>
+            <ion-select-option value="05:00 AM">05:00 AM</ion-select-option>
+            <ion-select-option value="10:00 AM">10:00 AM</ion-select-option>
+          </ion-select>
+        </div>
+
+        <div class="filter-field full-span">
+          <label>Created Date</label>
+          <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()" />
+        </div>
+      </div>
+
+      <div class="filter-footer">
+        <button type="button" class="reset-btn" (click)="resetFilters()">Reset</button>
+        <button type="button" class="apply-btn" (click)="showFilters = false">Apply</button>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <div class="reports-info">
+      <p>Showing <strong>{{ filteredReports.length }}</strong> of {{ reports.length }} reports</p>
+      <button type="button" class="reset-text" *ngIf="activeFilterCount > 0" (click)="resetFilters()">
+        Clear ({{ activeFilterCount }})
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="status-message" *ngIf="isLoadingReports">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading reports...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-strip" *ngIf="errorMessage && !isLoadingReports">
+      <ion-icon name="document-outline"></ion-icon>
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadReports()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+    </div>
+
+    <!-- REPORT CARDS -->
+    <div class="reports-grid" *ngIf="!isLoadingReports && !errorMessage && filteredReports.length">
+      <div class="report-card" *ngFor="let r of filteredReports; let i = index" (click)="openPreview(r)">
+        <div class="report-main">
+          <!-- PDF ICON -->
+          <div class="pdf-icon">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span class="pdf-chip">PDF</span>
+          </div>
+
+          <!-- INFO -->
+          <div class="title-details">
+            <div class="top-meta">
+              <span class="district-name">{{ i + 1 }}. {{ r.districtName }}</span>
+              <span class="time-badge">{{ r.time || '-' }}</span>
+            </div>
+
+            <h3 [title]="r.title">{{ r.title }}</h3>
+
+            <div class="report-tags">
+              <span class="hazard-tag">{{ r.hazard }}</span>
+              <span class="bulletin-tag" [ngClass]="r.bulletin.toLowerCase()">{{ r.bulletin }}</span>
+              <span class="date-tag">{{ r.date }}</span>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDE: WHATSAPP & DOWNLOAD ONLY -->
+          <div class="report-actions" (click)="$event.stopPropagation()">
+            <button type="button" class="whatsapp-action" title="Share on WhatsApp" (click)="shareWhatsApp(r)">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+            </button>
+            <button type="button" class="download-action" title="Download PDF" (click)="downloadPdf(r)">
+              <ion-icon name="download-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="!isLoadingReports && !errorMessage && !filteredReports.length">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <h3>No Reports Found</h3>
+      <p>Pull down to refresh or adjust filters.</p>
+    </div>
+
+  </div>
+</ion-content>
+<!-- PDF PREVIEW MODAL -->
+<div class="modal-overlay" *ngIf="showPreviewModal && activeReport" (click)="closeModals()">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <h3>{{ activeReport.title }}</h3>
+        <p>{{ activeReport.districtName }} • {{ activeReport.date }} {{ activeReport.time }}</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-download" title="Download PDF" (click)="downloadPdf(activeReport)">
+          <ion-icon name="download-outline"></ion-icon>
+          <span>Download</span>
+        </button>
+        <button type="button" class="modal-close" (click)="closeModals()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+    <iframe class="pdf-viewer" [src]="safePreviewUrl"></iframe>
+  </div>
+</div>
+<!-- TOAST -->
+<div class="toast" *ngIf="toastMessage">
+  <ion-icon name="checkmark-circle-outline"></ion-icon>
+  {{ toastMessage }}
+</div>

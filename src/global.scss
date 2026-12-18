@@ -1015,3 +1015,26 @@ ion-alert .alert-radio-group {
   border-top: none !important;
   border-bottom: none !important;
 }
+
+/* Put this in src/global.scss */
+ion-popover.filter-popover {
+  --width: 200px;
+  --max-height: 300px;
+  --border-radius: 12px;
+  --box-shadow: 0 10px 28px rgba(15, 35, 55, 0.16);
+
+  &::part(content) {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  ion-select-popover {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  ion-select-popover ion-item {
+    --min-height: 36px;
+    font-size: 13px;
+  }
+}
