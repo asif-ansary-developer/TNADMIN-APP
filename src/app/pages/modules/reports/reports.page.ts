@@ -127,9 +127,7 @@ export class ReportsLogsComponent implements OnInit {
     return count;
   }
 
-  /**
-   * 1. Fetch districts from ApiService
-   */
+
   getAllDistricts(): void {
     this.isLoadingDistricts = true;
     this.api.get_all_district().subscribe({
@@ -497,7 +495,7 @@ export class ReportsLogsComponent implements OnInit {
 
         this.showToast('Saved to Documents!');
       } else {
-        // Web: try blob first, fall back to opening the PDF directly if CORS blocks it
+
         try {
           const blob = await this.http
             .get(report.url, { responseType: 'blob' })
