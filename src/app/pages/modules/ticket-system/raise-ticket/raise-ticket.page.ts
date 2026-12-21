@@ -1,5 +1,5 @@
 import { ApiService } from 'src/app/providers/api.service';
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import {
   ActionSheetButton,
   ActionSheetController,
@@ -44,8 +44,8 @@ export class RaiseTicketPage implements OnInit {
   role;
   paymentInvolved = '1';
 
+
   images: {
-    file: File;
     preview: string;
   }[] = [];
 
@@ -62,7 +62,8 @@ export class RaiseTicketPage implements OnInit {
     private authService: AuthService,
     private loadingCtrl: LoadingController,
     private http: HttpClient,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private cdr: ChangeDetectorRef
   ) {
     this.lang = localStorage.getItem('language');
     this.raiser_id = localStorage.getItem('username');
@@ -306,149 +307,8 @@ export class RaiseTicketPage implements OnInit {
     });
   }
 
-  async raiseTicket() {
-    // Prevent opening the confirmation popup multiple times
-    if (this.isTicketAlertOpen || this.isTicketSubmitting) {
-      return;
-    }
 
-    this.isTicketAlertOpen = true;
 
-    const alertEl = await this.alertCtrl.create({
-      cssClass: 'alert-custom',
-      message: 'Raise Ticket?',
-      backdropDismiss: false,
-
-      buttons: [
-        {
-          text: 'No',
-          role: 'cancel',
-        },
-        {
-          text: 'Yes',
-          role: 'ok',
-
-          handler: () => {
-            // Prevent duplicate API submission
-            if (this.isTicketSubmitting) {
-              return false;
-            }
-
-            this.isTicketSubmitting = true;
-
-            // Start submission once
-            this.submitTicketRequest();
-
-            // Return true so Ionic closes the confirmation alert
-            return true;
-          },
-        },
-      ],
-    });
-
-    alertEl.onDidDismiss().then(() => {
-      this.isTicketAlertOpen = false;
-    });
-
-    await alertEl.present();
-  }
-
-  async submitTicketRequest() {
-    const loadingEl = await this.loadingCtrl.create({
-      keyboardClose: true,
-      spinner: 'dots',
-      cssClass: 'loading-backdrop',
-      mode: 'ios',
-    });
-
-    await loadingEl.present();
-
-    try {
-      // Convert all selected images to Base64
-      const uploadedImages = await Promise.all(
-        this.images.map(image =>
-          this.fileToBase64(image.file)
-        )
-      );
-
-      const params: any = {
-        v_id: this.raiser_id,
-        station_code: this.stationCode,
-        district: this.district,
-        district_id: this.district_id,
-        firka_id: this.firka_id,
-        taluk: this.taluk,
-        village: '',
-        difficulty: this.difficultyFaced,
-        issue: this.issueDetail,
-        raiser_name: this.role == '1' ? this.raiserName : null,
-        resolver: this.resolvingEntity,
-
-        // Send all images through the existing img parameter
-        img: uploadedImages.join('|'),
-
-        payment_involved:
-          this.role == '1' && this.resolvingEntity == 'ven'
-            ? this.paymentInvolved
-            : 0,
-
-        extra_param: 'raise_cwt',
-      };
-
-      console.log('Ticket params:', params);
-
-      this.api.post_admin(params)
-        .pipe(take(1))
-        .subscribe({
-          next: async (data: any) => {
-            await loadingEl.dismiss();
-
-            this.isTicketSubmitting = false;
-
-            if (data['error'] != undefined) {
-              this.authService.showAlert(
-                'Oops!',
-                data['error']
-              );
-            } else {
-              this.authService.showAlert(
-                data['title'],
-                data['msg']
-              );
-
-              this.clearImages();
-
-              this.navCtrl.navigateBack('/ticket-system');
-            }
-          },
-
-          error: async (err) => {
-            console.log('ERROR!: ', err);
-
-            await loadingEl.dismiss();
-
-            this.isTicketSubmitting = false;
-
-            this.authService.showAlert(
-              'Failed!',
-              'Try again'
-            );
-          },
-        });
-
-    } catch (error) {
-      console.log('Image conversion error:', error);
-
-      await loadingEl.dismiss();
-
-      this.isTicketSubmitting = false;
-
-      this.authService.showAlert(
-        'Failed!',
-        'Unable to process selected images'
-      );
-    }
-  }
 
 
   selectPreventDefault(event) {
@@ -457,50 +317,8 @@ export class RaiseTicketPage implements OnInit {
 
 
 
-  onImagesSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
 
-    if (!input.files) {
-      return;
-    }
 
-    const selectedFiles = Array.from(input.files);
-
-    for (const file of selectedFiles) {
-      if (this.images.length >= 3) {
-        this.authService.showToast('You can upload maximum 3 images');
-        break;
-      }
-
-      if (!file.type.startsWith('image/')) {
-        this.authService.showToast('Please select image files only');
-        continue;
-      }
-
-      const preview = URL.createObjectURL(file);
-
-      this.images.push({
-        file: file,
-        preview: preview
-      });
-    }
-
-    // Allow selecting the same image again after removing it
-    input.value = '';
-  }
-
-  removeImage(index: number) {
-    URL.revokeObjectURL(this.images[index].preview);
-    this.images.splice(index, 1);
-  }
-
-  clearImages() {
-    this.images.forEach(image => {
-      URL.revokeObjectURL(image.preview);
-    });
-
-    this.images = [];
-  }
 
   previewImage(image: string) {
     this.selectedImagePreview = image;
@@ -524,14 +342,14 @@ export class RaiseTicketPage implements OnInit {
           text: this.lang == 'en' ? 'Camera' : 'கேமரா',
           icon: 'camera-outline',
           handler: () => {
-            this.captureMultipleFromCamera();
+            this.pickFromSource(CameraSource.Camera);
           },
         },
         {
           text: this.lang == 'en' ? 'Gallery' : 'கேலரி',
           icon: 'images-outline',
           handler: () => {
-            this.imageInput.nativeElement.click();
+            this.pickFromSource(CameraSource.Photos);
           },
         },
         {
@@ -542,6 +360,125 @@ export class RaiseTicketPage implements OnInit {
     });
 
     await actionSheet.present();
+  }
+
+  async pickFromSource(source: CameraSource) {
+    try {
+      const status = await Camera.checkPermissions();
+      const isCamera = source === CameraSource.Camera;
+
+      if ((isCamera && status.camera !== 'granted') || (!isCamera && status.photos !== 'granted')) {
+        const req = await Camera.requestPermissions({
+          permissions: isCamera ? ['camera'] : ['photos'],
+        });
+        if ((isCamera && req.camera !== 'granted') || (!isCamera && req.photos !== 'granted')) {
+          this.authService.showToast(
+            isCamera ? 'Please enable camera access' : 'Please enable gallery access'
+          );
+          return;
+        }
+      }
+
+      while (this.images.length < 3) {
+        const photo = await Camera.getPhoto({
+          quality: 50,
+          allowEditing: false,
+          source,
+          resultType: CameraResultType.DataUrl,
+        });
+
+        if (!photo?.dataUrl) {
+          break;
+        }
+
+        this.images = [...this.images, { preview: photo.dataUrl }];
+        this.cdr.detectChanges(); // Force immediate thumbnail render
+
+        if (this.images.length >= 3) {
+          this.authService.showToast('Maximum 3 images added');
+          break;
+        }
+
+        const addAnother = await this.askTakeAnotherPhoto(isCamera);
+        if (!addAnother) {
+          break;
+        }
+      }
+    } catch (err) {
+      console.log('Image selection stopped:', err);
+    }
+  }
+
+  private askTakeAnotherPhoto(isCamera: boolean): Promise<boolean> {
+    return new Promise(async (resolve) => {
+      const alert = await this.alertCtrl.create({
+        header: `Photo Added (${this.images.length}/3)`,
+        message: isCamera
+          ? 'Do you want to capture another photo?'
+          : 'Do you want to add another image from gallery?',
+        backdropDismiss: false,
+        buttons: [
+          { text: 'Done', role: 'cancel', handler: () => resolve(false) },
+          { text: isCamera ? 'Capture Next' : 'Add Another', handler: () => resolve(true) },
+        ],
+      });
+      await alert.present();
+    });
+  }
+
+
+  private dataUrlToFile(dataUrl: string, filename: string): File {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  }
+
+
+
+
+  async onImagesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) {
+      return;
+    }
+
+    const selectedFiles = Array.from(input.files);
+
+    for (const file of selectedFiles) {
+      if (this.images.length >= 3) {
+        this.authService.showToast('You can upload maximum 3 images');
+        break;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        this.authService.showToast('Please select image files only');
+        continue;
+      }
+
+      try {
+        const base64 = await this.fileToBase64(file);
+        this.images.push({ preview: base64 });
+      } catch (err) {
+        console.error('Error reading gallery image:', err);
+        this.authService.showToast('Failed to load selected image');
+      }
+    }
+
+    input.value = '';
+  }
+
+  removeImage(index: number) {
+    this.images.splice(index, 1);
+  }
+
+  clearImages() {
+    this.images = [];
   }
 
   async captureMultipleFromCamera() {
@@ -567,63 +504,121 @@ export class RaiseTicketPage implements OnInit {
           break;
         }
 
-        const file = this.dataUrlToFile(
-          photo.dataUrl,
-          `camera_${Date.now()}_${this.images.length + 1}.jpg`
-        );
-        const preview = URL.createObjectURL(file);
-        this.images.push({ file, preview });
+        // Use dataUrl directly — no File/Blob conversion needed
+        this.images = [...this.images, { preview: photo.dataUrl }];
+        this.cdr.detectChanges();
 
-        // Stop automatically once 3 images are captured
         if (this.images.length >= 3) {
           this.authService.showToast('Maximum 3 images captured');
           break;
         }
 
-        // Ask if user wants to capture the next photo right away
-        const takeAnother = await this.askTakeAnotherPhoto();
+        const takeAnother = await this.askTakeAnotherPhoto(true);
         if (!takeAnother) {
           break;
         }
       }
     } catch (err) {
-      // User pressed back/cancel inside camera
       console.log('Camera capture stopped:', err);
     }
   }
 
-  private askTakeAnotherPhoto(): Promise<boolean> {
-    return new Promise(async (resolve) => {
-      const alert = await this.alertCtrl.create({
-        header: `Photo Added (${this.images.length}/3)`,
-        message: 'Do you want to capture another photo?',
-        backdropDismiss: false,
-        buttons: [
-          {
-            text: 'Done',
-            role: 'cancel',
-            handler: () => resolve(false),
-          },
-          {
-            text: 'Capture Next',
-            handler: () => resolve(true),
-          },
-        ],
-      });
-      await alert.present();
-    });
-  }
-
-  private dataUrlToFile(dataUrl: string, filename: string): File {
-    const arr = dataUrl.split(',');
-    const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
+  async raiseTicket() {
+    if (this.images.length === 0) {
+      this.authService.showToast('Please attach at least 1 image');
+      return;
     }
-    return new File([u8arr], filename, { type: mime });
+
+    if (this.isTicketAlertOpen || this.isTicketSubmitting) {
+      return;
+    }
+
+    this.isTicketAlertOpen = true;
+
+    const alertEl = await this.alertCtrl.create({
+      cssClass: 'alert-custom',
+      message: 'Raise Ticket?',
+      backdropDismiss: false,
+      buttons: [
+        { text: 'No', role: 'cancel' },
+        {
+          text: 'Yes',
+          role: 'ok',
+          handler: () => {
+            if (this.isTicketSubmitting) {
+              return false;
+            }
+            this.isTicketSubmitting = true;
+            this.submitTicketRequest();
+            return true;
+          },
+        },
+      ],
+    });
+
+    alertEl.onDidDismiss().then(() => {
+      this.isTicketAlertOpen = false;
+    });
+
+    await alertEl.present();
   }
 
+  async submitTicketRequest() {
+    const loadingEl = await this.loadingCtrl.create({
+      keyboardClose: true,
+      spinner: 'dots',
+      cssClass: 'loading-backdrop',
+      mode: 'ios',
+    });
+
+    await loadingEl.present();
+
+    // Already Base64 — no async conversion that can hang!
+    const uploadedImages = this.images.map(image => image.preview);
+
+    const params: any = {
+      v_id: this.raiser_id,
+      station_code: this.stationCode,
+      district: this.district,
+      district_id: this.district_id,
+      firka_id: this.firka_id,
+      taluk: this.taluk,
+      village: '',
+      difficulty: this.difficultyFaced,
+      issue: this.issueDetail,
+      raiser_name: this.role == '1' ? this.raiserName : null,
+      resolver: this.resolvingEntity,
+      img: uploadedImages.join('|'),
+      payment_involved:
+        this.role == '1' && this.resolvingEntity == 'ven'
+          ? this.paymentInvolved
+          : 0,
+      extra_param: 'raise_cwt',
+    };
+
+    console.log('Calling post_admin with:', params);
+
+    this.api.post_admin(params)
+      .pipe(take(1))
+      .subscribe({
+        next: async (data: any) => {
+          await loadingEl.dismiss();
+          this.isTicketSubmitting = false;
+
+          if (data?.error != undefined) {
+            this.authService.showAlert('Oops!', data.error);
+          } else {
+            this.authService.showAlert(data?.title || 'Success', data?.msg || 'Ticket raised');
+            this.clearImages();
+            this.navCtrl.navigateBack('/ticket-system');
+          }
+        },
+        error: async (err) => {
+          console.log('ERROR!: ', err);
+          await loadingEl.dismiss();
+          this.isTicketSubmitting = false;
+          this.authService.showAlert('Failed!', 'Try again');
+        },
+      });
+  }
 }

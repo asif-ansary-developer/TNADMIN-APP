@@ -103,70 +103,42 @@
 
 
 
-    <!-- <ion-input label="{{ 'Attach Image' | translate}} (If
-          available)" class="ip-cursor" label-placement="stacked" fill="outline" class="attach-input" readonly
-      clickable mode="md">
-      <ion-button slot="start" size="small" fill="outline" style="width: 50px; margin-top: 20px" (click)="getPhoto()">
-        <ion-icon name="attach-outline" size="large"></ion-icon>
-      </ion-button>
-    </ion-input> -->
 
 
+    <!-- Attach images (Mandatory) -->
+    <div class="attach-wrapper" style="margin-top: 12px;">
+      <ion-label style="font-size: 13px; font-weight: 500; display: block; margin-bottom: 6px;">
+        {{ 'Attach Image' | translate }}
+        <span style="color: #eb445a; font-weight: bold;">*</span>
+        <span style="color: #888; font-size: 12px;"> (Min 1, Max 3)</span>
+      </ion-label>
 
-    <!-- Attach images -->
-    <!-- <ion-input label="{{ 'Attach Image' | translate }} (Max 3 images)" label-placement="stacked" fill="outline"
-      class="attach-input" readonly mode="md">
+      <ion-input label-placement="stacked" fill="outline" class="attach-input" readonly mode="md">
+        <ion-button slot="start" size="small" fill="outline" class="attach-btn" (click)="getPhoto()"
+          [disabled]="images.length >= 3">
+          <ion-icon name="attach-outline"></ion-icon>
+        </ion-button>
 
-      <ion-button slot="start" size="small" fill="outline" style="width: 50px; margin-top: 20px"
-        (click)="imageInput.click()" [disabled]="images.length >= 3">
+        <ion-text slot="end" color="medium" style="font-size: 13px;">
+          {{ images.length }}/3
+        </ion-text>
+      </ion-input>
 
-        <ion-icon name="attach-outline" size="large"></ion-icon>
-      </ion-button>
-
-      <ion-text slot="end" color="medium">
-        {{ images.length }}/3
+      <ion-text color="danger" *ngIf="images.length === 0"
+        style="font-size: 12px; display: block; margin-top: 4px; color: #eb445a;">
+        * Please attach at least 1 image
       </ion-text>
-    </ion-input>
-
-    
-    <input #imageInput type="file" accept="image/*" multiple hidden (change)="onImagesSelected($event)" /> -->
-
-
-
-    <!-- Attach images -->
-    <ion-input label="{{ 'Attach Image' | translate }} (Max 3 images)" label-placement="stacked" fill="outline"
-      class="attach-input" readonly mode="md">
-
-      <ion-button slot="start" size="small" fill="outline" style="width: 50px; margin-top: 20px" (click)="getPhoto()"
-        [disabled]="images.length >= 3">
-        <ion-icon name="attach-outline" size="large"></ion-icon>
-      </ion-button>
-
-      <ion-text slot="end" color="medium">
-        {{ images.length }}/3
-      </ion-text>
-    </ion-input>
-
-    <!-- Hidden multiple image picker (used by Gallery option) -->
-    <input #imageInput type="file" accept="image/*" multiple hidden (change)="onImagesSelected($event)" />
+    </div>
 
     <!-- Selected image thumbnails -->
     <ion-grid *ngIf="images.length > 0" class="selected-images-grid">
       <ion-row>
         <ion-col size="4" *ngFor="let image of images; let i = index">
-
           <div class="image-preview">
-
-            <!-- Click image to open preview -->
             <img [src]="image.preview" alt="Selected image" (click)="previewImage(image.preview)" />
-
-            <!-- Remove image -->
             <ion-button class="remove-image" fill="clear" size="small" (click)="removeImage(i)">
-
-              <ion-icon name="close-circle" color="danger">
-              </ion-icon>
+              <ion-icon name="close-circle" color="danger"></ion-icon>
             </ion-button>
-
           </div>
         </ion-col>
       </ion-row>
@@ -189,8 +161,8 @@
   <ion-grid>
     <ion-row class="ion-padding-top ion-padding-bottom ion-margin-bottom">
       <ion-col>
-        <ion-button Expand="block" (click)="raiseTicket()"
-          [disabled]="!stationCtrl.valid || !districtCtrl.valid || !talukCtrl.valid || !difficultyCtrl.valid || !detailCtrl.valid || !entityCtrl.valid || (role==1 && resolvingEntity=='ven'? !paymentCtrl.valid: false ) ||  (role==1 ? !raiserCtrl.valid: false)">
+        <ion-button expand="block" (click)="raiseTicket()"
+          [disabled]="!stationCtrl.valid || !districtCtrl.valid || !talukCtrl.valid || !difficultyCtrl.valid || !detailCtrl.valid || !entityCtrl.valid || (role==1 && resolvingEntity=='ven'? !paymentCtrl.valid: false ) || (role==1 ? !raiserCtrl.valid: false) || images.length === 0">
           {{"Raise Ticket" | translate}}
         </ion-button>
       </ion-col>
