@@ -321,9 +321,9 @@
           </div>
 
           <!-- Bottom Infinite Scroll Loader -->
-          <ion-infinite-scroll threshold="15%" [disabled]="!hasMoreSelectorOptions"
-            (ionInfinite)="loadMoreSelectorOptions($event)">
-            <ion-infinite-scroll-content loadingSpinner="crescent" loadingText="Loading more...">
+          <ion-infinite-scroll #infiniteScroll threshold="150px" [disabled]="isInfiniteScrollDisabled"
+            (ionInfinite)="loadMore($event)">
+            <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Loading more tickets...">
             </ion-infinite-scroll-content>
           </ion-infinite-scroll>
         </ion-content>

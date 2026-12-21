@@ -58,7 +58,7 @@ export class ViewStatusAdmin2Page implements OnInit {
   optionPopoverEvent: any = null;
 
 
-
+  isFetching = [false, false, false, false, false, false];
 
 
   loading_filter_options: boolean = false;
@@ -137,14 +137,37 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
+  // ngOnInit() {
+  //   this.actRoute.queryParams.subscribe((params) => {
+  //     this.tab = params['tab'];
+  //     this.tab2 = params['tab2'] ? params['tab2'] : null;
+
+  //     if (this.tab === 'others_admin' && this.tab2 === 'district') {
+  //       this.initDefaultDistrict();
+  //     }
+  //   });
+
+  //   _router = this.router.events.subscribe((event) => {
+  //     if (event instanceof NavigationEnd) {
+  //       if (
+  //         this.previousUrl == '/ticket-system/ticket-resolver-action' ||
+  //         this.previousUrl == '/ticket-system/ticket-raiser-action'
+  //       ) {
+  //         this.reload = false;
+  //       }
+  //       this.previousUrl = event.url;
+  //     }
+  //   });
+
+
+
+  // }
+
   ngOnInit() {
     this.actRoute.queryParams.subscribe((params) => {
       this.tab = params['tab'];
       this.tab2 = params['tab2'] ? params['tab2'] : null;
-
-      if (this.tab === 'others_admin' && this.tab2 === 'district') {
-        this.initDefaultDistrict();
-      }
+      // Removed initDefaultDistrict() here so ionViewDidEnter -> display() is the single loader
     });
 
     _router = this.router.events.subscribe((event) => {
@@ -158,12 +181,35 @@ export class ViewStatusAdmin2Page implements OnInit {
         this.previousUrl = event.url;
       }
     });
-
-
-
   }
 
+  display() {
+    this.loading_tickets = true;
+    this.loading_all_tickets = true;
+    this.loading_raised_tickets = true;
+    this.loading_unassigned_tickets = true;
+    this.loading_payment_tickets = true;
+    this.raised_tickets = [];
+    this.all_tickets = [];
+    this.tickets = [];
+    this.unassigned_tickets = [];
+    this.payment_tickets = [];
+    this.overall_tickets = [];
+    this.no_more_data = [false, false, false, false, false, false];
+    this.isFetching = [false, false, false, false, false, false];
+    this.current_page = [1, 1, 1, 1, 1, 1];
+    this.prefetching_pages = false;
+    this.resetFilters();
 
+    if (this.tab === 'others_admin' && this.tab2 === 'district') {
+      if (!this.districtId) {
+        this.districtId = '2';
+        this.districtName = 'Chennai';
+      }
+      this.loading_overall_tickets = true;
+    }
+    this.loadMore(null);
+  }
 
 
   initDefaultDistrict() {
@@ -199,32 +245,32 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (this.reload) this.display();
   }
 
-  display() {
-    this.loading_tickets = true;
-    this.loading_all_tickets = true;
-    this.loading_raised_tickets = true;
-    this.loading_unassigned_tickets = true;
-    this.loading_payment_tickets = true;
-    this.raised_tickets = [];
-    this.all_tickets = [];
-    this.tickets = [];
-    this.unassigned_tickets = [];
-    this.payment_tickets = [];
-    this.no_more_data = [false, false, false, false, false, false];
-    this.current_page = [1, 1, 1, 1, 1, 1];
-    this.prefetching_pages = false;
-    this.resetFilters();
+  // display() {
+  //   this.loading_tickets = true;
+  //   this.loading_all_tickets = true;
+  //   this.loading_raised_tickets = true;
+  //   this.loading_unassigned_tickets = true;
+  //   this.loading_payment_tickets = true;
+  //   this.raised_tickets = [];
+  //   this.all_tickets = [];
+  //   this.tickets = [];
+  //   this.unassigned_tickets = [];
+  //   this.payment_tickets = [];
+  //   this.no_more_data = [false, false, false, false, false, false];
+  //   this.current_page = [1, 1, 1, 1, 1, 1];
+  //   this.prefetching_pages = false;
+  //   this.resetFilters();
 
 
-    if (this.tab === 'others_admin' && this.tab2 === 'district') {
-      if (!this.districtId) {
-        this.districtId = '2';
-        this.districtName = 'Chennai';
-      }
-      this.loading_overall_tickets = true;
-    }
-    this.loadMore(null);
-  }
+  //   if (this.tab === 'others_admin' && this.tab2 === 'district') {
+  //     if (!this.districtId) {
+  //       this.districtId = '2';
+  //       this.districtName = 'Chennai';
+  //     }
+  //     this.loading_overall_tickets = true;
+  //   }
+  //   this.loadMore(null);
+  // }
 
   doRefresh(event) {
     this.display();
@@ -235,31 +281,28 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  getRaisedTickets(event) {
+  getRaisedTickets(event: any) {
     if (this.no_more_data[0]) {
       this.clearEvent(event);
       return;
     }
+    if (this.isFetching[0]) {
+      return; // Let the active request finish and call event.target.complete()
+    }
 
+    this.isFetching[0] = true;
     if (this.current_page[0] === 1) {
       this.loading_raised_tickets = true;
     }
 
-    if (this.raisedSearchSub) {
-      this.raisedSearchSub.unsubscribe();
-    }
-
     const requestId = this.raisedSearchRequestId;
-
-    let params: any = {
+    const params: any = {
       v_id: this.username,
       page: this.current_page[0],
     };
-
     if (this.role == '1') {
       params.type = '0';
     }
-
     const keyword = this.formatSearchParam(this.raisedSearchTerm);
     if (keyword) {
       params.search = keyword;
@@ -267,8 +310,9 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     this.raisedSearchSub = this.api
       .get_cw_tickets_by_raiser_id(params)
-      .subscribe(
-        (data: any) => {
+      .subscribe({
+        next: (data: any) => {
+          this.isFetching[0] = false;
           if (requestId !== this.raisedSearchRequestId) {
             this.clearEvent(event);
             return;
@@ -276,67 +320,72 @@ export class ViewStatusAdmin2Page implements OnInit {
 
           if (!Array.isArray(data) || data.length === 0) {
             this.no_more_data[0] = true;
-            this.current_page[0] = 0;
             this.loading_raised_tickets = false;
             this.clearEvent(event);
             return;
           }
 
           this.raised_tickets = this.raised_tickets.concat(data);
-          this.loading_raised_tickets = false;
           this.current_page[0]++;
+          this.loading_raised_tickets = false;
           this.clearEvent(event);
 
-          if (this.current_page[0] === 2 && keyword) {
-            this.prefetchRemainingPagesInBackground();
-          }
-
-
+          // If a filter is active and screen has too few visible matches, auto-load next page
+          this.autoLoadIfFilterNeedsMore(event, this.raised_tickets, 0);
         },
-        (error) => {
+        error: (err) => {
+          this.isFetching[0] = false;
           if (requestId === this.raisedSearchRequestId) {
             this.loading_raised_tickets = false;
           }
-          console.error('Raised ticket search error:', error);
+          console.error('Raised ticket error:', err);
           this.clearEvent(event);
-        }
-      );
+        },
+      });
   }
 
-  filterRaisedTickets(ev: any) {
-    this.raisedSearchTerm = ev.detail.value || '';
+  private autoLoadIfFilterNeedsMore(event: any, rawList: any[], pageIndex: number) {
+    if (!this.hasActiveFilters || this.no_more_data[pageIndex]) return;
 
+    const visibleCount = this.getProcessedTickets(rawList).length;
+    if (visibleCount < 5) {
+      // Load next page automatically until at least 5 filtered tickets are visible
+      // or no_more_data becomes true
+      this.loadMore(null);
+    }
+  }
+  filterRaisedTickets(ev: any) {
+    if (this.raisedSearchSub) {
+      this.raisedSearchSub.unsubscribe();
+    }
+    this.raisedSearchTerm = ev.detail.value || '';
     this.raisedSearchRequestId++;
     this.current_page[0] = 1;
     this.no_more_data[0] = false;
+    this.isFetching[0] = false;
     this.raised_tickets = [];
     this.loading_raised_tickets = true;
 
     this.getRaisedTickets(null);
   }
 
-
-  getTickets(event) {
+  getTickets(event: any) {
     if (this.no_more_data[1]) {
       this.clearEvent(event);
       return;
     }
+    if (this.isFetching[1]) {
+      return;
+    }
 
+    this.isFetching[1] = true;
     if (this.current_page[1] === 1) {
       this.loading_tickets = true;
     }
 
-    if (this.assignedSearchSub) {
-      this.assignedSearchSub.unsubscribe();
-    }
-
     const requestId = this.assignedSearchRequestId;
 
-    let params: {
-      r_id: any;
-      page: number;
-      search?: string;
-    } = {
+    const params: { r_id: any; page: number; search?: string } = {
       r_id: this.username,
       page: this.current_page[1],
     };
@@ -348,8 +397,9 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     this.assignedSearchSub = this.api
       .get_cw_tickets_by_resolver_id(params)
-      .subscribe(
-        (data: any) => {
+      .subscribe({
+        next: (data: any) => {
+          this.isFetching[1] = false;
           if (requestId !== this.assignedSearchRequestId) {
             this.clearEvent(event);
             return;
@@ -357,38 +407,45 @@ export class ViewStatusAdmin2Page implements OnInit {
 
           if (!Array.isArray(data) || data.length === 0) {
             this.no_more_data[1] = true;
-            this.current_page[1] = 0;
             this.loading_tickets = false;
             this.clearEvent(event);
             return;
           }
 
           this.tickets = this.tickets.concat(data);
-          this.loading_tickets = false;
           this.current_page[1]++;
+          this.loading_tickets = false;
           this.clearEvent(event);
+
+          this.autoLoadIfFilterNeedsMore(event, this.tickets, 1);
         },
-        (error) => {
+        error: (error) => {
+          this.isFetching[1] = false;
           if (requestId === this.assignedSearchRequestId) {
             this.loading_tickets = false;
           }
           console.error('Assigned ticket search error:', error);
           this.clearEvent(event);
-        }
-      );
+        },
+      });
   }
 
   filterAssignedTickets(ev: any) {
+    if (this.assignedSearchSub) {
+      this.assignedSearchSub.unsubscribe();
+    }
     this.assignedSearchTerm = ev.detail.value || '';
-
     this.assignedSearchRequestId++;
     this.current_page[1] = 1;
     this.no_more_data[1] = false;
+    this.isFetching[1] = false;
     this.tickets = [];
     this.loading_tickets = true;
 
     this.getTickets(null);
   }
+
+
 
 
 
@@ -422,27 +479,23 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  getunassignedTickets(event) {
+  getunassignedTickets(event: any) {
     if (this.no_more_data[2]) {
       this.clearEvent(event);
       return;
     }
+    if (this.isFetching[2]) {
+      return;
+    }
 
+    this.isFetching[2] = true;
     if (this.current_page[2] === 1) {
       this.loading_unassigned_tickets = true;
     }
 
-    if (this.unassignedSearchSub) {
-      this.unassignedSearchSub.unsubscribe();
-    }
-
     const requestId = this.unassignedSearchRequestId;
 
-    let params: {
-      role: string;
-      page: number;
-      search?: string;
-    } = {
+    const params: { role: string; page: number; search?: string } = {
       role: this.role + '_unassigned',
       page: this.current_page[2],
     };
@@ -454,8 +507,9 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     this.unassignedSearchSub = this.api
       .get_cw_tickets_by_admin_role(params)
-      .subscribe(
-        (data: any) => {
+      .subscribe({
+        next: (data: any) => {
+          this.isFetching[2] = false;
           if (requestId !== this.unassignedSearchRequestId) {
             this.clearEvent(event);
             return;
@@ -463,33 +517,38 @@ export class ViewStatusAdmin2Page implements OnInit {
 
           if (!Array.isArray(data) || data.length === 0) {
             this.no_more_data[2] = true;
-            this.current_page[2] = 0;
             this.loading_unassigned_tickets = false;
             this.clearEvent(event);
             return;
           }
 
           this.unassigned_tickets = this.unassigned_tickets.concat(data);
-          this.loading_unassigned_tickets = false;
           this.current_page[2]++;
+          this.loading_unassigned_tickets = false;
           this.clearEvent(event);
+
+          this.autoLoadIfFilterNeedsMore(event, this.unassigned_tickets, 2);
         },
-        (error) => {
+        error: (error) => {
+          this.isFetching[2] = false;
           if (requestId === this.unassignedSearchRequestId) {
             this.loading_unassigned_tickets = false;
           }
           console.error('Unassigned ticket search error:', error);
           this.clearEvent(event);
-        }
-      );
+        },
+      });
   }
 
   filterUnassignedTickets(ev: any) {
+    if (this.unassignedSearchSub) {
+      this.unassignedSearchSub.unsubscribe();
+    }
     this.unassignedSearchTerm = ev.detail.value || '';
-
     this.unassignedSearchRequestId++;
     this.current_page[2] = 1;
     this.no_more_data[2] = false;
+    this.isFetching[2] = false;
     this.unassigned_tickets = [];
     this.loading_unassigned_tickets = true;
 
@@ -498,30 +557,32 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  getOverallTickets(event, dis_id) {
+  getOverallTickets(event: any, dis_id: any) {
     if (this.no_more_data[4]) {
       this.clearEvent(event);
       return;
     }
+    if (this.isFetching[4]) {
+      return;
+    }
 
+    this.isFetching[4] = true;
     const requestId = this.districtSearchRequestId;
 
-    let params: any = {
+    const params: any = {
       d_id: dis_id,
       page: this.current_page[4],
     };
 
-    // Attach Station filter if selected
     if (this.selectedDistrictStation && this.selectedDistrictStation !== 'all') {
       params.station_code = this.selectedDistrictStation;
     }
 
-    // Attach Search term (send t_id for numeric/CWT queries, or search for general text)
     const keyword = (this.searchTerm || '').trim();
     if (keyword) {
       if (/^cwt/i.test(keyword) || /^\d+$/.test(keyword)) {
         const numericPart = keyword.replace(/^cwt/i, '');
-        params.t_id = 'CWT' + numericPart; // Change to 'CW-' if your DB uses CW- prefix
+        params.t_id = 'CWT' + numericPart;
       } else {
         params.search = keyword;
       }
@@ -534,6 +595,7 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     req$.subscribe({
       next: (data: any) => {
+        this.isFetching[4] = false;
         if (requestId !== this.districtSearchRequestId) {
           this.clearEvent(event);
           return;
@@ -541,18 +603,27 @@ export class ViewStatusAdmin2Page implements OnInit {
 
         if (!Array.isArray(data) || data.length === 0) {
           this.no_more_data[4] = true;
-          this.current_page[4] = 0;
           this.loading_overall_tickets = false;
           this.clearEvent(event);
           return;
         }
 
         this.overall_tickets = this.overall_tickets.concat(data);
-        this.loading_overall_tickets = false;
         this.current_page[4]++;
+        this.loading_overall_tickets = false;
         this.clearEvent(event);
+
+        // If district filters are active and fewer than 5 rows match, fetch next page
+        if (
+          this.hasDistrictTabFilters &&
+          !this.no_more_data[4] &&
+          this.getFilteredDistrictTickets().length < 5
+        ) {
+          this.loadMore(null);
+        }
       },
       error: () => {
+        this.isFetching[4] = false;
         if (requestId === this.districtSearchRequestId) {
           this.no_more_data[4] = true;
           this.loading_overall_tickets = false;
@@ -589,23 +660,23 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  getPaymentTickets(event) {
+  getPaymentTickets(event: any) {
     if (this.no_more_data[5]) {
       this.clearEvent(event);
       return;
     }
+    if (this.isFetching[5]) {
+      return;
+    }
 
+    this.isFetching[5] = true;
     if (this.current_page[5] === 1) {
       this.loading_payment_tickets = true;
     }
 
-    if (this.paymentSearchSub) {
-      this.paymentSearchSub.unsubscribe();
-    }
-
     const requestId = this.paymentSearchRequestId;
 
-    let params: any = {
+    const params: any = {
       page: this.current_page[5],
       r_id: this.username,
     };
@@ -617,8 +688,9 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     this.paymentSearchSub = this.api
       .get_payment_involved_tickets_by_raiser_id(params)
-      .subscribe(
-        (data: any) => {
+      .subscribe({
+        next: (data: any) => {
+          this.isFetching[5] = false;
           if (requestId !== this.paymentSearchRequestId) {
             this.clearEvent(event);
             return;
@@ -626,25 +698,42 @@ export class ViewStatusAdmin2Page implements OnInit {
 
           if (!Array.isArray(data) || data.length === 0) {
             this.no_more_data[5] = true;
-            this.current_page[5] = 0;
             this.loading_payment_tickets = false;
             this.clearEvent(event);
             return;
           }
 
           this.payment_tickets = this.payment_tickets.concat(data);
-          this.loading_payment_tickets = false;
           this.current_page[5]++;
+          this.loading_payment_tickets = false;
           this.clearEvent(event);
+
+          this.autoLoadIfFilterNeedsMore(event, this.payment_tickets, 5);
         },
-        (error) => {
+        error: (error) => {
+          this.isFetching[5] = false;
           if (requestId === this.paymentSearchRequestId) {
             this.loading_payment_tickets = false;
           }
           console.error('Payment ticket search error:', error);
           this.clearEvent(event);
-        }
-      );
+        },
+      });
+  }
+
+  filterPaymentTickets(ev: any) {
+    if (this.paymentSearchSub) {
+      this.paymentSearchSub.unsubscribe();
+    }
+    this.paymentSearchTerm = ev.detail.value || '';
+    this.paymentSearchRequestId++;
+    this.current_page[5] = 1;
+    this.no_more_data[5] = false;
+    this.isFetching[5] = false;
+    this.payment_tickets = [];
+    this.loading_payment_tickets = true;
+
+    this.getPaymentTickets(null);
   }
 
   tab2Handler(e) {
@@ -653,10 +742,17 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
   }
 
-  clearEvent(event) {
-    if (event) event.target.complete();
-  }
+  // clearEvent(event) {
+  //   if (event) event.target.complete();
+  // }
 
+
+  clearEvent(event: any) {
+    this.cdr.detectChanges();
+    if (event && event.target) {
+      event.target.complete();
+    }
+  }
   findLastThread(threads) {
     if (threads) {
       const filteredThreads = threads.filter((thread) =>
@@ -741,17 +837,7 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  filterPaymentTickets(ev: any) {
-    this.paymentSearchTerm = ev.detail.value || '';
 
-    this.paymentSearchRequestId++;
-    this.current_page[5] = 1;
-    this.no_more_data[5] = false;
-    this.payment_tickets = [];
-    this.loading_payment_tickets = true;
-
-    this.getPaymentTickets(null);
-  }
 
   ngOnDestroy() {
 
@@ -1481,11 +1567,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     return parsed.isValid() ? parsed.format('YYYY-MM-DD') : null;
   }
   get isInfiniteScrollDisabled(): boolean {
-    const hasMainDateFilter = !!this.selectedFromDate || !!this.selectedToDate;
-    if (hasMainDateFilter) {
-      return true;
-    }
-
     switch (this.tab) {
       case 'raised_tickets':
         return this.no_more_data[0] || this.loading_raised_tickets;
@@ -1499,8 +1580,7 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.no_more_data[5] || this.loading_payment_tickets;
       case 'others_admin':
         if (this.tab2 === 'district') {
-          const hasDistrictDateFilter = !!this.districtDateFrom || !!this.districtDateTo;
-          return hasDistrictDateFilter || this.no_more_data[4] || this.loading_overall_tickets;
+          return this.no_more_data[4] || this.loading_overall_tickets;
         }
         return this.no_more_data[3] || this.loading_hq_tickets;
       default:
@@ -1508,13 +1588,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     }
   }
 
-  loadMore(event) {
-    const hasMainDateFilter = !!this.selectedFromDate || !!this.selectedToDate;
-    if (hasMainDateFilter) {
-      this.clearEvent(event);
-      return;
-    }
-
+  loadMore(event: any) {
     switch (this.tab) {
       case 'raised_tickets':
         this.getRaisedTickets(event);
@@ -1532,9 +1606,8 @@ export class ViewStatusAdmin2Page implements OnInit {
         this.getPaymentTickets(event);
         return;
       case 'others_admin':
-        if (this.tab2 == 'district') {
-          const hasDistrictDateFilter = !!this.districtDateFrom || !!this.districtDateTo;
-          if (this.districtId && !hasDistrictDateFilter) {
+        if (this.tab2 === 'district') {
+          if (this.districtId) {
             this.getOverallTickets(event, this.districtId);
           } else {
             this.clearEvent(event);
