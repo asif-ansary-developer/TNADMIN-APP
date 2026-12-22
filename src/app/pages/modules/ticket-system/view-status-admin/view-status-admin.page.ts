@@ -29,7 +29,11 @@ export class ViewStatusAdminPage implements OnInit {
   previousUrl;
   reload = true;
 
-  current_page = [1, 1, 1];
+  isFetching = [false, false, false, false];
+  all_tickets_raw: any[] = [];
+  displayLimit = 10; // Show 10 tickets first
+  current_page = [1, 1, 1, 1];
+
   _moment;
   refreshSubscription;
   constructor(
@@ -113,16 +117,17 @@ export class ViewStatusAdminPage implements OnInit {
     this.loading_raised_tickets = true;
     this.loading_unassigned_tickets = true;
     this.raised_tickets = [];
+    this.raised_tickets = [];
     this.all_tickets = [];
+    this.all_tickets_raw = [];
     this.tickets = [];
     this.unassigned_tickets = [];
-    this.no_more_data = [];
 
-    // this.getRaisedTickets(null);
-    // if (this.role == '1') this.getunassignedTickets(null);
-    // this.getTickets(null);
-    // if (this.role != 1) this.getAllTickets(null);
-    // else this.getAdminAllTickets(null);
+    this.displayLimit = 10;
+    this.no_more_data = [false, false, false, false];
+    this.isFetching = [false, false, false, false];
+    this.current_page = [1, 1, 1, 1];
+
     this.loadMore(null);
   }
 
@@ -168,31 +173,31 @@ export class ViewStatusAdminPage implements OnInit {
     });
   }
 
-  getAllTickets(event) {
-    if (this.no_more_data[2]) {
-      this.clearEvent(event);
-      return;
-    }
-    let params = {
-      r_id: this.username,
-      page: this.current_page[2],
-    };
+  // getAllTickets(event) {
+  //   if (this.no_more_data[2]) {
+  //     this.clearEvent(event);
+  //     return;
+  //   }
+  //   let params = {
+  //     r_id: this.username,
+  //     page: this.current_page[2],
+  //   };
 
-    this.api
-      .get_all_cw_tickets_by_resolver_id(params)
-      .subscribe((data: any) => {
-        if (data.length === 0 && !this.all_tickets) {
-          this.no_more_data[2] = true;
-          this.clearEvent(event);
-          return;
-        }
-        this.all_tickets = this.all_tickets.concat(data);
-        this.loading_all_tickets = false;
-        console.log('all tickets are..', this.all_tickets);
-        this.current_page[2]++;
-        this.clearEvent(event);
-      });
-  }
+  //   this.api
+  //     .get_all_cw_tickets_by_resolver_id(params)
+  //     .subscribe((data: any) => {
+  //       if (data.length === 0 && !this.all_tickets) {
+  //         this.no_more_data[2] = true;
+  //         this.clearEvent(event);
+  //         return;
+  //       }
+  //       this.all_tickets = this.all_tickets.concat(data);
+  //       this.loading_all_tickets = false;
+  //       console.log('all tickets are..', this.all_tickets);
+  //       this.current_page[2]++;
+  //       this.clearEvent(event);
+  //     });
+  // }
 
   getAdminAllTickets(event) {
     if (this.no_more_data[2]) {
@@ -282,15 +287,13 @@ export class ViewStatusAdminPage implements OnInit {
         this.getunassignedTickets(event);
         return;
       case 'others':
-        if (this.role != 1) this.getAllTickets(event);
+        if (this.role != 1) this.getAllDistrictTickets(event);
         else this.getAdminAllTickets(event);
         return;
     }
   }
 
-  clearEvent(event) {
-    if (event) event.target.complete();
-  }
+
 
   findLastThread(threads) {
     if (threads) {
@@ -302,5 +305,137 @@ export class ViewStatusAdminPage implements OnInit {
       }
     }
     return null;
+  }
+
+
+  trackByTicketId(index: number, ticket: any) {
+    return ticket?.t_id || index;
+  }
+
+  getAllDistrictTickets(event: any) {
+    if (this.no_more_data[2] || this.isFetching[2]) {
+      this.clearEvent(event);
+      return;
+    }
+
+    this.isFetching[2] = true;
+    const params = {
+      d_id: localStorage.getItem('district_id'),
+      page: this.current_page[2],
+    };
+
+    this.api.get_cw_tickets_districtwise(params).subscribe({
+      next: (data: any) => {
+        this.isFetching[2] = false;
+        if (!Array.isArray(data) || data.length === 0) {
+          this.no_more_data[2] = true;
+          this.loading_all_tickets = false;
+          this.clearEvent(event);
+          return;
+        }
+
+        this.all_tickets = this.all_tickets.concat(data);
+        this.loading_all_tickets = false;
+        this.current_page[2]++;
+        this.clearEvent(event);
+      },
+      error: (err) => {
+        this.isFetching[2] = false;
+        this.loading_all_tickets = false;
+        console.error('Error loading district tickets:', err);
+        this.clearEvent(event);
+      },
+    });
+  }
+  get isInfiniteScrollDisabled(): boolean {
+    switch (this.tab) {
+      case 'my':
+        return !!this.no_more_data[0] || this.loading_raised_tickets;
+      case 'assigned':
+        return !!this.no_more_data[1] || this.loading_tickets;
+      case 'others':
+        return (
+          (!!this.no_more_data[2] && this.all_tickets.length >= this.all_tickets_raw.length) ||
+          this.loading_all_tickets
+        );
+      case 'unassigned':
+        return !!this.no_more_data[3] || this.loading_unassigned_tickets;
+      default:
+        return true;
+    }
+  }
+
+  clearEvent(event: any) {
+    this.cdr.detectChanges();
+    if (event && event.target) {
+      event.target.complete();
+    }
+  }
+
+
+  private isTicketClosed(ticket: any): boolean {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+    return (
+      Number(lastThread?.status) === 100 ||
+      Number(ticket?.ticket_status) === 100 ||
+      String(ticket?.tickets_valid_status || '').toLowerCase() === 'closed'
+    );
+  }
+
+  private getTicketRaisedTime(ticket: any): number {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const raisedThread =
+      threads.find((th: any) => Number(th?.status) === 0) || threads[0];
+
+    if (raisedThread?.date) {
+      const datePart = String(raisedThread.date).trim();
+      const rawTime = raisedThread.time ? String(raisedThread.time).trim() : '00:00:00';
+      const timePart = /^\d:\d{2}/.test(rawTime) ? '0' + rawTime : rawTime;
+      const parsed = new Date(`${datePart}T${timePart}`).getTime();
+      if (!isNaN(parsed)) return parsed;
+    }
+
+    return ticket?.timestamp
+      ? new Date(String(ticket.timestamp).replace(' ', 'T')).getTime()
+      : 0;
+  }
+
+  getElapsedHours(ticket: any): number {
+    const openedTime = this.getTicketRaisedTime(ticket);
+    if (!openedTime) return 0;
+    const diffMs = Date.now() - openedTime;
+    return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
+  }
+
+  getElapsedLabel(ticket: any): string {
+    if (this.isTicketClosed(ticket)) return 'Closed';
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours < 1) return 'Just now';
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
+  }
+
+  // Background + border + capsule colour class
+  getTicketAgeClass(ticket: any): string {
+    if (this.isTicketClosed(ticket)) return 'age-closed';
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours > 72) return 'age-critical'; // > 3 days -> Expired (Red)
+    if (hours > 24) return 'age-warning';  // > 24h & <= 72h -> Pending (Amber)
+    return 'age-fresh';                    // <= 24h -> New (Green)
+  }
+
+  // Capsule label
+  getTicketLifecycleLabel(ticket: any): string {
+    if (this.isTicketClosed(ticket)) return 'Closed';
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours > 72) return 'Expired';
+    if (hours > 24) return 'Pending';
+    return 'New';
   }
 }

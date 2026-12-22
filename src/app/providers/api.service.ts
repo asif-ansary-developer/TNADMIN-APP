@@ -1949,4 +1949,23 @@ export class ApiService {
       `https://tnsmart.tnsdma.rimes.int/api/shared/daily_report/heatwaveReportsPdf/${ddmmyyyy}/`
     );
   }
+
+
+  // tahsildar side api 
+
+  // GET: Lists complaints (Optional: d_id, page, type, search)
+  get_DM_arg_complaintsRaised(params: any) {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/arg_complaints_get',
+      { params }
+    );
+  }
+
+  // GET: Searches complaints by search or q (Optional: d_id, page, type)
+  search_DM_arg_complaintsRaised(params: any) {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/arg_complaints_search_get',
+      { params }
+    );
+  }
 }

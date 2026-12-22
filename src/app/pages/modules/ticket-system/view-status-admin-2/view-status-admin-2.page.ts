@@ -41,7 +41,7 @@ export class ViewStatusAdmin2Page implements OnInit {
   loading_hq_tickets = true;
   loading_overall_tickets = false;
   loading_payment_tickets = false;
-  no_more_data = [false, false, false, false, false, false];
+
   tab = 'assigned_tickets';
   tab2 = 'HQ';
   prefetching_pages: boolean = false;
@@ -55,10 +55,20 @@ export class ViewStatusAdmin2Page implements OnInit {
   loadingMoreOptions: boolean = false;
 
 
+  public dm_raised_tickets: any = [];
+  loading_dm_raised_tickets = true;
+  no_more_data = [false, false, false, false, false, false, false];
+  isFetching = [false, false, false, false, false, false, false];
+  current_page = [1, 1, 1, 1, 1, 1, 1];
+
+  dmRaisedSearchTerm: string = '';
+  dmRaisedSearchRequestId = 0;
+  dmRaisedSearchSub: Subscription;
+
   optionPopoverEvent: any = null;
 
 
-  isFetching = [false, false, false, false, false, false];
+
 
 
   loading_filter_options: boolean = false;
@@ -72,7 +82,7 @@ export class ViewStatusAdmin2Page implements OnInit {
   todayIso: string = moment().format('YYYY-MM-DD');
   filtering_district_tickets: boolean = false;
 
-  current_page = [1, 1, 1, 1, 1];
+
 
   paymentSearchTerm: string = '';
   paymentSearchRequestId = 0;
@@ -195,10 +205,13 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.unassigned_tickets = [];
     this.payment_tickets = [];
     this.overall_tickets = [];
-    this.no_more_data = [false, false, false, false, false, false];
-    this.isFetching = [false, false, false, false, false, false];
-    this.current_page = [1, 1, 1, 1, 1, 1];
     this.prefetching_pages = false;
+
+    this.loading_dm_raised_tickets = true;
+    this.dm_raised_tickets = [];
+    this.no_more_data = [false, false, false, false, false, false, false];
+    this.isFetching = [false, false, false, false, false, false, false];
+    this.current_page = [1, 1, 1, 1, 1, 1, 1];
     this.resetFilters();
 
     if (this.tab === 'others_admin' && this.tab2 === 'district') {
@@ -839,30 +852,6 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  ngOnDestroy() {
-
-
-    _router.unsubscribe();
-
-    if (this.refreshSubscription) {
-      this.refreshSubscription.unsubscribe();
-    }
-    if (this.paymentSearchSub) {
-      this.paymentSearchSub.unsubscribe();
-    }
-    if (this.assignedSearchSub) {
-      this.assignedSearchSub.unsubscribe();
-    }
-
-
-
-    if (_router) _router.unsubscribe();
-    if (this.refreshSubscription) this.refreshSubscription.unsubscribe();
-    if (this.paymentSearchSub) this.paymentSearchSub.unsubscribe();
-    if (this.assignedSearchSub) this.assignedSearchSub.unsubscribe();
-    if (this.unassignedSearchSub) this.unassignedSearchSub.unsubscribe();
-    if (this.raisedSearchSub) this.raisedSearchSub.unsubscribe();
-  }
 
 
   onTabSearch(ev: any) {
@@ -874,6 +863,8 @@ export class ViewStatusAdmin2Page implements OnInit {
       this.filterUnassignedTickets(ev);
     } else if (this.tab === 'raised_tickets') {
       this.filterRaisedTickets(ev);
+    } else if (this.tab === 'raised_dm_tickets') {
+      this.filter_DM_RaisedTickets(ev);
     }
   }
 
@@ -886,6 +877,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (this.tab === 'assigned_tickets') return this.assignedSearchTerm;
     if (this.tab === 'unassigned_tickets') return this.unassignedSearchTerm;
     if (this.tab === 'raised_tickets') return this.raisedSearchTerm;
+    if (this.tab === 'raised_dm_tickets') return this.dmRaisedSearchTerm;
     return '';
   }
 
@@ -902,6 +894,8 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.unassigned_tickets;
       case 'vendor_payment_tickets':
         return this.payment_tickets;
+      case 'raised_dm_tickets':
+        return this.dm_raised_tickets;
       default:
         return [];
     }
@@ -1578,11 +1572,14 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.no_more_data[2] || this.loading_all_tickets;
       case 'vendor_payment_tickets':
         return this.no_more_data[5] || this.loading_payment_tickets;
+      case 'raised_dm_tickets':
+        return this.no_more_data[6] || this.loading_dm_raised_tickets;
       case 'others_admin':
         if (this.tab2 === 'district') {
           return this.no_more_data[4] || this.loading_overall_tickets;
         }
         return this.no_more_data[3] || this.loading_hq_tickets;
+
       default:
         return true;
     }
@@ -1604,6 +1601,9 @@ export class ViewStatusAdmin2Page implements OnInit {
         return;
       case 'vendor_payment_tickets':
         this.getPaymentTickets(event);
+        return;
+      case 'raised_dm_tickets':
+        this.getRaised_DM_Tickets(event);
         return;
       case 'others_admin':
         if (this.tab2 === 'district') {
@@ -1890,6 +1890,122 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (hours >= 72) return 'Expired';
     if (hours >= 24) return 'Ongoing';
     return 'New';
+  }
+
+
+
+  getRaised_DM_Tickets(event: any) {
+    if (this.no_more_data[6]) {
+      this.clearEvent(event);
+      return;
+    }
+    if (this.isFetching[6]) {
+      return;
+    }
+
+    this.isFetching[6] = true;
+    if (this.current_page[6] === 1) {
+      this.loading_dm_raised_tickets = true;
+    }
+
+    const requestId = this.dmRaisedSearchRequestId;
+    const keyword = this.formatSearchParam(this.dmRaisedSearchTerm);
+
+    const params: any = {
+      page: this.current_page[6],
+    };
+
+    const storedDistrictId = localStorage.getItem('district_id') || this.districtId;
+    if (storedDistrictId) {
+      params.d_id = storedDistrictId;
+    }
+
+    if (this.role == '1') {
+      params.type = '0';
+    }
+
+    let req$;
+    if (keyword) {
+      params.search = keyword;
+      req$ = this.api.search_DM_arg_complaintsRaised(params);
+    } else {
+      req$ = this.api.get_DM_arg_complaintsRaised(params);
+    }
+
+    this.dmRaisedSearchSub = req$.subscribe({
+      next: (res: any) => {
+        this.isFetching[6] = false;
+        if (requestId !== this.dmRaisedSearchRequestId) {
+          this.clearEvent(event);
+          return;
+        }
+
+        const data = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+
+        if (data.length === 0) {
+          this.no_more_data[6] = true;
+          this.loading_dm_raised_tickets = false;
+          this.clearEvent(event);
+          return;
+        }
+
+        this.dm_raised_tickets = this.dm_raised_tickets.concat(data);
+        this.current_page[6]++;
+        this.loading_dm_raised_tickets = false;
+        this.clearEvent(event);
+
+        this.autoLoadIfFilterNeedsMore(event, this.dm_raised_tickets, 6);
+      },
+      error: (err) => {
+        this.isFetching[6] = false;
+        if (requestId === this.dmRaisedSearchRequestId) {
+          this.loading_dm_raised_tickets = false;
+        }
+        console.error('ARG complaints fetch error:', err);
+        this.clearEvent(event);
+      },
+    });
+  }
+
+  filter_DM_RaisedTickets(ev: any) {
+    if (this.dmRaisedSearchSub) {
+      this.dmRaisedSearchSub.unsubscribe();
+    }
+    this.dmRaisedSearchTerm = ev.detail.value || '';
+    this.dmRaisedSearchRequestId++;
+    this.current_page[6] = 1;
+    this.no_more_data[6] = false;
+    this.isFetching[6] = false;
+    this.dm_raised_tickets = [];
+    this.loading_dm_raised_tickets = true;
+
+    this.getRaised_DM_Tickets(null);
+  }
+
+  ngOnDestroy() {
+
+
+    _router.unsubscribe();
+
+    if (this.refreshSubscription) {
+      this.refreshSubscription.unsubscribe();
+    }
+    if (this.paymentSearchSub) {
+      this.paymentSearchSub.unsubscribe();
+    }
+    if (this.assignedSearchSub) {
+      this.assignedSearchSub.unsubscribe();
+    }
+
+
+
+    if (_router) _router.unsubscribe();
+    if (this.refreshSubscription) this.refreshSubscription.unsubscribe();
+    if (this.paymentSearchSub) this.paymentSearchSub.unsubscribe();
+    if (this.assignedSearchSub) this.assignedSearchSub.unsubscribe();
+    if (this.unassignedSearchSub) this.unassignedSearchSub.unsubscribe();
+    if (this.raisedSearchSub) this.raisedSearchSub.unsubscribe();
+    if (this.dmRaisedSearchSub) this.dmRaisedSearchSub.unsubscribe();
   }
 
 }
