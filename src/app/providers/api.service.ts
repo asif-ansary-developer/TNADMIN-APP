@@ -1968,4 +1968,9 @@ export class ApiService {
       { params }
     );
   }
+  get_arg_complaints_DM_Raised_count() {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/arg_complaints_unread_count_get'
+    );
+  }
 }

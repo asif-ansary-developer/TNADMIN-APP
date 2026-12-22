@@ -48,6 +48,7 @@ export class TicketSystemPage implements OnInit {
     }
 
     if (this._role == '96') {
+      // 1. Entry request count (View Action Requests badge)
       this.api
         .get_cw_tickets_with_entry_requests_count({
           u_id: localStorage.getItem('username'),
@@ -59,6 +60,19 @@ export class TicketSystemPage implements OnInit {
             this.action_pending_count = { count: data[0]['count'] };
           }
         });
+
+      // 2. DM Raised complaints unread count (Raised Tickets badge)
+      this.api.get_arg_complaints_DM_Raised_count().subscribe({
+        next: (data: any) => {
+          console.log('DM raised complaints unread count', data);
+          if (data && (Array.isArray(data) ? data.length !== 0 : true)) {
+            this.pending_complaints = Array.isArray(data) ? data[0] : data;
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching DM raised complaints count:', err);
+        },
+      });
     }
   }
   ngOnInit() {
@@ -66,7 +80,8 @@ export class TicketSystemPage implements OnInit {
       if (event instanceof NavigationEnd) {
         if (
           this.previousUrl == '/ticket-system/view-complaints' ||
-          this.previousUrl == '/ticket-system/view-closures'
+          this.previousUrl == '/ticket-system/view-closures' ||
+          this.previousUrl?.includes('tab=raised_dm_tickets')
         ) {
           this.customInit();
           console.log('custom init');
@@ -80,5 +95,20 @@ export class TicketSystemPage implements OnInit {
   }
   back() {
     this.navCtrl.navigateBack('/home');
+  }
+
+
+  loadDmUnreadRaisedComplaintsCount() {
+    this.api.get_arg_complaints_count().subscribe({
+      next: (data: any) => {
+        console.log('DM raised complaints unread count', data);
+        if (data && (Array.isArray(data) ? data.length !== 0 : true)) {
+          this.pending_complaints = Array.isArray(data) ? data[0] : data;
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching unread complaints count:', err);
+      },
+    });
   }
 }

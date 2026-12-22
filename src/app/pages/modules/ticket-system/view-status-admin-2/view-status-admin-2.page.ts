@@ -1950,6 +1950,7 @@ export class ViewStatusAdmin2Page implements OnInit {
         }
 
         this.dm_raised_tickets = this.dm_raised_tickets.concat(data);
+        // this.markDmRaisedComplaintsAsReadstatusupdate(data);
         this.current_page[6]++;
         this.loading_dm_raised_tickets = false;
         this.clearEvent(event);
@@ -1982,6 +1983,28 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.getRaised_DM_Tickets(null);
   }
 
+
+
+  markDmRaisedComplaintsAsReadstatusupdate(list: any[]) {
+    if (!Array.isArray(list)) return;
+
+    list.forEach((item) => {
+      if (Number(item?.view_status) === 0 && item?.c_id) {
+        item.view_status = 1; // Update locally so it won't re-trigger
+        this.api
+          .update_arg_complaints_view_status({
+            c_id: item['c_id'],
+            status: '1',
+          })
+          .subscribe({
+            next: (res) => console.log('Read status updated for', item['c_id'], res),
+            error: (err) => console.error('Failed to update status for', item['c_id'], err),
+          });
+      }
+    });
+  }
+
+
   ngOnDestroy() {
 
 
@@ -2007,5 +2030,6 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (this.raisedSearchSub) this.raisedSearchSub.unsubscribe();
     if (this.dmRaisedSearchSub) this.dmRaisedSearchSub.unsubscribe();
   }
+
 
 }

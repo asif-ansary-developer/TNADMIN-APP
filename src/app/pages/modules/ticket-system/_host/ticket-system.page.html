@@ -802,6 +802,72 @@
           </div>
         </ion-card>
       </ion-col> -->
+
+
+      <!-- Complaint Registry - Dual Fanned 3D Amber/Orange Ticket Stubs + Megaphone Sphere -->
+      <div class="module-card" (click)="route('ticket-system/view-complaints')">
+        <div class="module-icon-box bulge-orange">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tCmpBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C" />
+                <stop offset="1" stop-color="#9A3412" />
+              </linearGradient>
+              <linearGradient id="tCmp3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F97316" />
+                <stop offset="0.6" stop-color="#C2410C" />
+                <stop offset="1" stop-color="#7C2D12" />
+              </linearGradient>
+              <linearGradient id="cmpBadge3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F87171" />
+                <stop offset="0.5" stop-color="#DC2626" />
+                <stop offset="1" stop-color="#7F1D1D" />
+              </linearGradient>
+            </defs>
+            <!-- Back Ticket Stub -->
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tCmpBack)" stroke="#FED7AA" stroke-width="1.2" />
+            </g>
+            <!-- Bottom Thickness -->
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#431407" />
+            <!-- Front Ticket Stub -->
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tCmp3d)" stroke="#FDBA74" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#FED7AA" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#FED7AA" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#FED7AA" />
+            <rect x="13" y="28" width="6.5" height="2.2" rx="1.1" fill="#FDBA74" />
+            <!-- 3D Bulged Complaint Alert Sphere -->
+            <circle cx="40" cy="38" r="11" fill="url(#cmpBadge3d)" stroke="#FECACA" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <!-- Exclamation / Complaint Symbol -->
+            <path d="M40 32.2v6.6" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" />
+            <circle cx="40" cy="42.4" r="1.4" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Complaint Registry</div>
+        </div>
+
+        <div class="module-right">
+          <span *ngIf="pending_complaints && pending_complaints['count'] != 0" class="formal-badge badge-crimson">
+            {{ pending_complaints['count'] }}
+          </span>
+          <div class="module-action">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -941,7 +1007,8 @@
       <ng-container *ngIf="_role == '96'">
 
 
-        <!-- Raised Tickets -->
+        <!-- Raised DM Tickets -->
+
         <div class="module-card" (click)="route('ticket-system/view-status-admin-2?tab=raised_dm_tickets')">
           <div class="module-icon-box bulge-indigo">
             <svg viewBox="0 0 56 56" fill="none">
@@ -1005,6 +1072,15 @@
             <div class="module-title">Raised Tickets</div>
             <div class="module-desc">Track status of tickets raised by you</div>
           </div>
+          <!-- <div class="module-right">
+            <span *ngIf="pending_complaints && pending_complaints['count'] != 0" class="formal-badge badge-crimson">
+              {{ pending_complaints['count'] }}
+            </span>
+            <div class="module-action">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </div>
+          </div> -->
+
           <div class="module-action">
             <ion-icon name="chevron-forward-outline"></ion-icon>
           </div>
