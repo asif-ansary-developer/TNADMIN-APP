@@ -90,6 +90,10 @@ export class TicketSystemPage implements OnInit {
       }
     });
   }
+
+  ionViewWillEnter() {
+    this.customInit();
+  }
   route(url) {
     this.navCtrl.navigateForward(url);
   }

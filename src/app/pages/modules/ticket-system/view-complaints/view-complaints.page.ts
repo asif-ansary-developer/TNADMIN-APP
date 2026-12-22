@@ -246,4 +246,13 @@ export class ViewComplaintsPage implements OnInit {
       },
     });
   }
+
+  // for image is null 
+  getComplaintImages(images: any): string[] {
+    if (!images || typeof images !== 'string') return [];
+    return images
+      .split(',')
+      .map((img) => img.trim())
+      .filter((img) => img !== '' && img.toLowerCase() !== 'null');
+  }
 }

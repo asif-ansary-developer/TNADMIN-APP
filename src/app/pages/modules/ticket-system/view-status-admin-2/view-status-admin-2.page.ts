@@ -1621,34 +1621,6 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
 
-  private matchesStrictSearch(ticket: any, rawQuery: string): boolean {
-    const query = (rawQuery || '').trim().toLowerCase();
-    if (!query) return true;
-
-    const ticketId = String(ticket?.t_id || '').trim().toLowerCase();
-    const numericId = String(ticket?.id || '').trim().toLowerCase();
-    const stationCode = String(ticket?.station_code || '').trim().toLowerCase();
-    const issue = String(ticket?.difficulty || '').trim().toLowerCase();
-
-
-    if (query.startsWith('cwt') || /^\d+$/.test(query)) {
-      const strippedQuery = query.replace(/^cwt/, '');
-      const strippedTicketId = ticketId.replace(/^cwt/, '');
-      return (
-        ticketId.includes(query) ||
-        strippedTicketId.includes(strippedQuery) ||
-        numericId.includes(strippedQuery)
-      );
-    }
-
-
-    if (/^[a-z0-9_-]+$/i.test(query) && /\d/.test(query)) {
-      return stationCode.includes(query);
-    }
-
-
-    return issue.includes(query);
-  }
 
 
   // fetchSearchResults(keyword: string) {
@@ -1701,15 +1673,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.getOverallTickets(null, this.districtId);
   }
 
-  private formatSearchParam(rawQuery: string): string {
-    const q = (rawQuery || '').trim();
-    if (!q) return '';
-    // If user entered only digits (skipping "CWT"), prepend "CWT" for the API
-    if (/^\d+$/.test(q)) {
-      return 'CWT' + q;
-    }
-    return q;
-  }
+
 
   get showMainCwtPrefix(): boolean {
     const q = (this.activeSearchTerm || '').trim();
@@ -1927,6 +1891,8 @@ export class ViewStatusAdmin2Page implements OnInit {
     let req$;
     if (keyword) {
       params.search = keyword;
+      params.c_id = keyword;
+      params.u_id = this.username || '';
       req$ = this.api.search_DM_arg_complaintsRaised(params);
     } else {
       req$ = this.api.get_DM_arg_complaintsRaised(params);
@@ -2002,6 +1968,69 @@ export class ViewStatusAdmin2Page implements OnInit {
           });
       }
     });
+  }
+
+
+
+
+  private formatSearchParam(rawQuery: string): string {
+    const q = (rawQuery || '').trim();
+    if (!q) return '';
+
+    // If on DM Raised Tickets tab, prepend ARGCMP for numeric searches
+    if (this.tab === 'raised_dm_tickets') {
+      if (/^\d+$/.test(q)) {
+        return 'ARGCMP' + q;
+      }
+      return q;
+    }
+
+    // All other tabs use CWT prefix
+    if (/^\d+$/.test(q)) {
+      return 'CWT' + q;
+    }
+    return q;
+  }
+
+  private matchesStrictSearch(ticket: any, rawQuery: string): boolean {
+    const query = (rawQuery || '').trim().toLowerCase();
+    if (!query) return true;
+
+    const ticketId = String(ticket?.t_id || ticket?.c_id || '').trim().toLowerCase();
+    const numericId = String(ticket?.id || '').trim().toLowerCase();
+    const stationCode = String(ticket?.station_code || '').trim().toLowerCase();
+    const issue = String(ticket?.difficulty || ticket?.issue || '').trim().toLowerCase();
+
+    // Handle ARGCMP ID search (DM Raised Tickets)
+    if (this.tab === 'raised_dm_tickets' || query.startsWith('argcmp')) {
+      if (query.startsWith('argcmp') || /^\d+$/.test(query)) {
+        const strippedQuery = query.replace(/^argcmp/i, '');
+        const strippedId = ticketId.replace(/^argcmp/i, '');
+        return (
+          ticketId === query ||
+          strippedId === strippedQuery ||
+          numericId === strippedQuery
+        );
+      }
+      return stationCode.includes(query) || issue.includes(query);
+    }
+
+    // Handle CWT ID search (All other tabs)
+    if (query.startsWith('cwt') || /^\d+$/.test(query)) {
+      const strippedQuery = query.replace(/^cwt/, '');
+      const strippedTicketId = ticketId.replace(/^cwt/, '');
+      return (
+        ticketId.includes(query) ||
+        strippedTicketId.includes(strippedQuery) ||
+        numericId.includes(strippedQuery)
+      );
+    }
+
+    if (/^[a-z0-9_-]+$/i.test(query) && /\d/.test(query)) {
+      return stationCode.includes(query);
+    }
+
+    return issue.includes(query);
   }
 
 

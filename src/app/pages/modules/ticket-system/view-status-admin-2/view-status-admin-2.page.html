@@ -23,9 +23,10 @@
       <ion-card class="payment-search-wrapper" style="display: flex; align-items: center;">
         <span class="cwt-prefix" *ngIf="showMainCwtPrefix"
           style="padding: 0 8px 0 12px; font-weight: 600; color: #475569; font-size: 13px;">
-          CWT
+          {{ tab === 'raised_dm_tickets' ? 'ARGCMP' : 'CWT' }}
         </span>
-        <ion-searchbar class="payment-searchbar-direct" mode="ios" placeholder="ID (e.g. 1045), Station, or Issue"
+        <ion-searchbar class="payment-searchbar-direct" mode="ios"
+          [placeholder]="tab === 'raised_dm_tickets' ? 'ID (e.g. 5), Station, or Issue' : 'ID (e.g. 1045), Station, or Issue'"
           [value]="activeSearchTerm" (ionInput)="onTabSearch($event)" [debounce]="500" show-clear-button="always">
         </ion-searchbar>
       </ion-card>
