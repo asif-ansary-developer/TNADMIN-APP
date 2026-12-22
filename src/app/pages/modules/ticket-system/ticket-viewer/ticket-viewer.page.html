@@ -264,3 +264,15 @@
   </ion-grid>
 
 </ion-content>
+
+<ion-footer class="ion-no-border" *ngIf="ticket && !isTicketClosed" style="background: #ffffff;">
+  <ion-toolbar
+    style="--background: #ffffff; --border-width: 0; --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0;">
+    <div style="background: #ffffff; padding: 8px 14px calc(8px + env(safe-area-inset-bottom));">
+      <ion-button expand="block" shape="round" color="success" style="margin: 0;" (click)="confirmActionTaken()">
+        <ion-icon slot="start" class="submit-icon" name="checkmark-circle-outline"></ion-icon>
+        Action Completed
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

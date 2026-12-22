@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import * as moment from 'moment';
 import {
+  AlertController,
   AnimationController,
   GestureController,
   LoadingController,
@@ -60,7 +61,8 @@ export class TicketViewerPage implements OnInit, AfterViewInit, OnDestroy {
     private platform: Platform,
     private refreshHelper: RefreshHelperService,
     private animationCtrl: AnimationController,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private alertCtrl: AlertController
   ) {
     const navParams = this.router.getCurrentNavigation().extras.state;
     if (navParams) {
@@ -249,5 +251,73 @@ export class TicketViewerPage implements OnInit, AfterViewInit, OnDestroy {
       this.preview_state = false;
       this.preview_img = null;
     }
+  }
+
+
+  get isTicketClosed(): boolean {
+    if (!this.ticket || !Array.isArray(this.ticket['threads']) || this.ticket['threads'].length === 0) {
+      return false;
+    }
+    const lastThread = this.ticket['threads'][this.ticket['threads'].length - 1];
+    return Number(lastThread?.status) === 100 || Number(this.ticket?.ticket_status) === 100;
+  }
+  async confirmActionTaken() {
+    const alert = await this.alertCtrl.create({
+      header: 'Confirm Action Taken',
+      message:
+        'Please confirm that the required action has been completed for this ticket.',
+      mode: 'ios',
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+        },
+        {
+          text: 'Confirm',
+          handler: () => {
+            this.submitActionTaken();
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  submitActionTaken() {
+    this.loadingCtrl
+      .create({
+        keyboardClose: true,
+        spinner: 'dots',
+        cssClass: 'loading-backdrop',
+        mode: 'ios',
+      })
+      .then((loadingEl) => {
+        loadingEl.present();
+
+        const params = JSON.stringify({
+          extra_param: 'close_escalated_cwt',
+          ticket_id: this.ticket_id,
+          u_id: this.username,
+          msg_from: '0',
+        });
+
+        this.api
+          .post_admin(params)
+          .pipe(take(1))
+          .subscribe({
+            next: (data) => {
+              loadingEl.dismiss();
+              console.log('Action submitted:', data);
+              this.authService.showToast('Action completed successfully');
+              this.getTicket();
+              this.refreshHelper.needPageRefresh.next(true);
+            },
+            error: (err) => {
+              loadingEl.dismiss();
+              console.error('ERROR!: ', err);
+              this.authService.showAlert('Failed!', 'Try again');
+            },
+          });
+      });
   }
 }
