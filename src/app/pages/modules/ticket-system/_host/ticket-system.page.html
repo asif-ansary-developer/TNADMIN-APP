@@ -1500,6 +1500,66 @@
       </ng-container>
 
 
+      <!-- ESCALATED TICKETS (HQ '1', Vendor 'ven', Tahsildar '96') -->
+      <div class="module-card" *ngIf="_role == '1' || _role == 'ven' || _role == '96'" (click)="openEscalatedTickets()">
+        <div class="module-icon-box bulge-crimson">
+          <svg viewBox="0 0 56 56" fill="none" filter="url(#bulge3d)">
+            <defs>
+              <linearGradient id="tEscBack" x1="4" y1="5" x2="36" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB7185" />
+                <stop offset="1" stop-color="#9F1239" />
+              </linearGradient>
+              <linearGradient id="tEsc3d" x1="7" y1="12" x2="43" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F43F5E" />
+                <stop offset="0.6" stop-color="#BE123C" />
+                <stop offset="1" stop-color="#881337" />
+              </linearGradient>
+              <linearGradient id="escSphere3d" x1="27" y1="24" x2="49" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDE047" />
+                <stop offset="0.5" stop-color="#F59E0B" />
+                <stop offset="1" stop-color="#B45309" />
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-10 20 18)">
+              <path
+                d="M8 6h25a3 3 0 0 1 3 3v3a3.5 3.5 0 0 0 0 7v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3a3.5 3.5 0 0 0 0-7V9a3 3 0 0 1 3-3z"
+                fill="url(#tEscBack)" stroke="#FECDD3" stroke-width="1.2" />
+            </g>
+            <path
+              d="M11 16h26a3.5 3.5 0 0 1 3.5 3.5V23a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 38H11a3.5 3.5 0 0 1-3.5-3.5V31a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 16z"
+              fill="#4C0519" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#tEsc3d)" stroke="#FDA4AF" stroke-width="1.3" />
+            <path
+              d="M11 13h26a3.5 3.5 0 0 1 3.5 3.5V20a4 4 0 0 0 0 8v3.5A3.5 3.5 0 0 1 37 35H11a3.5 3.5 0 0 1-3.5-3.5V28a4 4 0 0 0 0-8v-3.5A3.5 3.5 0 0 1 11 13z"
+              fill="url(#ticketTopGloss)" />
+            <line x1="30" y1="14.5" x2="30" y2="33.5" stroke="#FECDD3" stroke-width="1.5" stroke-dasharray="2 2.2" />
+            <rect x="33.2" y="18.5" width="2" height="11" rx="1" fill="#FECDD3" opacity="0.85" />
+            <rect x="13" y="18.5" width="13" height="2.8" rx="1.4" fill="#FFFFFF" />
+            <rect x="13" y="23.5" width="9" height="2.4" rx="1.2" fill="#FECDD3" />
+            <circle cx="40" cy="38" r="11" fill="url(#escSphere3d)" stroke="#FEF08A" stroke-width="1.8" />
+            <circle cx="40" cy="38" r="11" fill="url(#sphereGloss)" />
+            <path d="M40 43v-8.8m-3.6 3.6L40 34.2l3.6 3.6" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="module-info">
+          <div class="module-title">Escalated Tickets</div>
+          <div class="module-desc">
+            {{ _role == '1' ? 'All escalated tickets'
+            : _role == 'ven' ? 'Tickets raised & escalated by you'
+            : 'Tickets escalated to you by HQ' }}
+          </div>
+        </div>
+
+        <div class="module-action">
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+      </div>
+
+
       <!-- 9. VIEW STATION INFO (ALL ROLES - 3D Automated Weather Station: Anemometer, Solar Panel & Rain Gauge) -->
       <div class="module-card" (click)="route('ticket-system/fence-status')">
         <div class="module-icon-box bulge-sky">
@@ -1568,6 +1628,8 @@
           <ion-icon name="chevron-forward-outline"></ion-icon>
         </div>
       </div>
+
+
     </div>
   </div>
 </ion-content>

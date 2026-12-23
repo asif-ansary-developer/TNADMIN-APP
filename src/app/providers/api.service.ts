@@ -1973,4 +1973,11 @@ export class ApiService {
       'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/arg_complaints_unread_count_get'
     );
   }
+
+  get_escalated_tickets(params: any) {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/cw_tickets_hq_escalated_get',
+      { params }
+    );
+  }
 }

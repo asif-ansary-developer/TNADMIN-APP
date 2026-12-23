@@ -2835,3 +2835,36 @@ ion-footer {
 
 
 // Ticket Viewer side updation scss
+
+.viewer-action-wrapper {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 6px 16px 4px;
+  box-sizing: border-box;
+}
+
+.viewer-action-btn {
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-transform: none;
+
+  --background: #15803d;
+  --background-hover: #166534;
+  --background-activated: #14532d;
+  --color: #ffffff;
+  --border-radius: 10px;
+  --padding-start: 20px;
+  --padding-end: 20px;
+  --box-shadow: 0 2px 8px rgba(21, 128, 61, 0.22);
+
+  ion-icon {
+    font-size: 18px;
+    color: #ffffff;
+    margin-right: 8px;
+  }
+}

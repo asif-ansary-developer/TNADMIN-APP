@@ -62,9 +62,13 @@
         Raiser Id : <b *ngIf="ticket"> {{ticket['ticket_owner']}}</b>
       </ion-row>
       <ng-container *ngIf="ticket">
-        <ion-row *ngIf="ticket['raiser_name']">
-          Raiser Name : <b> {{ticket['raiser_name']}}</b>
-        </ion-row>
+        <div class="chat-date-divider">
+          <span>
+            {{ _moment(ticket['threads'][0]?.date).isSame(_moment(today), 'day')
+            ? 'Today'
+            : _moment(ticket['threads'][0]?.date).format('DD-MM-yyyy') }}
+          </span>
+        </div>
       </ng-container>
 
       <ion-row>
@@ -107,172 +111,123 @@
     </ng-container>
 
 
-    <ion-row *ngIf="ticket" class="row-left">
-      <ion-card class="message-card">
-        Difficulty faced :<span> {{ticket['difficulty']}}</span><br />
-        Station code : <span>{{ticket['station_code']}}</span><br />
-        District : <span>{{ticket['district']}}</span><br />
-        Taluk : <span>{{ticket['taluk']}}</span><br />
-        <!-- Village : <span>{{ticket['village']}}</span><br /> -->
-        Current resolving entity :
-        <span>{{ticket['resolver_history'][ticket['resolver_history'].length-1]['entity_tag']}}</span><br />
-        Issue : <span>{{ticket['issue']}}</span><br />
-
-        <div class="img-grid" *ngIf="ticket['image']">
-          <ion-img class="thread_img" src="{{ticket['image']}}"
-            (click)="preview_img=preview_img=ticket['image'];preview_state=true"></ion-img>
+    <div *ngIf="ticket" class="chat-message-row incoming-row">
+      <div class="chat-bubble incoming-bubble ticket-initial-bubble">
+        <div class="bubble-content">
+          <div class="ticket-info-line"><span>Difficulty faced</span><strong>{{ ticket['difficulty'] }}</strong></div>
+          <div class="ticket-info-line"><span>Station code</span><strong>{{ ticket['station_code'] }}</strong></div>
+          <div class="ticket-info-line"><span>District</span><strong>{{ ticket['district'] }}</strong></div>
+          <div class="ticket-info-line"><span>Taluk</span><strong>{{ ticket['taluk'] }}</strong></div>
+          <div class="ticket-info-line">
+            <span>Current resolving entity</span>
+            <strong>{{ ticket['resolver_history']?.[ticket['resolver_history']?.length - 1]?.['entity_tag'] }}</strong>
+          </div>
+          <div class="ticket-info-line"><span>Issue</span><strong>{{ ticket['issue'] }}</strong></div>
         </div>
 
-      </ion-card>
+        <div class="chat-image-list" *ngIf="ticket['image']">
+          <div class="chat-image-item" (click)="preview_img = ticket['image']; preview_state = true">
+            <img [src]="ticket['image']" alt="Ticket image" />
+          </div>
+        </div>
 
-      <ion-text class="msg-timestamp"> {{ ticket["threads"][0]?.time}}</ion-text>
-    </ion-row>
+        <div class="bubble-footer incoming-footer">
+          <span>{{ ticket["threads"][0]?.time }}</span>
+        </div>
+      </div>
+    </div>
 
 
     <ng-container *ngIf="ticket">
-      <ng-container *ngFor=" let tic of ticket['threads'];let i=index">
-        <!-- //Acknowledged -->
-        <ng-container *ngIf="tic['status']==3 || tic['status']==50">
+      <ng-container *ngFor="let tic of ticket['threads']; let i = index">
 
-          <ion-row [ngClass]="username ==tic['author']? 'row-right': 'row-left'">
+        <div class="chat-date-divider"
+          *ngIf="i > 0 && !_moment(tic['date']).isSame(_moment(ticket['threads'][i - 1]['date']), 'day')">
+          <span>{{ _moment(tic['date']).format('DD-MM-yyyy') }}</span>
+        </div>
 
-            <!-- data display start -->
-            <ng-container *ngIf="i < ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="_moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ? true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
-
-            <ng-container *ngIf="i == ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="_moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ?  true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
-            <!-- data display end -->
-            <ion-text class="flat-header"> {{tic['text']}} </ion-text>
-
-            <ion-text class="msg-timestamp">{{tic["time"]}}</ion-text>
-          </ion-row>
+        <!-- SYSTEM EVENT CARD -->
+        <ng-container *ngIf="tic['author'] == 'system'">
+          <div class="system-message-row">
+            <div class="system-event-card">
+              <div class="system-icon"><ion-icon name="information"></ion-icon></div>
+              <div class="system-event-content">
+                <div class="system-event-header">
+                  <strong>System</strong>
+                  <span>{{ tic['time'] }}</span>
+                </div>
+                <div class="system-event-title">
+                  {{ tic['status'] == 0 ? 'Ticket Raised' :
+                  tic['status'] == 50 ? 'Ticket Escalated' :
+                  tic['status'] == 88 ? 'Ticket Closed' : 'Ticket Update' }}
+                </div>
+                <div class="system-event-description">{{ tic['text'] }}</div>
+              </div>
+            </div>
+          </div>
         </ng-container>
 
-        <!-- //rest -->
-        <ng-container *ngIf="tic['status']!=3 && tic['status']!=2  && tic['status']!=1 && tic['status']!=50">
-          <ion-row [ngClass]="username ==tic['author'] ? 'row-right': 'row-left'">
+        <!-- NORMAL CHAT MESSAGES -->
+        <ng-container *ngIf="tic['author'] != 'system' && tic['status'] != 1 && tic['status'] != 2">
+          <div class="chat-message-row" [ngClass]="username == tic['author'] ? 'outgoing-row' : 'incoming-row'">
+            <div class="chat-bubble" [ngClass]="username == tic['author'] ? 'outgoing-bubble' : 'incoming-bubble'">
 
-            <!-- data display start -->
-            <ng-container *ngIf="i < ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="tic['status']==0 && _moment(ticket['threads'][i]['date']).diff(_moment(ticket['threads'][i + 1]['date']), 'days') < 0 ? true : false">
-                {{tic['date']}}
-              </ion-text>
+              <div class="message-author" *ngIf="username != tic['author']">{{ tic['author'] }}</div>
 
-              <ion-text class="flat-header-date"
-                *ngIf="tic['status']!=0 && _moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ? true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
+              <div class="request-badge" *ngIf="tic['text']?.toLowerCase()?.includes('intermediate action request')"
+                [ngClass]="username == tic['author'] ? 'badge-outgoing' : 'badge-incoming'">
+                <ion-icon name="construct-outline"></ion-icon>
+                <span>Intermediate Action Request</span>
+              </div>
 
-            <ng-container *ngIf="i == ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="_moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ?  true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
-            <!-- data display end -->
+              <div class="request-badge" *ngIf="tic['text']?.toLowerCase()?.includes('field entry request')"
+                [ngClass]="username == tic['author'] ? 'badge-outgoing' : 'badge-incoming'">
+                <ion-icon name="enter-outline"></ion-icon>
+                <span>Field Entry Request</span>
+              </div>
 
-            <ion-card class="message-card">
-              <ng-container *ngIf="i!=0 &&ticket['threads'][i-1]['author'] !=tic['author']">
-                <b style="text-transform: capitalize;" *ngIf="username != tic['author']">{{tic['author']}}<br /></b>
-              </ng-container>
+              <div class="bubble-content" *ngIf="tic['text']">{{ tic['text'] }}</div>
 
+              <div class="resolution-info" *ngIf="tic['r_type']">
+                <span>Resolution by</span><strong>{{ tic['r_type'] }}</strong>
+              </div>
 
-              <!-- <ng-container *ngIf=" i!=0 &&ticket['threads'][i-1]['author'] !=tic['author']">
-                  <b style="text-transform: capitalize;" *ngIf="tic['p_role'] != '1'">{{tic['author']}}<br /></b>
-              </ng-container> -->
-
-              <b style=" text-transform: capitalize;" *ngIf="username != tic['author']">
-                {{tic['author']}}<br /></b>
-
-
-              <ng-container *ngIf=" tic['imgs']">
-                <div class="img-grid">
-                  <ion-img *ngFor="let img of tic['imgs']?.split(', ')" class="thread_img"
-                    src="https://beta-tnsmart.rimes.int/DATA/ticket_actions/{{img}}"
-                    (click)="preview_img='https://beta-tnsmart.rimes.int/DATA/ticket_actions/'+img;preview_state=true"></ion-img>
+              <div class="chat-image-list" *ngIf="tic['imgs']">
+                <div class="chat-image-item" *ngFor="let img of tic['imgs']?.split(', ')"
+                  (click)="preview_img = 'https://beta-tnsmart.rimes.int/DATA/ticket_actions/' + img; preview_state = true">
+                  <img [src]="'https://beta-tnsmart.rimes.int/DATA/ticket_actions/' + img" alt="Chat attachment" />
                 </div>
+              </div>
 
+              <div class="chat-media-section" *ngIf="tic['image_before']">
+                <span>Before</span>
+                <img [src]="tic['image_before']" (click)="preview_img = tic['image_before']; preview_state = true" />
+              </div>
 
-              </ng-container>
+              <div class="chat-media-section" *ngIf="tic['image_after']">
+                <span>After</span>
+                <img [src]="tic['image_after']" (click)="preview_img = tic['image_after']; preview_state = true" />
+              </div>
 
-
-              <ion-text *ngIf="tic['r_type']">Resolution by <b>{{tic['r_type']}}</b><br> <br></ion-text>
-
-              <ng-container *ngIf="tic['image_before']">
-                <ion-text><b>Before</b></ion-text>
-                <div class="img-grid">
-                  <ion-img class="thread_img" src="{{tic['image_before']}}"
-                    (click)="preview_img=tic['image_before'];preview_state=true"></ion-img>
-                </div>
-              </ng-container>
-
-              <ng-container *ngIf="tic['image_after']">
-                <ion-text><b>After</b></ion-text>
-                <div class="img-grid">
-                  <ion-img class="thread_img" src="{{tic['image_after']}}"
-                    (click)="preview_img=tic['image_after'];preview_state=true"></ion-img>
-                </div>
-              </ng-container>
-
-              <ion-text><b *ngIf="tic['author']=='system'">#</b>{{tic['text']}}</ion-text>
-            </ion-card>
-
-            <ion-text class="msg-timestamp">{{tic["time"]}}</ion-text>
-
-            <!-- Reminder card -->
-          </ion-row>
+              <div class="bubble-footer" [ngClass]="username == tic['author'] ? 'outgoing-footer' : 'incoming-footer'">
+                <span>{{ tic['time'] }}</span>
+                <ion-icon *ngIf="username == tic['author']" name="checkmark-done"></ion-icon>
+              </div>
+            </div>
+          </div>
         </ng-container>
 
-        <ng-container *ngIf=" tic['status']==2">
-          <ion-row class="row-right">
-            <!-- data display start -->
-            <ng-container *ngIf=" i < ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="tic['status']==0 && _moment(ticket['threads'][i]['date']).diff(_moment(ticket['threads'][i + 1]['date']), 'days') < 0 ? true : false">
-                {{tic['date']}}
-              </ion-text>
-
-              <ion-text class="flat-header-date"
-                *ngIf="tic['status']!=0 && _moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ? true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
-
-            <ng-container *ngIf="i == ticket['threads'].length - 1">
-              <ion-text class="flat-header-date"
-                *ngIf="_moment(ticket['threads'][i-1]['date']).diff(_moment(ticket['threads'][i]['date']), 'days') < 0 ?  true : false">
-                {{tic['date']}}
-              </ion-text>
-            </ng-container>
-            <!-- data display end -->
-
-          </ion-row>
-        </ng-container>
       </ng-container>
     </ng-container>
   </ion-grid>
 
 </ion-content>
 
-<ion-footer class="ion-no-border" *ngIf="ticket && !isTicketClosed" style="background: #ffffff;">
-  <ion-toolbar
-    style="--background: #ffffff; --border-width: 0; --padding-start: 0; --padding-end: 0; --padding-top: 0; --padding-bottom: 0;">
-    <div style="background: #ffffff; padding: 8px 14px calc(8px + env(safe-area-inset-bottom));">
-      <ion-button expand="block" shape="round" color="success" style="margin: 0;" (click)="confirmActionTaken()">
-        <ion-icon slot="start" class="submit-icon" name="checkmark-circle-outline"></ion-icon>
-        Action Completed
-      </ion-button>
-    </div>
-  </ion-toolbar>
+<ion-footer class="ion-no-border" *ngIf="ticket && !isTicketClosed">
+  <div class="viewer-action-wrapper">
+    <ion-button class="viewer-action-btn" expand="block" mode="ios" (click)="confirmActionTaken()">
+      <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+      Action Completed
+    </ion-button>
+  </div>
 </ion-footer>

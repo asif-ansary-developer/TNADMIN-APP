@@ -34,6 +34,15 @@ export class ViewStatusAdminPage implements OnInit {
   displayLimit = 10; // Show 10 tickets first
   current_page = [1, 1, 1, 1];
 
+
+  escalated_tickets: any[] = [];
+  current_page_esc: number = 1;
+  no_more_esc: boolean = false;
+  loading_escalated_tickets: boolean = false;
+  escalatedSearchTerm: string = '';
+  isFetchingEsc: boolean = false;
+
+
   _moment;
   refreshSubscription;
   constructor(
@@ -127,6 +136,11 @@ export class ViewStatusAdminPage implements OnInit {
     this.no_more_data = [false, false, false, false];
     this.isFetching = [false, false, false, false];
     this.current_page = [1, 1, 1, 1];
+
+    this.loading_escalated_tickets = true;
+    this.escalated_tickets = [];
+    this.current_page_esc = 1;
+    this.no_more_esc = false;
 
     this.loadMore(null);
   }
@@ -286,6 +300,9 @@ export class ViewStatusAdminPage implements OnInit {
       case 'unassigned':
         this.getunassignedTickets(event);
         return;
+      case 'escalated_tickets':
+        this.getEscalatedTickets(event);
+        return;
       case 'others':
         if (this.role != 1) this.getAllDistrictTickets(event);
         else this.getAdminAllTickets(event);
@@ -353,6 +370,8 @@ export class ViewStatusAdminPage implements OnInit {
         return !!this.no_more_data[0] || this.loading_raised_tickets;
       case 'assigned':
         return !!this.no_more_data[1] || this.loading_tickets;
+      case 'escalated_tickets':
+        return !!this.no_more_esc || this.loading_escalated_tickets;
       case 'others':
         return (
           (!!this.no_more_data[2] && this.all_tickets.length >= this.all_tickets_raw.length) ||
@@ -437,5 +456,52 @@ export class ViewStatusAdminPage implements OnInit {
     if (hours > 72) return 'Expired';
     if (hours > 24) return 'Pending';
     return 'New';
+  }
+
+  getEscalatedTickets(event?: any) {
+    if (this.no_more_esc || this.isFetchingEsc) {
+      this.clearEvent(event);
+      return;
+    }
+
+    this.isFetchingEsc = true;
+    const username = this.username || localStorage.getItem('username') || '';
+    const params: any = {
+      page: this.current_page_esc || 1,
+      limit: 10,
+    };
+
+    if (this.role === '1') {
+      params.scope = 'all';
+    } else if (this.role === 'ven') {
+      params.scope = 'vendor';
+      params.v_id = username;
+    } else if (this.role === '96') {
+      params.scope = 'hq';
+      params.hq_id = username;
+    }
+
+    this.api.get_escalated_tickets(params).subscribe({
+      next: (res: any) => {
+        this.isFetchingEsc = false;
+        const data = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        this.escalated_tickets =
+          params.page === 1 ? data : this.escalated_tickets.concat(data);
+        this.loading_escalated_tickets = false;
+
+        if (data.length < 10) {
+          this.no_more_esc = true;
+        } else {
+          this.current_page_esc++;
+        }
+        this.clearEvent(event);
+      },
+      error: (err) => {
+        this.isFetchingEsc = false;
+        this.loading_escalated_tickets = false;
+        console.error('Escalated tickets fetch error:', err);
+        this.clearEvent(event);
+      },
+    });
   }
 }

@@ -106,6 +106,13 @@ export class ViewStatusAdmin2Page implements OnInit {
   _moment;
 
 
+  public escalated_tickets: any[] = [];
+  loading_escalated_tickets = true;
+  current_page_esc = 1;
+  no_more_esc = false;
+  isFetchingEsc = false;
+  escalatedSearchTerm: string = '';
+
   // Filter & Sort State
   selectedStatusFilter: string = 'all';
   selectedDistrictFilter: string = 'all';
@@ -209,6 +216,13 @@ export class ViewStatusAdmin2Page implements OnInit {
 
     this.loading_dm_raised_tickets = true;
     this.dm_raised_tickets = [];
+
+    this.loading_escalated_tickets = true;
+    this.escalated_tickets = [];
+    this.current_page_esc = 1;
+    this.no_more_esc = false;
+    this.isFetchingEsc = false;
+
     this.no_more_data = [false, false, false, false, false, false, false];
     this.isFetching = [false, false, false, false, false, false, false];
     this.current_page = [1, 1, 1, 1, 1, 1, 1];
@@ -242,11 +256,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     this.router.navigateByUrl('/ticket-system');
   }
 
-  openTicketResolverAction(ticketId) {
-    this.router.navigateByUrl('ticket-system/ticket-resolver-action', {
-      state: { ticket_id: ticketId, unassigned: true },
-    });
-  }
+
 
   openTicketRaiserAction(ticketId) {
     this.router.navigateByUrl('ticket-system/ticket-raiser-action', {
@@ -866,6 +876,9 @@ export class ViewStatusAdmin2Page implements OnInit {
     } else if (this.tab === 'raised_dm_tickets') {
       this.filter_DM_RaisedTickets(ev);
     }
+    else if (this.tab === 'escalated_tickets') {
+      this.filterEscalatedTickets(ev);
+    }
   }
 
   onTabDistrictFilterChange() {
@@ -878,6 +891,7 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (this.tab === 'unassigned_tickets') return this.unassignedSearchTerm;
     if (this.tab === 'raised_tickets') return this.raisedSearchTerm;
     if (this.tab === 'raised_dm_tickets') return this.dmRaisedSearchTerm;
+    if (this.tab === 'escalated_tickets') return this.escalatedSearchTerm;
     return '';
   }
 
@@ -896,6 +910,8 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.payment_tickets;
       case 'raised_dm_tickets':
         return this.dm_raised_tickets;
+      case 'escalated_tickets':
+        return this.escalated_tickets;
       default:
         return [];
     }
@@ -1121,6 +1137,8 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.no_more_data[2];
       case 'vendor_payment_tickets':
         return this.no_more_data[5];
+      case 'escalated_tickets':
+        return this.no_more_esc;
       default:
         return true;
     }
@@ -1574,6 +1592,8 @@ export class ViewStatusAdmin2Page implements OnInit {
         return this.no_more_data[5] || this.loading_payment_tickets;
       case 'raised_dm_tickets':
         return this.no_more_data[6] || this.loading_dm_raised_tickets;
+      case 'escalated_tickets':
+        return this.no_more_esc || this.loading_escalated_tickets;
       case 'others_admin':
         if (this.tab2 === 'district') {
           return this.no_more_data[4] || this.loading_overall_tickets;
@@ -1604,6 +1624,9 @@ export class ViewStatusAdmin2Page implements OnInit {
         return;
       case 'raised_dm_tickets':
         this.getRaised_DM_Tickets(event);
+        return;
+      case 'escalated_tickets':
+        this.getEscalatedTickets(event);
         return;
       case 'others_admin':
         if (this.tab2 === 'district') {
@@ -1876,62 +1899,44 @@ export class ViewStatusAdmin2Page implements OnInit {
     const keyword = this.formatSearchParam(this.dmRaisedSearchTerm);
 
     const params: any = {
-      page: this.current_page[6],
+      reported_by: this.username || localStorage.getItem('username') || '',
     };
 
-    const storedDistrictId = localStorage.getItem('district_id') || this.districtId;
-    if (storedDistrictId) {
-      params.d_id = storedDistrictId;
-    }
-
-    if (this.role == '1') {
-      params.type = '0';
-    }
-
-    let req$;
     if (keyword) {
       params.search = keyword;
-      params.c_id = keyword;
-      params.u_id = this.username || '';
-      req$ = this.api.search_DM_arg_complaintsRaised(params);
-    } else {
-      req$ = this.api.get_DM_arg_complaintsRaised(params);
     }
 
-    this.dmRaisedSearchSub = req$.subscribe({
-      next: (res: any) => {
-        this.isFetching[6] = false;
-        if (requestId !== this.dmRaisedSearchRequestId) {
-          this.clearEvent(event);
-          return;
-        }
+    this.dmRaisedSearchSub = this.api
+      .search_DM_arg_complaintsRaised(params)
+      .subscribe({
+        next: (res: any) => {
+          this.isFetching[6] = false;
+          if (requestId !== this.dmRaisedSearchRequestId) {
+            this.clearEvent(event);
+            return;
+          }
 
-        const data = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+          const data = Array.isArray(res)
+            ? res
+            : Array.isArray(res?.data)
+              ? res.data
+              : [];
 
-        if (data.length === 0) {
+          // Replace list on first load / search since this endpoint doesn't paginate by page
+          this.dm_raised_tickets = data;
           this.no_more_data[6] = true;
           this.loading_dm_raised_tickets = false;
           this.clearEvent(event);
-          return;
-        }
-
-        this.dm_raised_tickets = this.dm_raised_tickets.concat(data);
-        // this.markDmRaisedComplaintsAsReadstatusupdate(data);
-        this.current_page[6]++;
-        this.loading_dm_raised_tickets = false;
-        this.clearEvent(event);
-
-        this.autoLoadIfFilterNeedsMore(event, this.dm_raised_tickets, 6);
-      },
-      error: (err) => {
-        this.isFetching[6] = false;
-        if (requestId === this.dmRaisedSearchRequestId) {
-          this.loading_dm_raised_tickets = false;
-        }
-        console.error('ARG complaints fetch error:', err);
-        this.clearEvent(event);
-      },
-    });
+        },
+        error: (err) => {
+          this.isFetching[6] = false;
+          if (requestId === this.dmRaisedSearchRequestId) {
+            this.loading_dm_raised_tickets = false;
+          }
+          console.error('ARG complaints fetch error:', err);
+          this.clearEvent(event);
+        },
+      });
   }
 
   filter_DM_RaisedTickets(ev: any) {
@@ -2061,4 +2066,103 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
 
+  openTicketResolverAction(ticketId) {
+    this.router.navigateByUrl('ticket-system/ticket-viewer', {
+      state: { ticket_id: ticketId },
+    });
+  }
+
+
+  getEscalatedTickets(event?: any) {
+    if (this.no_more_esc || this.isFetchingEsc) {
+      this.clearEvent(event);
+      return;
+    }
+
+    this.isFetchingEsc = true;
+    if (this.current_page_esc === 1) {
+      this.loading_escalated_tickets = true;
+    }
+
+    const username = this.username || localStorage.getItem('username') || '';
+    const params: any = {
+      page: this.current_page_esc || 1,
+      limit: 10,
+    };
+
+    if (this.role === '1') {
+      params.scope = 'all';
+    } else if (this.role === 'ven') {
+      params.scope = 'vendor';
+      params.v_id = username;
+    } else if (this.role === '96') {
+      params.scope = 'hq';
+      params.hq_id = username;
+    }
+
+    const keyword = this.formatSearchParam(this.escalatedSearchTerm);
+    if (keyword) {
+      params.search = keyword;
+    }
+
+    this.api.get_escalated_tickets(params).subscribe({
+      next: (res: any) => {
+        this.isFetchingEsc = false;
+        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+        const data = Array.isArray(parsed?.hq_escalated?.tickets)
+          ? parsed.hq_escalated.tickets
+          : Array.isArray(parsed?.tickets)
+            ? parsed.tickets
+            : Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.data)
+                ? parsed.data
+                : [];
+
+        this.escalated_tickets =
+          params.page === 1 ? data : this.escalated_tickets.concat(data);
+        this.loading_escalated_tickets = false;
+
+        if (data.length < 10) {
+          this.no_more_esc = true;
+        } else {
+          this.current_page_esc++;
+        }
+        this.clearEvent(event);
+      },
+      error: (err) => {
+        this.isFetchingEsc = false;
+        this.loading_escalated_tickets = false;
+        console.error('Escalated tickets fetch error:', err);
+        this.clearEvent(event);
+      },
+    });
+  }
+
+  filterEscalatedTickets(ev: any) {
+    this.escalatedSearchTerm = ev?.detail?.value || '';
+    this.current_page_esc = 1;
+    this.no_more_esc = false;
+    this.isFetchingEsc = false;
+    this.escalated_tickets = [];
+    this.loading_escalated_tickets = true;
+    this.getEscalatedTickets(null);
+  }
+
+  openEscalatedTicket(ticketId: any) {
+    // if (this.role === '1') {
+    //   this.router.navigateByUrl('ticket-system/ticket-resolver-action', {
+    //     state: { ticket_id: ticketId, p_role: 'resolver' },
+    //   });
+    // } else if (this.role === 'ven') {
+    //   this.router.navigateByUrl('ticket-system/ticket-raiser-action', {
+    //     state: { ticket_id: ticketId },
+    //   });
+    // } else {
+    //   // Role 96 (Tahsildar) stays on readonly viewer
+    //   this.router.navigateByUrl('ticket-system/ticket-viewer', {
+    //     state: { ticket_id: ticketId },
+    //   });
+    // }
+  }
 }

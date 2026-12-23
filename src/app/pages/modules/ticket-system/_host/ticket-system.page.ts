@@ -18,6 +18,8 @@ export class TicketSystemPage implements OnInit {
   previousUrl;
   reload = false;
 
+
+
   constructor(
     private navCtrl: NavController,
     private api: ApiService,
@@ -115,4 +117,17 @@ export class TicketSystemPage implements OnInit {
       },
     });
   }
+
+  openEscalatedTickets() {
+    if (this._role === '1') {
+      this.route('ticket-system/view-status-admin-2?tab=escalated_tickets');
+    } else if (this._role === 'ven') {
+      this.route('ticket-system/view-status-vendor?tab=escalated_tickets');
+    } else if (this._role === '96') {
+      this.route('ticket-system/view-status-admin?tab=escalated_tickets');
+    }
+  }
+
+
+
 }

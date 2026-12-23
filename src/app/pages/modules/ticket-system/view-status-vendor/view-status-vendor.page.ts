@@ -53,6 +53,13 @@ export class ViewStatusVendorPage implements OnInit {
   optionDisplayLimit: number = 15;
   optionPopoverEvent: any = null;
 
+  public escalated_tickets: any[] = [];
+  loading_escalated_tickets: boolean = true;
+  current_page_esc: number = 1;
+  no_more_esc: boolean = false;
+  isFetchingEsc: boolean = false;
+  escalatedSearchTerm: string = '';
+
   constructor(
     private router: Router,
     private nav: NavController,
@@ -303,14 +310,20 @@ export class ViewStatusVendorPage implements OnInit {
   display() {
     this.loading_tickets = true;
     this.loading_other_tickets = true;
+    this.loading_escalated_tickets = true;
     this.other_tickets = [];
     this.tickets = [];
+    this.escalated_tickets = [];
     this.no_more_data = [false, false];
     this.current_page = [1, 1];
+    this.current_page_esc = 1;
+    this.no_more_esc = false;
+    this.isFetchingEsc = false;
     this.prefetching_pages = false;
     this.resetFilters();
 
     if (this.tab == 'raised_tickets') this.getTickets(null);
+    else if (this.tab == 'escalated_tickets') this.getEscalatedTickets(null);
     else this.getOtherTickets(null);
   }
 
@@ -333,15 +346,15 @@ export class ViewStatusVendorPage implements OnInit {
       case 'assigned_tickets':
         this.getOtherTickets(event);
         return;
+      case 'escalated_tickets':
+        this.getEscalatedTickets(event);
+        return;
     }
   }
 
 
 
 
-  get activeSearchTerm(): string {
-    return this.tab === 'raised_tickets' ? this.raisedSearchTerm : this.assignedSearchTerm;
-  }
 
   get showMainCwtPrefix(): boolean {
     const q = (this.activeSearchTerm || '').trim();
@@ -353,9 +366,7 @@ export class ViewStatusVendorPage implements OnInit {
     return /^\d+$/.test(q) ? 'CWT' + q : q;
   }
 
-  get activeTabRawTickets(): any[] {
-    return this.tab === 'raised_tickets' ? this.tickets : this.other_tickets;
-  }
+
 
   get hasActiveFilters(): boolean {
     return (
@@ -492,9 +503,7 @@ export class ViewStatusVendorPage implements OnInit {
     this.cdr.detectChanges();
   }
 
-  private isCurrentTabFullyLoaded(): boolean {
-    return this.tab === 'raised_tickets' ? !!this.no_more_data[0] : !!this.no_more_data[1];
-  }
+
 
   private prefetchRemainingPagesInBackground() {
     if (this.prefetching_pages || this.isCurrentTabFullyLoaded()) return;
@@ -670,12 +679,7 @@ export class ViewStatusVendorPage implements OnInit {
     return 'New';
   }
 
-  get isInfiniteScrollDisabled(): boolean {
-    if (this.selectedFromDate || this.selectedToDate) return true;
-    return this.tab === 'raised_tickets'
-      ? !!this.no_more_data[0] || this.loading_tickets
-      : !!this.no_more_data[1] || this.loading_other_tickets;
-  }
+
 
 
   onTabSearch(ev: any) {
@@ -696,6 +700,14 @@ export class ViewStatusVendorPage implements OnInit {
       this.other_tickets = [];
       this.loading_other_tickets = true;
       this.getOtherTickets(null);
+    } else if (this.tab === 'escalated_tickets') {
+      this.escalatedSearchTerm = val;
+      this.current_page_esc = 1;
+      this.no_more_esc = false;
+      this.isFetchingEsc = false;
+      this.escalated_tickets = [];
+      this.loading_escalated_tickets = true;
+      this.getEscalatedTickets(null);
     }
     this.cdr.detectChanges();
   }
@@ -708,5 +720,85 @@ export class ViewStatusVendorPage implements OnInit {
     if (this.raisedSearchSub) this.raisedSearchSub.unsubscribe();
     if (this.assignedSearchSub) this.assignedSearchSub.unsubscribe();
     _router.unsubscribe();
+  }
+
+  getEscalatedTickets(event?: any) {
+    if (this.no_more_esc || this.isFetchingEsc) {
+      this.clearEvent(event);
+      return;
+    }
+
+    this.isFetchingEsc = true;
+    if (this.current_page_esc === 1) {
+      this.loading_escalated_tickets = true;
+    }
+
+    const params: any = {
+      scope: 'vendor',
+      v_id: this.vendor_id,
+      page: this.current_page_esc,
+      limit: 10,
+    };
+
+    const keyword = this.formatSearchParam(this.escalatedSearchTerm);
+    if (keyword) {
+      params.search = keyword;
+    }
+
+    this.api.get_escalated_tickets(params).subscribe({
+      next: (res: any) => {
+        this.isFetchingEsc = false;
+        const data = Array.isArray(res?.tickets)
+          ? res.tickets
+          : Array.isArray(res)
+            ? res
+            : Array.isArray(res?.data)
+              ? res.data
+              : [];
+        this.escalated_tickets =
+          params.page === 1 ? data : this.escalated_tickets.concat(data);
+        this.loading_escalated_tickets = false;
+
+        if (data.length < 10) {
+          this.no_more_esc = true;
+        } else {
+          this.current_page_esc++;
+        }
+        this.clearEvent(event);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.isFetchingEsc = false;
+        this.loading_escalated_tickets = false;
+        console.error('Escalated tickets fetch error:', err);
+        this.clearEvent(event);
+      },
+    });
+  }
+
+
+  get activeSearchTerm(): string {
+    if (this.tab === 'raised_tickets') return this.raisedSearchTerm;
+    if (this.tab === 'escalated_tickets') return this.escalatedSearchTerm;
+    return this.assignedSearchTerm;
+  }
+
+  get activeTabRawTickets(): any[] {
+    if (this.tab === 'raised_tickets') return this.tickets;
+    if (this.tab === 'escalated_tickets') return this.escalated_tickets;
+    return this.other_tickets;
+  }
+
+  private isCurrentTabFullyLoaded(): boolean {
+    if (this.tab === 'raised_tickets') return !!this.no_more_data[0];
+    if (this.tab === 'escalated_tickets') return !!this.no_more_esc;
+    return !!this.no_more_data[1];
+  }
+
+  get isInfiniteScrollDisabled(): boolean {
+    if (this.selectedFromDate || this.selectedToDate) return true;
+    if (this.tab === 'raised_tickets') return !!this.no_more_data[0] || this.loading_tickets;
+    if (this.tab === 'escalated_tickets') return !!this.no_more_esc || this.loading_escalated_tickets;
+    return !!this.no_more_data[1] || this.loading_other_tickets;
   }
 }
