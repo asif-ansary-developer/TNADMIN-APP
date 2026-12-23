@@ -750,3 +750,2088 @@ ion-modal.photo-preview-modal {
   font-size: 16px;
   color: #ffffff !important;
 }
+
+
+
+
+/* ==========================================
+   TN-SMART TICKET ACTION - CHAT UI
+   ========================================== */
+
+:host {
+  --chat-primary: #1677c8;
+  --chat-primary-dark: #105a9e;
+  --chat-primary-light: #eaf4fd;
+  --chat-text: #172b43;
+  --chat-muted: #718096;
+  --chat-border: #dce8f4;
+  --chat-surface: #ffffff;
+}
+
+/* ==========================================
+   CHAT BACKGROUND
+   ========================================== */
+
+ion-content {
+  --background: #f5f8fc url(../../../../../assets/modules/forms/e_vector.svg) center;
+  --padding-bottom: 100px;
+}
+
+/* ==========================================
+   TICKET DETAILS DROPDOWN
+   ========================================== */
+
+ion-note {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+
+  display: block;
+  width: 100%;
+  height: max-content;
+  max-height: 42px;
+
+  padding: 7px 14px;
+
+  overflow: hidden;
+  cursor: pointer;
+
+  color: #ffffff !important;
+  background: linear-gradient(115deg,
+      #2188dc,
+      #1267b3);
+
+  border-radius: 0 0 17px 17px;
+
+  box-shadow: 0 4px 12px rgba(17, 87, 151, 0.18);
+
+  transition:
+    max-height 0.3s ease,
+    padding 0.3s ease;
+
+  b {
+    font-weight: 600;
+  }
+
+  b,
+  ion-text,
+  ion-row,
+  ion-icon {
+    color: #ffffff;
+  }
+
+  ion-grid {
+    padding: 3px 0;
+  }
+
+  ion-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+
+  ion-row:first-child {
+    padding-bottom: 5px;
+  }
+
+  .headers {
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: 100%;
+    color: #ffffff;
+    font-weight: 700;
+  }
+}
+
+.ion-note-expand {
+  max-height: 85vh;
+  padding: 18px 16px;
+  overflow-y: auto;
+
+  ion-row:first-child {
+    position: relative;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+
+    ion-button {
+      --box-shadow: none;
+      --background: rgba(255, 255, 255, 0.16);
+      z-index: 2;
+    }
+  }
+}
+
+.ion-note-no-expand {
+  max-height: 42px;
+}
+
+.click-div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 42px;
+  z-index: 2;
+}
+
+/* ==========================================
+   MAIN CHAT CONTAINER
+   ========================================== */
+
+.message-grid {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-height: 100%;
+
+  padding: 48px 12px 120px;
+
+  ion-row {
+    margin: 0;
+  }
+}
+
+/* ==========================================
+   DATE DIVIDER
+   ========================================== */
+
+.chat-date-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  margin: 13px 0 18px;
+
+  span {
+    padding: 5px 14px;
+
+    color: #52718f;
+    background: #e8f1fa;
+
+    border: 1px solid #dce8f4;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+
+    box-shadow: 0 2px 5px rgba(31, 78, 121, 0.05);
+  }
+}
+
+/* ==========================================
+   CHAT MESSAGE ROW
+   ========================================== */
+
+.chat-message-row {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  margin-bottom: 13px;
+}
+
+.incoming-row {
+  align-items: flex-start;
+}
+
+.outgoing-row {
+  align-items: flex-end;
+}
+
+/* ==========================================
+   CHAT BUBBLES
+   ========================================== */
+
+.chat-bubble {
+  position: relative;
+
+  width: fit-content;
+  max-width: 84%;
+  min-width: 75px;
+
+  padding: 11px 13px;
+
+  border-radius: 15px;
+
+  font-size: 13px;
+  line-height: 1.55;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Incoming message */
+
+.incoming-bubble {
+  color: #1b3149;
+
+  background: linear-gradient(145deg,
+      #ffffff,
+      #edf5fd);
+
+  border: 1px solid #d9e8f6;
+
+  border-bottom-left-radius: 4px;
+
+  box-shadow:
+    0 3px 8px rgba(39, 87, 132, 0.08),
+    0 1px 2px rgba(39, 87, 132, 0.04);
+}
+
+/* Outgoing message */
+
+.outgoing-bubble {
+  color: #ffffff;
+
+  background: linear-gradient(135deg,
+      #258de3,
+      #1269ba);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  border-bottom-right-radius: 4px;
+
+  box-shadow:
+    0 4px 11px rgba(21, 111, 190, 0.19),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+/* Initial ticket information */
+
+.ticket-initial-bubble {
+  max-width: 91%;
+  padding: 13px 14px;
+}
+
+.ticket-initial-bubble .bubble-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-info-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+
+  font-size: 12px;
+  line-height: 1.45;
+
+  span {
+    font-weight: 400;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+/* Sender name */
+
+.message-author {
+  margin-bottom: 5px;
+
+  color: #1765a6;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-transform: capitalize;
+}
+
+/* Resolution details */
+
+.resolution-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  margin-top: 9px;
+  padding-top: 8px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+
+  font-size: 11px;
+}
+
+/* ==========================================
+   MESSAGE TIME
+   ========================================== */
+
+.message-meta {
+  display: flex;
+  align-items: center;
+
+  margin-top: 4px;
+  padding: 0 5px;
+
+  color: #8997a7;
+
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.incoming-meta {
+  justify-content: flex-start;
+}
+
+.outgoing-meta {
+  justify-content: flex-end;
+}
+
+/* ==========================================
+   SYSTEM INFORMATION CARD
+   ========================================== */
+
+.system-message-row {
+  display: flex;
+  justify-content: flex-start;
+
+  width: 100%;
+  margin: 5px 0 17px;
+  padding-left: 3px;
+}
+
+.system-event-card {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  width: 88%;
+  max-width: 360px;
+
+  padding: 12px 12px 13px;
+
+  background: linear-gradient(145deg,
+      #ffffff 0%,
+      #edf6ff 100%);
+
+  border: 1px solid #cfe3f8;
+  border-radius: 15px;
+
+  box-shadow:
+    0 5px 13px rgba(31, 104, 164, 0.11),
+    0 1px 3px rgba(31, 104, 164, 0.05);
+}
+
+/* System icon */
+
+.system-icon {
+  display: flex;
+  flex-shrink: 0;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 31px;
+  height: 31px;
+
+  color: #ffffff;
+
+  background: linear-gradient(145deg,
+      #2695eb,
+      #0865b6);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 3px 7px rgba(22, 111, 190, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
+
+  ion-icon {
+    font-size: 19px;
+    color: #ffffff;
+  }
+}
+
+/* System content */
+
+.system-event-content {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.system-event-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  strong {
+    color: #193650;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  span {
+    color: #71869c;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+.system-event-title {
+  color: #1a3450;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.system-event-description {
+  color: #4b6178;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ATTACHMENT CARDS
+   ========================================== */
+
+.chat-attachment-card {
+  width: 100%;
+  margin-top: 11px;
+  padding: 10px;
+
+  color: #ffffff;
+
+  background: rgba(255, 255, 255, 0.13);
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+}
+
+.chat-attachment-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 9px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 17px;
+    color: white;
+  }
+
+  span {
+    font-size: 8.5px;
+    font-weight: 800 !important;
+    color: white;
+  }
+}
+
+.photo-count {
+  margin-left: auto;
+
+  padding: 4px 8px;
+
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+
+  border-radius: 20px;
+
+  font-size: 10px;
+}
+
+/* ==========================================
+   IMAGE GALLERY
+   ========================================== */
+
+.chat-image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+.chat-image-item {
+  position: relative;
+
+  width: 76px;
+  height: 76px;
+
+  overflow: hidden;
+
+  background: #e8f0f8;
+
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 11px;
+
+  box-shadow: 0 3px 9px rgba(10, 48, 83, 0.15);
+
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.image-number {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+
+  color: #ffffff;
+  background: rgba(13, 49, 82, 0.78);
+
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Before / After image */
+
+.chat-media-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 10px;
+
+  span {
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  img {
+    width: 105px;
+    height: 85px;
+
+    object-fit: cover;
+
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 9px;
+  }
+}
+
+/* ==========================================
+   REMINDER CARD
+   ========================================== */
+
+.reminder-message-row {
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+  margin: 12px 0;
+}
+
+.reminder-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 94%;
+  padding: 11px;
+
+  background: #fff9eb;
+
+  border: 1px solid #f4dfaa;
+  border-radius: 13px;
+
+  box-shadow: 0 3px 8px rgba(167, 124, 33, 0.08);
+}
+
+.reminder-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 31px;
+
+  color: #ffffff;
+  background: #e5a72b;
+
+  border-radius: 50%;
+
+  ion-icon {
+    font-size: 17px;
+  }
+}
+
+.reminder-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+
+  strong {
+    color: #755315;
+    font-size: 11px;
+  }
+
+  span {
+    color: #94743a;
+    font-size: 10px;
+  }
+}
+
+.reminder-card ion-button {
+  --background: #e4a329;
+  --color: #ffffff;
+  --border-radius: 8px;
+  --box-shadow: none;
+
+  height: 29px;
+  margin: 0;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ==========================================
+   CHAT COMPOSER / MESSAGE INPUT
+   ========================================== */
+
+ion-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 1000;
+
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  padding:
+    10px 12px calc(10px + var(--ion-safe-area-bottom, 0px));
+
+  background: transparent;
+
+  border: none;
+
+  box-shadow: none;
+}
+
+.chat-composer {
+  width: 100%;
+  max-width: 650px;
+
+  margin: 0 auto;
+
+  padding: 7px;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  border: 1px solid #dce9f7;
+  border-radius: 17px;
+
+  box-shadow:
+    0 5px 17px rgba(27, 91, 146, 0.14),
+    0 1px 4px rgba(27, 91, 146, 0.06);
+}
+
+.composer-input {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  width: 100%;
+  min-height: 42px;
+
+  padding: 3px 4px 3px 11px;
+
+  background: #f6f9fd;
+
+  border: 1px solid #e2ebf5;
+  border-radius: 12px;
+
+  ion-input {
+    flex: 1;
+
+    min-height: 38px;
+
+    --background: transparent;
+    --color: #243b53;
+    --placeholder-color: #8292a5;
+    --placeholder-opacity: 1;
+
+    --padding-start: 2px;
+    --padding-end: 4px;
+
+    font-size: 13px;
+  }
+}
+
+/* Send button */
+
+.composer-send-button {
+  flex-shrink: 0;
+
+  width: 37px;
+  height: 37px;
+
+  margin: 0;
+
+  --background: linear-gradient(145deg,
+      #268fe2,
+      #0868bb);
+
+  --color: #ffffff;
+  --border-radius: 50%;
+  --box-shadow: 0 3px 8px rgba(17, 103, 181, 0.24);
+
+  ion-icon {
+    font-size: 17px;
+    color: #ffffff;
+  }
+}
+
+.composer-send-button:active {
+  transform: scale(0.94);
+}
+
+/* ==========================================
+   FOOTER ENABLE / DISABLE STATES
+   ========================================== */
+
+.full-op {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.reduce-op {
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* ==========================================
+   IMAGE PREVIEW MODAL
+   ========================================== */
+
+.photo-preview-modal {
+  --width: 90%;
+  --max-width: 480px;
+  --height: 75%;
+  --max-height: 680px;
+
+  --border-radius: 12px;
+
+  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+
+  ion-toolbar {
+    --background: #ffffff;
+    --color: #1f2937;
+
+    border-bottom: 1px solid #edf1f6;
+
+    ion-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    ion-icon {
+      font-size: 21px;
+    }
+  }
+
+  ion-content.preview-content {
+    --background: #ffffff;
+  }
+
+  .img-holder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+
+      width: auto;
+      height: auto;
+
+      object-fit: contain;
+
+      border-radius: 8px;
+    }
+  }
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE ADJUSTMENTS
+   ========================================== */
+
+@media (max-width: 380px) {
+
+  .message-grid {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .chat-bubble {
+    max-width: 89%;
+    padding: 10px 11px;
+  }
+
+  .system-event-card {
+    width: 94%;
+    padding: 10px;
+  }
+
+  .ticket-initial-bubble {
+    max-width: 95%;
+  }
+
+  .chat-image-item {
+    width: 66px;
+    height: 66px;
+  }
+
+  .system-event-description {
+    font-size: 10.5px;
+  }
+
+}
+
+@media (min-width: 600px) {
+
+  .message-grid {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+}
+
+/* Outgoing message text */
+.outgoing-bubble {
+  color: #ffffff !important;
+
+  .bubble-content,
+  .message-author,
+  .ticket-info-line,
+  .ticket-info-line span,
+  .ticket-info-line strong,
+  .resolution-info,
+  .resolution-info span,
+  .resolution-info strong {
+    color: #ffffff !important;
+  }
+}
+
+/* Always visible double tick */
+.outgoing-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+
+  span {
+    color: #8292a5;
+    font-size: 10px;
+  }
+}
+
+.message-double-tick {
+  color: #1682d4 !important;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Time and ticks inside chat bubble */
+.bubble-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+
+  margin-top: 5px;
+
+  span {
+    font-size: 9px;
+    line-height: 1;
+  }
+}
+
+/* Sent message footer */
+.outgoing-bubble {
+  color: #ffffff !important;
+
+  .bubble-footer {
+    span {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    ion-icon {
+      color: #ffffff !important;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  }
+}
+
+/* Received message footer */
+.incoming-bubble {
+  .bubble-footer span {
+    color: #8191a3;
+  }
+}
+
+
+
+/* ==========================================
+   WHATSAPP STYLE MESSAGE FOOTER
+   ========================================== */
+
+.chat-bubble {
+  position: relative;
+  padding: 10px 12px 7px;
+}
+
+/* Message content */
+.bubble-content {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Time + tick alignment */
+.bubble-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+
+  width: 100%;
+  min-height: 14px;
+
+  margin-top: 4px;
+
+  line-height: 1;
+}
+
+/* Sent bubble */
+.outgoing-bubble {
+  color: #ffffff !important;
+
+  .bubble-content,
+  .ticket-info-line,
+  .ticket-info-line span,
+  .ticket-info-line strong,
+  .resolution-info,
+  .resolution-info span,
+  .resolution-info strong {
+    color: #ffffff !important;
+  }
+}
+
+/* Sent time */
+.outgoing-footer {
+  span {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-size: 9px;
+    font-weight: 500;
+  }
+
+  ion-icon {
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+/* Received time */
+.incoming-footer {
+  span {
+    color: #8191a3;
+    font-size: 9px;
+    font-weight: 500;
+  }
+}
+
+/* Attachments spacing */
+.outgoing-bubble {
+  .chat-image-list {
+    margin-bottom: 3px;
+  }
+
+  .chat-attachment-card {
+    margin-bottom: 3px;
+  }
+}
+
+/* Keep footer inside the bubble */
+.chat-bubble .bubble-footer {
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+ion-note {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0;
+  right: 0;
+  z-index: 30 !important;
+  display: block;
+  width: 100%;
+  max-height: 42px;
+  padding: 7px 14px;
+  overflow: hidden;
+  cursor: pointer;
+  color: #ffffff !important;
+  background: linear-gradient(115deg, #2188dc, #1267b3);
+  border-radius: 0 0 17px 17px;
+  box-shadow: 0 4px 12px rgba(17, 87, 151, 0.18);
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.ion-note-expand {
+  max-height: 85vh !important;
+  padding: 18px 16px !important;
+  overflow-y: auto !important;
+}
+
+.ion-note-no-expand {
+  max-height: 42px !important;
+}
+
+
+/* ==========================================
+   PREMIUM TICKET DETAILS DRAWER
+========================================== */
+
+.ticket-details-note {
+  position: relative !important;
+  display: block !important;
+
+  width: calc(100% - 22px) !important;
+
+  margin: 9px auto 16px !important;
+  padding: 0 !important;
+
+  overflow: hidden !important;
+
+  color: #173b65 !important;
+
+  background: linear-gradient(145deg,
+      #ffffff 0%,
+      #eaf4ff 55%,
+      #dcecff 100%) !important;
+
+  border: 1px solid rgba(255, 255, 255, .95);
+  border-radius: 19px !important;
+
+  box-shadow:
+    0 8px 20px rgba(32, 100, 160, .17),
+    0 3px 6px rgba(32, 100, 160, .08),
+    inset 0 2px 3px rgba(255, 255, 255, .95),
+    inset 0 -2px 4px rgba(72, 135, 194, .1) !important;
+
+  transition: max-height .3s ease;
+}
+
+/* COLLAPSED CARD */
+
+.ticket-note-collapsed {
+  max-height: 65px !important;
+}
+
+.ticket-collapsed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 64px;
+
+  padding: 9px 13px;
+
+  background: linear-gradient(120deg,
+      #e8f4ff,
+      #d5eaff);
+
+  cursor: pointer;
+}
+
+.ticket-collapsed-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ticket-note-icon,
+.ticket-details-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  color: #ffffff;
+
+  background: linear-gradient(145deg,
+      #36a3f1,
+      #0866b5);
+
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 14px;
+
+  box-shadow:
+    0 4px 9px rgba(13, 99, 174, .24),
+    inset 0 2px 3px rgba(255, 255, 255, .3);
+
+  ion-icon {
+    color: #ffffff;
+    font-size: 22px;
+  }
+}
+
+.ticket-note-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  span {
+    color: #66829f;
+    font-size: 10px;
+  }
+
+  strong {
+    color: #154b7d;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.ticket-expand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 33px;
+  height: 33px;
+
+  color: #176db7;
+
+  background: linear-gradient(145deg, #fff, #d8eaff);
+
+  border: 1px solid #c7def4;
+  border-radius: 50%;
+
+  box-shadow:
+    0 3px 7px rgba(30, 98, 155, .13),
+    inset 0 1px 2px #fff;
+
+  ion-icon {
+    font-size: 19px;
+  }
+}
+
+/* EXPANDED CARD */
+
+.ticket-note-expanded {
+  max-height: 75vh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* HEADER */
+
+.ticket-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 14px;
+
+  background: linear-gradient(120deg,
+      #e7f3ff,
+      #d5eaff);
+
+  border-bottom: 1px solid #d0e3f5;
+}
+
+.ticket-details-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h3 {
+    margin: 0;
+
+    color: #153f6d;
+
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #718ba7;
+    font-size: 10px;
+  }
+}
+
+.ticket-details-close {
+  width: 34px;
+  height: 34px;
+
+  margin: 0;
+
+  --color: #1768ac;
+  --background: #ffffff;
+  --border-radius: 50%;
+
+  --box-shadow:
+    0 3px 7px rgba(32, 93, 145, .13),
+    inset 0 1px 2px #ffffff;
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+/* TICKET ID HIGHLIGHT */
+
+.ticket-id-highlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin: 12px 12px 15px;
+  padding: 11px 12px;
+
+  background: linear-gradient(145deg,
+      #238fdf,
+      #1169b5);
+
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 13px;
+
+  box-shadow:
+    0 5px 11px rgba(15, 102, 179, .22),
+    inset 0 2px 3px rgba(255, 255, 255, .22);
+
+  strong {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.ticket-id-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #ffffff;
+
+  font-size: 11px;
+
+  ion-icon {
+    color: #ffffff;
+    font-size: 17px;
+  }
+}
+
+/* DETAILS GRID */
+
+.ticket-details-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  row-gap: 14px;
+
+  padding: 3px 12px 13px;
+}
+
+.ticket-detail-item {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 8px;
+
+  min-width: 0;
+  padding: 5px 4px;
+}
+
+.ticket-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  color: #1974bb;
+
+  background: linear-gradient(145deg,
+      #ffffff,
+      #dcecff);
+
+  border: 1px solid #d0e3f6;
+  border-radius: 10px;
+
+  box-shadow:
+    0 3px 7px rgba(44, 110, 174, .12),
+    inset 0 1px 2px #ffffff;
+
+  ion-icon {
+    color: #1876bc;
+    font-size: 17px;
+  }
+}
+
+.ticket-detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+
+  span {
+    color: #7187a0;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  strong {
+    color: #173e68;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ISSUE CARD */
+
+.ticket-issue-card {
+  margin: 3px 12px 10px;
+  padding: 12px;
+
+  background: linear-gradient(145deg,
+      #ffffff,
+      #e5f1ff);
+
+  border: 1px solid #d5e6f7;
+  border-radius: 13px;
+
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, .95),
+    0 3px 7px rgba(40, 100, 155, .09);
+
+  p {
+    margin: 9px 0 0;
+
+    color: #244d74;
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ticket-issue-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #1766a5;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ticket-issue-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  background: linear-gradient(145deg, #fff, #dcecff);
+
+  border: 1px solid #d1e4f7;
+  border-radius: 9px;
+
+  ion-icon {
+    color: #1975ba;
+    font-size: 17px;
+  }
+}
+
+/* COLLAPSE ACTION */
+
+.ticket-collapse-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 10px;
+
+  color: #176db3;
+
+  background: rgba(215, 235, 255, .5);
+
+  border-top: 1px solid #d7e8f8;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 15px;
+  }
+}
+
+/* SMALL DEVICES */
+
+@media (max-width: 360px) {
+
+  .ticket-details-grid {
+    column-gap: 3px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .ticket-detail-item {
+    gap: 5px;
+  }
+
+  .ticket-detail-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ticket-detail-text strong {
+    font-size: 10px;
+  }
+
+}
+
+
+
+/* ==========================================
+   STATIONARY COMPACT TICKET DETAILS DRAWER
+========================================== */
+
+.ticket-details-note {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 30 !important;
+  display: block !important;
+  width: calc(100% - 16px) !important;
+  margin: 6px auto 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: #1e293b !important;
+  background: #ffffff !important;
+  border: 1px solid #dbe4ef !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+  transition: max-height 0.25s ease !important;
+}
+
+/* Collapsed Bar (Compact 46px height) */
+.ticket-note-collapsed {
+  max-height: 46px !important;
+}
+
+.ticket-collapsed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 6px 12px;
+  background: linear-gradient(120deg, #f0f7ff, #e6f2ff);
+  cursor: pointer;
+}
+
+.ticket-collapsed-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-note-icon,
+.ticket-details-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: linear-gradient(145deg, #258de3, #105a9e);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(16, 90, 158, 0.2);
+
+  ion-icon {
+    color: #ffffff;
+    font-size: 16px;
+  }
+}
+
+.ticket-note-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  span {
+    color: #64748b;
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  strong {
+    color: #0f3a63;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.ticket-expand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: #176db7;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+
+  ion-icon {
+    font-size: 15px;
+  }
+}
+
+/* Expanded Drawer (Compact & Scrollable) */
+.ticket-note-expanded {
+  max-height: 62vh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+.ticket-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #f1f7fe;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ticket-details-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h3 {
+    margin: 0;
+    color: #0f3a63;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  span {
+    display: block;
+    color: #64748b;
+    font-size: 9.5px;
+  }
+}
+
+.ticket-details-close {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  --color: #475569;
+  --background: #ffffff;
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+
+  ion-icon {
+    font-size: 17px;
+  }
+}
+
+/* Ticket ID Highlight */
+.ticket-id-highlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 10px 6px;
+  padding: 7px 10px;
+  background: linear-gradient(135deg, #2188dc, #1267b3);
+  border-radius: 9px;
+
+  strong {
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.ticket-id-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #e0f2fe;
+  font-size: 10.5px;
+
+  ion-icon {
+    color: #ffffff;
+    font-size: 14px;
+  }
+
+  span {
+    font-weight: 800 !important;
+    color: white;
+  }
+}
+
+/* Compact 2-Column Details Grid */
+.ticket-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  padding: 4px 10px 8px;
+}
+
+.ticket-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 2px;
+}
+
+.ticket-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+
+  ion-icon {
+    color: #1974bb;
+    font-size: 13px;
+  }
+}
+
+.ticket-detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+
+  span {
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  strong {
+    color: #1e293b;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Compact Issue Card */
+.ticket-issue-card {
+  margin: 0 10px 8px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+
+  p {
+    margin: 4px 0 0;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ticket-issue-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1766a5;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ticket-issue-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #e0f2fe;
+  border-radius: 6px;
+
+  ion-icon {
+    color: #1975ba;
+    font-size: 13px;
+  }
+}
+
+/* Compact Collapse Action */
+.ticket-collapse-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px;
+  color: #176db3;
+  background: #f1f7fe;
+  border-top: 1px solid #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 14px;
+  }
+
+  span {
+    font-weight: 800 !important;
+  }
+}
+
+/* Add matching top padding to chat list so messages start cleanly below the stationary bar */
+.message-grid {
+  padding-top: 60px !important;
+}
+
+
+/* Force left alignment inside the drawer, overriding ion-header's ion-text-center */
+.ticket-details-note {
+  text-align: left !important;
+}
+
+.ticket-details-title {
+  text-align: left !important;
+
+  h3,
+  span {
+    text-align: left !important;
+  }
+}
+
+.ticket-details-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px 12px !important;
+  padding: 6px 12px 10px !important;
+  align-items: start !important;
+}
+
+.ticket-detail-item {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  padding: 2px 0 !important;
+  text-align: left !important;
+}
+
+.ticket-detail-text {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+
+  span,
+  strong {
+    text-align: left !important;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ticket-issue-card {
+  margin: 2px 12px 10px !important;
+  padding: 10px 12px !important;
+  text-align: left !important;
+
+  p {
+    text-align: left !important;
+    margin: 5px 0 0 !important;
+  }
+}
+
+.drawer-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --min-height: auto;
+  pointer-events: auto !important;
+  overflow: visible !important;
+
+}
+
+.ticket-details-note {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.ticket-note-collapsed {
+  max-height: 46px !important;
+  overflow: hidden !important;
+}
+
+.ticket-note-expanded {
+  max-height: 65vh !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ticket-details-note {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  display: block !important;
+  width: calc(100% - 16px) !important;
+  margin: 4px auto 6px !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.message-grid {
+  padding-top: 8px !important;
+}
+
+/* Fix footer layout: keeps chat strictly above the composer with proper safe area */
+ion-footer {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+  box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05) !important;
+  z-index: 10 !important;
+}
+
+/* Center the composer cleanly inside the footer */
+.chat-composer {
+  width: 100% !important;
+  max-width: 650px !important;
+  margin: 0 auto !important;
+  padding: 6px !important;
+  background: #f8fafc !important;
+  border: 1px solid #dce9f7 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+/* Remove extra bottom padding inside chat since footer is no longer floating over it */
+ion-content {
+  --padding-bottom: 12px !important;
+}
+
+.message-grid {
+  padding-bottom: 16px !important;
+}
+
+
+
+
+// Ticket raiser details footer page scss
+
+ion-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+
+  .btn-box {
+    flex: 1;
+    max-width: 320px;
+    margin: 0 !important;
+  }
+
+  .reply-box-wrapper,
+  .escalate-box {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .reply-box-wrapper {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #dce9f7;
+    border-radius: 14px;
+    padding: 2px 6px;
+
+    .reply-box:first-child {
+      flex: 1;
+      width: auto;
+    }
+
+    .reply-box:last-child {
+      position: static;
+      width: auto;
+    }
+  }
+}
+
+.composer-close-button {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --color: #64748b;
+  --background: #e2e8f0;
+  --border-radius: 50%;
+  --box-shadow: none;
+
+  ion-icon {
+    font-size: 19px;
+    color: #475569;
+  }
+}
+
+.composer-close-button:active {
+  transform: scale(0.92);
+}
+
+.request-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+
+  ion-icon {
+    font-size: 13px;
+  }
+
+  span {
+    font-weight: 800 !important;
+    color: white;
+  }
+}
+
+/* Badge on blue outgoing bubble */
+.badge-outgoing {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+
+  ion-icon {
+    color: #ffffff;
+  }
+}
+
+/* Badge on white incoming bubble */
+.badge-incoming {
+  background: #e0f2fe;
+  color: #0369a1;
+
+  ion-icon {
+    color: #0284c7;
+  }
+}
+
+
+// Ticket Viewer side updation scss

@@ -49,6 +49,7 @@ export class TicketRaiserActionPage
   username;
   today;
   refreshSubscription;
+  ticketDetailsExpanded: boolean = true;
 
   ticketImages: string[] = [];
 
@@ -274,13 +275,8 @@ export class TicketRaiserActionPage
     }
   }
 
-  closeTicDetails() {
-    this.note_open_state = false;
-  }
 
-  openTicDetails() {
-    if (!this.note_open_state) this.note_open_state = true;
-  }
+
 
   display() {
     this.getTicket(true);
@@ -297,5 +293,15 @@ export class TicketRaiserActionPage
       this.preview_state = false;
       this.preview_img = null;
     }
+  }
+
+  openTicDetails() {
+    this.note_open_state = true;
+    this.cdr.detectChanges();
+  }
+
+  closeTicDetails() {
+    this.note_open_state = false;
+    this.cdr.detectChanges();
   }
 }
