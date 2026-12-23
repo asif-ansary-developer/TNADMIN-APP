@@ -75,6 +75,8 @@ export class ViewStatusAdminPage implements OnInit {
     }
   }
 
+
+
   ngOnInit() {
     this.actRoute.queryParams.subscribe((params) => {
       this.tab = params['tab'];
@@ -116,9 +118,15 @@ export class ViewStatusAdminPage implements OnInit {
     });
   }
 
-  ionViewDidEnter() {
-    if (this.reload) this.display();
+  // ionViewDidEnter() {
+  //   // if (this.reload) this.display();
+  //   this.display();
+  // }
+
+  ionViewWillEnter() {
+    this.display();
   }
+
 
   display() {
     this.loading_tickets = true;
@@ -467,24 +475,25 @@ export class ViewStatusAdminPage implements OnInit {
     this.isFetchingEsc = true;
     const username = this.username || localStorage.getItem('username') || '';
     const params: any = {
+      u_id: username,
       page: this.current_page_esc || 1,
       limit: 10,
     };
 
-    if (this.role === '1') {
-      params.scope = 'all';
-    } else if (this.role === 'ven') {
-      params.scope = 'vendor';
-      params.v_id = username;
-    } else if (this.role === '96') {
-      params.scope = 'hq';
-      params.hq_id = username;
-    }
-
-    this.api.get_escalated_tickets(params).subscribe({
+    this.api.get_escalated_ticketsDM_Side(params).subscribe({
       next: (res: any) => {
         this.isFetchingEsc = false;
-        const data = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+        const data = Array.isArray(parsed?.hq_escalated?.tickets)
+          ? parsed.hq_escalated.tickets
+          : Array.isArray(parsed?.tickets)
+            ? parsed.tickets
+            : Array.isArray(parsed?.data)
+              ? parsed.data
+              : Array.isArray(parsed)
+                ? parsed
+                : [];
+
         this.escalated_tickets =
           params.page === 1 ? data : this.escalated_tickets.concat(data);
         this.loading_escalated_tickets = false;

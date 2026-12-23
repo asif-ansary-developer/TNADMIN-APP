@@ -132,8 +132,12 @@ export class ViewStatusVendorPage implements OnInit {
     });
   }
 
-  ionViewDidEnter() {
-    if (this.reload) this.display();
+  // ionViewDidEnter() {
+  //   if (this.reload) this.display();
+  // }
+
+  ionViewWillEnter() {
+    this.display();
   }
 
   // getTickets(event) {

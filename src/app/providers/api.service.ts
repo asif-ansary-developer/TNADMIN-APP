@@ -1980,4 +1980,12 @@ export class ApiService {
       { params }
     );
   }
+
+  get_escalated_ticketsDM_Side(params: any) {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/cw_tickets_hq_escalated_tahsildar_get',
+      { params }
+    );
+  }
+
 }

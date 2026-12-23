@@ -2067,7 +2067,7 @@ export class ViewStatusAdmin2Page implements OnInit {
 
 
   openTicketResolverAction(ticketId) {
-    this.router.navigateByUrl('ticket-system/ticket-viewer', {
+    this.router.navigateByUrl('ticket-system/ticket-resolver-action', {
       state: { ticket_id: ticketId },
     });
   }
@@ -2150,19 +2150,19 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
   openEscalatedTicket(ticketId: any) {
-    // if (this.role === '1') {
-    //   this.router.navigateByUrl('ticket-system/ticket-resolver-action', {
-    //     state: { ticket_id: ticketId, p_role: 'resolver' },
-    //   });
-    // } else if (this.role === 'ven') {
-    //   this.router.navigateByUrl('ticket-system/ticket-raiser-action', {
-    //     state: { ticket_id: ticketId },
-    //   });
-    // } else {
-    //   // Role 96 (Tahsildar) stays on readonly viewer
-    //   this.router.navigateByUrl('ticket-system/ticket-viewer', {
-    //     state: { ticket_id: ticketId },
-    //   });
-    // }
+    if (this.role === '1') {
+      this.router.navigateByUrl('ticket-system/ticket-resolver-action', {
+        state: { ticket_id: ticketId, p_role: 'resolver' },
+      });
+    } else if (this.role === 'ven') {
+      this.router.navigateByUrl('ticket-system/ticket-raiser-action', {
+        state: { ticket_id: ticketId },
+      });
+    } else {
+      // Role 96 (Tahsildar) stays on readonly viewer
+      this.router.navigateByUrl('ticket-system/ticket-viewer', {
+        state: { ticket_id: ticketId },
+      });
+    }
   }
 }

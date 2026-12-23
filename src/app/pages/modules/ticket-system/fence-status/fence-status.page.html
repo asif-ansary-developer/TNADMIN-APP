@@ -129,7 +129,7 @@
     <div class="active-district-chip" *ngIf="viewMode === 'map' && selectedDistrict !== 'all'">
       <span class="district-chip-name">{{ selectedDistrict }}</span>
       <span class="district-chip-count">{{ filteredStations.length }}</span>
-      <button type="button" class="district-chip-close" (click)="resetMap()" aria-label="Clear district">
+      <button type="button" class="district-chip-close" (click)="refreshData()" aria-label="Clear district">
         ×
       </button>
     </div>
