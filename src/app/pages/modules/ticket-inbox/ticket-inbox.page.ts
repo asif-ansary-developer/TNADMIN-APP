@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { ApiService } from 'src/app/providers/api.service';
 import * as moment from 'moment';
 import * as XLSX from 'xlsx';
-import { ActionSheetController, IonContent, LoadingController } from '@ionic/angular';
+import { ActionSheetController, IonContent, LoadingController, ToastController } from '@ionic/angular';
 import { Capacitor } from '@capacitor/core';
 
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -11,7 +11,7 @@ import { Share } from '@capacitor/share';
 import { FileOpener } from '@capacitor-community/file-opener';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { finalize, forkJoin, Subscription } from 'rxjs';
+import { finalize, forkJoin, Subscription, timeout } from 'rxjs';
 
 
 @Component({
@@ -34,6 +34,24 @@ export class TicketInboxPage implements OnInit {
   currentPage: number = 1;
   noMoreData: boolean = false;
   totalCount: number = 0;
+
+
+
+  private exportTimeoutHandle: any;
+
+
+
+  exportElapsedText: string = '00:00';
+
+  private exportTimerInterval: any;
+  private exportStartTime: number = 0;
+
+  exportCancelled: boolean = false;
+  exportStatusText: string = '';
+  exportProgress: number = 0; // 0 to 100
+  exportFailed: boolean = false;
+  private activeExportSub?: Subscription;
+
 
   todayDate: string = moment().format('YYYY-MM-DD');
   showDistrictModal: boolean = false;
@@ -97,7 +115,8 @@ export class TicketInboxPage implements OnInit {
   constructor(private api: ApiService,
     private router: Router,
     private actionSheetCtrl: ActionSheetController,
-    private loadingCtrl: LoadingController
+    private loadingCtrl: LoadingController,
+    private toastCtrl: ToastController
   ) {
     this.role = localStorage.getItem('role') || '';
     this.username = localStorage.getItem('username') || '';
@@ -154,12 +173,16 @@ export class TicketInboxPage implements OnInit {
     }
   }
 
+  // onDistrictChange() {
+  //   if (this.selectedDistrict !== 'all') {
+  //     this.selectedScope = 'district_tickets';
+  //   } else if (this.selectedScope === 'district_tickets') {
+  //     this.selectedScope = this.role === '1' ? 'all' : 'raised_tickets';
+  //   }
+  //   this.resetAndLoad();
+  // }
+
   onDistrictChange() {
-    if (this.selectedDistrict !== 'all') {
-      this.selectedScope = 'district_tickets';
-    } else if (this.selectedScope === 'district_tickets') {
-      this.selectedScope = this.role === '1' ? 'all' : 'raised_tickets';
-    }
     this.resetAndLoad();
   }
 
@@ -346,9 +369,11 @@ export class TicketInboxPage implements OnInit {
         'Station Code': t.station_code || '',
         'Category': t.difficulty || '',
         'Issue Description': (t.issue || '').trim(),
-        'Raiser Name': t.raiser_name || t.ticket_owner || '',
+        'Raiser Name': this.getTicketOwnerDisplay(t),
         'Raiser Phone': t.ticket_owner_number || '',
-        'Resolver': t.resolver || 'Unassigned',
+        'Resolver': (!t.resolver || t.resolver.includes('unassigned'))
+          ? 'Unassigned'
+          : this.getResolverDisplay(t),
         'Payment Involved': String(t.payment_involved) === '1' ? 'Yes' : 'No',
         'Current Event': t.tickets_event || '',
         'SLA Status': this.getLifecycleLabel(t),
@@ -462,62 +487,62 @@ export class TicketInboxPage implements OnInit {
 
 
 
-  async downloadReport(format: 'xlsx' | 'csv' | 'pdf') {
-    if (this.content) {
-      this.content.scrollToTop(300);
-    }
-    this.exporting = true;
-    const allRows: any[] = [];
-    let page = 1;
-    let totalExpected = 0;
+  // async downloadReport(format: 'xlsx' | 'csv' | 'pdf') {
+  //   if (this.content) {
+  //     this.content.scrollToTop(300);
+  //   }
+  //   this.exporting = true;
+  //   const allRows: any[] = [];
+  //   let page = 1;
+  //   let totalExpected = 0;
 
-    try {
-      while (page <= 50) {
-        const params = this.buildApiParams(false);
-        params.page = page;
+  //   try {
+  //     while (page <= 50) {
+  //       const params = this.buildApiParams(false);
+  //       params.page = page;
 
-        const res: any = await this.api
-          .get_cw_tickets_inbox_data(params)
-          .toPromise();
+  //       const res: any = await this.api
+  //         .get_cw_tickets_inbox_data(params)
+  //         .toPromise();
 
-        const rows = Array.isArray(res)
-          ? res
-          : Array.isArray(res?.data)
-            ? res.data
-            : [];
+  //       const rows = Array.isArray(res)
+  //         ? res
+  //         : Array.isArray(res?.data)
+  //           ? res.data
+  //           : [];
 
-        if (res && typeof res.total_count === 'number') {
-          totalExpected = res.total_count;
-        }
+  //       if (res && typeof res.total_count === 'number') {
+  //         totalExpected = res.total_count;
+  //       }
 
-        if (rows.length === 0) break;
-        if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) break;
+  //       if (rows.length === 0) break;
+  //       if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) break;
 
-        allRows.push(...rows);
+  //       allRows.push(...rows);
 
-        if (totalExpected > 0 && allRows.length >= totalExpected) break;
-        page++;
-      }
+  //       if (totalExpected > 0 && allRows.length >= totalExpected) break;
+  //       page++;
+  //     }
 
-      if (allRows.length === 0) {
-        alert('No tickets found for the selected filters.');
-        return;
-      }
+  //     if (allRows.length === 0) {
+  //       alert('No tickets found for the selected filters.');
+  //       return;
+  //     }
 
-      if (format === 'xlsx') {
-        await this.generateExcel(allRows);
-      } else if (format === 'csv') {
-        await this.generateCsv(allRows);
-      } else {
-        await this.generatePdf(allRows);
-      }
-    } catch (err) {
-      console.error('Export failed:', err);
-      alert('Unable to download report. Please try again.');
-    } finally {
-      this.exporting = false;
-    }
-  }
+  //     if (format === 'xlsx') {
+  //       await this.generateExcel(allRows);
+  //     } else if (format === 'csv') {
+  //       await this.generateCsv(allRows);
+  //     } else {
+  //       await this.generatePdf(allRows);
+  //     }
+  //   } catch (err) {
+  //     console.error('Export failed:', err);
+  //     alert('Unable to download report. Please try again.');
+  //   } finally {
+  //     this.exporting = false;
+  //   }
+  // }
 
 
   private async generatePdf(rawRows: any[]) {
@@ -702,15 +727,15 @@ export class TicketInboxPage implements OnInit {
 
     return `${districtPrefix}TNSMART_${this.selectedScope}_${moment().format('YYYY-MM-DD')}.${ext}`;
   }
-  openExportOptions() {
-    if (this.exporting) return;
-    this.showExportModal = true;
-  }
+  // openExportOptions() {
+  //   if (this.exporting) return;
+  //   this.showExportModal = true;
+  // }
 
-  selectExportFormat(format: 'xlsx' | 'pdf') {
-    this.showExportModal = false;
-    this.downloadReport(format);
-  }
+  // selectExportFormat(format: 'xlsx' | 'pdf') {
+  //   this.showExportModal = false;
+  //   this.downloadReport(format);
+  // }
 
   onStatusChipClick(statusVal: string) {
     this.selectedStatus = statusVal;
@@ -852,11 +877,266 @@ export class TicketInboxPage implements OnInit {
     }
   }
 
+  // ngOnDestroy() {
+  //   if (this.activeLoadSub) {
+  //     this.activeLoadSub.unsubscribe();
+  //   }
+  // }
+
+
+
+  getTicketOwnerDisplay(ticket: any): string {
+    return (
+      ticket?.ticket_owner_name ||
+      ticket?.raiser_name ||
+      ticket?.ticket_owner ||
+      '-'
+    );
+  }
+
+  getResolverDisplay(ticket: any): string {
+    return (
+      ticket?.resolver_name ||
+      ticket?.resolver ||
+      ticket?.resolver_tag ||
+      '-'
+    );
+  }
+
+
+  openExportOptions() {
+    if (this.loading) {
+      this.showToast('Please wait until tickets finish loading before exporting.', 'warning');
+      return;
+    }
+    if (this.exporting) return;
+    this.showExportModal = true;
+  }
+
+  selectExportFormat(format: 'xlsx' | 'pdf') {
+    this.showExportModal = false;
+    this.downloadReport(format);
+  }
+
+
+
+
+
+
+
+  private fetchExportPage(params: any): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.activeExportSub = this.api
+        .get_cw_tickets_inbox_data(params)
+        .subscribe({
+          next: (res) => resolve(res),
+          error: (err) => reject(err),
+        });
+    });
+  }
+
+  private fetchExportPageWithTimeout(params: any, ms: number): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.activeExportSub = this.api
+        .get_cw_tickets_inbox_data(params)
+        .pipe(timeout(ms))
+        .subscribe({
+          next: (res) => resolve(res),
+          error: (err) => reject(err),
+        });
+    });
+  }
+
   ngOnDestroy() {
+
+
+    if (this.activeLoadSub) this.activeLoadSub.unsubscribe();
+    if (this.activeExportSub) this.activeExportSub.unsubscribe();
+    this.stopExportTimer();
+
     if (this.activeLoadSub) {
       this.activeLoadSub.unsubscribe();
+    }
+    if (this.activeExportSub) {
+      this.activeExportSub.unsubscribe();
+    }
+    if (this.exportTimeoutHandle) {
+      clearTimeout(this.exportTimeoutHandle);
+    }
+  }
+
+  private startExportTimer() {
+    this.stopExportTimer();
+    this.exportStartTime = Date.now();
+    this.exportElapsedText = '00:00';
+    this.exportTimerInterval = setInterval(() => {
+      const sec = Math.floor((Date.now() - this.exportStartTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      this.exportElapsedText = `${mm}:${ss}`;
+    }, 1000);
+  }
+
+  private stopExportTimer() {
+    if (this.exportTimerInterval) {
+      clearInterval(this.exportTimerInterval);
+      this.exportTimerInterval = null;
     }
   }
 
 
+
+  private async showToast(
+    message: string,
+    color: string = 'dark',
+    position: 'top' | 'bottom' = 'top',
+    customClass: string = 'export-status-toast'
+  ) {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 4500,
+      position,
+      color,
+      cssClass: customClass,
+    });
+    await toast.present();
+  }
+
+  cancelExport() {
+    this.exportCancelled = true;
+    this.exporting = false;
+    this.exportFailed = false;
+    this.exportProgress = 0;
+    this.exportStatusText = '';
+    if (this.activeExportSub) {
+      this.activeExportSub.unsubscribe();
+      this.activeExportSub = undefined;
+    }
+    this.showToast(
+      'Download stopped',
+      'light',
+      'top',
+      'toast-stopped-black'
+    );
+  }
+
+  async downloadReport(format: 'xlsx' | 'csv' | 'pdf') {
+    if (this.loading) {
+
+      this.showToast('Please wait until data finishes loading.', 'warning');
+      return;
+    }
+    if (this.exporting) return;
+
+    if (this.content) {
+      this.content.scrollToTop(300);
+    }
+
+    this.exportCancelled = false;
+    this.exportFailed = false;
+    this.exporting = true;
+    this.exportProgress = 1;
+    this.exportStatusText = `Downloading ${format.toUpperCase()}...`;
+
+    const allRows: any[] = [];
+    let page = 1;
+    let totalExpected = this.totalCount || 0;
+
+    try {
+      while (page <= 50 && !this.exportCancelled) {
+        const params = this.buildApiParams(false);
+        params.page = page;
+
+        const res: any = await this.fetchExportPage(params);
+        if (this.exportCancelled) return;
+
+        const rows = Array.isArray(res)
+          ? res
+          : Array.isArray(res?.data)
+            ? res.data
+            : [];
+
+        if (res && typeof res.total_count === 'number' && res.total_count > 0) {
+          totalExpected = res.total_count;
+        }
+
+        if (rows.length === 0) break;
+        if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) break;
+
+        allRows.push(...rows);
+
+        // Real percentage (capped at 90% until file generation starts)
+        if (totalExpected > 0) {
+          this.exportProgress = Math.min(90, Math.max(1, Math.round((allRows.length / totalExpected) * 90)));
+        } else {
+          this.exportProgress = Math.min(90, this.exportProgress + 10);
+        }
+
+        if (totalExpected > 0 && allRows.length >= totalExpected) break;
+        page++;
+      }
+
+      if (this.exportCancelled) return;
+
+      if (allRows.length === 0) {
+        this.exporting = false;
+        this.exportProgress = 0;
+        this.showToast('No tickets found for the selected filters.', 'warning');
+        return;
+      }
+
+      this.exportProgress = 95;
+      this.exportStatusText = `Generating ${format.toUpperCase()}...`;
+
+      // await this.showToast(
+      //   `${format.toUpperCase()} report ready (${allRows.length} records) — opening file...`,
+      //   'success',
+      //   'top'
+      // );
+
+      await this.showToast(
+        'Download completed successfully',
+        'success',
+        'top',
+        'toast-success-white'
+      );
+
+      if (format === 'xlsx') {
+        await this.generateExcel(allRows);
+      } else if (format === 'csv') {
+        await this.generateCsv(allRows);
+      } else {
+        await this.generatePdf(allRows);
+      }
+
+      this.exportProgress = 100;
+    } catch (err: any) {
+      if (this.exportCancelled) return;
+      console.error('Export failed:', err);
+      this.exportFailed = true;
+
+      const reason =
+        err?.status === 0
+          ? 'Network error. Check your internet connection.'
+          : err?.message || 'Unable to download report. Please try again.';
+
+      this.exportStatusText = `Failed: ${reason}`;
+      await this.showToast(reason, 'danger', 'top');
+
+      setTimeout(() => {
+        this.exporting = false;
+        this.exportFailed = false;
+        this.exportProgress = 0;
+        this.exportStatusText = '';
+      }, 4000);
+      return;
+    } finally {
+      if (!this.exportCancelled && !this.exportFailed) {
+        this.exporting = false;
+        this.exportProgress = 0;
+        this.exportStatusText = '';
+      }
+      this.activeExportSub = undefined;
+    }
+  }
 }

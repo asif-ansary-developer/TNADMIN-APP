@@ -1988,4 +1988,22 @@ export class ApiService {
     );
   }
 
+  get_active_vendors() {
+    return this.http.get(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/active_vendors_get'
+    );
+  }
+
+  reassign_ticket_vendor(payload: {
+    ticket_id: string;
+    new_vendor: string;
+    old_vendor: string;
+    u_id: string;
+  }) {
+    return this.http.post(
+      'https://beta-tnsmart.rimes.int/index.php/Api_mobile/Api_admin/cw_ticket_reassign_vendor',
+      payload
+    );
+  }
+
 }

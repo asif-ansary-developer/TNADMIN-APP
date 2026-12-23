@@ -22,7 +22,7 @@
         (ionInput)="onSearchInput($event)" [debounce]="450" show-clear-button="always">
       </ion-searchbar>
 
-      <button type="button" class="search-export-btn" (click)="openExportOptions()" [disabled]="exporting"
+      <button type="button" class="search-export-btn" (click)="openExportOptions()" [disabled]="loading || exporting"
         title="Export Report">
         <ion-icon name="cloud-download-outline"></ion-icon>
         <span>Export</span>
@@ -187,7 +187,28 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-progress-bar type="indeterminate" color="primary" *ngIf="exporting"></ion-progress-bar>
+  <div class="export-progress-banner" *ngIf="exporting" [class.is-failed]="exportFailed">
+    <div class="ep-left">
+      <div class="ep-icon-wrap" [class.is-failed]="exportFailed">
+        <ion-spinner *ngIf="!exportFailed" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="exportFailed" name="alert-circle"></ion-icon>
+      </div>
+      <div class="ep-text">
+        <div class="ep-title-row">
+          <span class="ep-title">{{ exportStatusText }}</span>
+          <span class="ep-percent" *ngIf="!exportFailed">{{ exportProgress }}%</span>
+        </div>
+        <div class="ep-bar-track" *ngIf="!exportFailed">
+          <div class="ep-bar-fill" [style.width.%]="exportProgress"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="ep-stop-btn" (click)="cancelExport()" aria-label="Stop download">
+      <ion-icon name="close-outline"></ion-icon>
+      <span>{{ exportFailed ? 'Close' : 'Stop' }}</span>
+    </button>
+  </div>
 
   <!-- Loading Skeleton -->
   <div *ngIf="loading" class="ion-padding">
@@ -235,12 +256,13 @@
         </div>
         <div class="meta-cell">
           <span class="lbl">Raiser</span>
-          <strong>{{ ticket.raiser_name || ticket.ticket_owner || '—' }}</strong>
+          <strong>{{ getTicketOwnerDisplay(ticket) }}</strong>
         </div>
         <div class="meta-cell">
           <span class="lbl">Resolver</span>
           <strong [class.unassigned-txt]="!ticket.resolver || ticket.resolver.includes('unassigned')">
-            {{ (!ticket.resolver || ticket.resolver.includes('unassigned')) ? 'Unassigned' : ticket.resolver }}
+            {{ (!ticket.resolver || ticket.resolver.includes('unassigned')) ? 'Unassigned' : getResolverDisplay(ticket)
+            }}
           </strong>
         </div>
       </div>
@@ -279,9 +301,9 @@
           <ion-title>{{ previewTicketId }} — Photo</ion-title>
           <ion-buttons slot="end">
 
-            <button type="button" class="header-action-btn close-pill-btn" (click)="previewImageSrc = ''">
+            <!-- <button type="button" class="header-action-btn close-pill-btn" (click)="previewImageSrc = ''">
               Close
-            </button>
+            </button> -->
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
@@ -291,9 +313,9 @@
           <div class="preview-frame">
             <img [src]="previewImageSrc" [alt]="previewTicketId" class="preview-img" />
           </div>
-          <button type="button" class="preview-dl-bar" (click)="downloadPreviewImage()">
+          <button type="button" class="preview-dl-bar" (click)="previewImageSrc = ''">
             <ion-icon name="download-outline"></ion-icon>
-            <span>Download Attachment</span>
+            <span>Close</span>
           </button>
         </div>
       </ion-content>

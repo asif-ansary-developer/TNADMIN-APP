@@ -377,6 +377,8 @@
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
           <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+          <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
         </div>
 
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -493,7 +495,8 @@
 
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
-          <p class="ticket-card-p" style="margin-top: 6px  auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+          <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
         </div>
 
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -609,6 +612,8 @@
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
           <p class="ticket-card-p">Station : {{ ticket['station_code'] | translate }}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+          <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
         </div>
 
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -877,7 +882,8 @@
 
           <div class="tc-meta-bar">
             <div class="tc-meta-left">
-              <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+              <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+
             </div>
 
             <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -887,6 +893,7 @@
 
 
           <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
+          <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
 
           <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
             <ion-row class="closed-row">
@@ -1188,7 +1195,8 @@
 
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
-          <p class="ticket-card-p" style="margin-top: 6px auto">Raiser : {{ticket['ticket_owner'] | translate}}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+
         </div>
 
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -1198,7 +1206,8 @@
 
 
       <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
-      <p class="ticket-card-p" style="margin-top: 6px auto">Resolver : {{ticket['resolver_tag'] | translate}}</p>
+      <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
+
 
 
 
@@ -1316,6 +1325,46 @@
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
           <p class="ticket-card-p">Station : {{ticket['station_code'] | translate}}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+          <!-- Resolver Section -->
+          <div class="resolver-section" (click)="$event.stopPropagation()">
+
+            <span class="resolver-caption">ASSIGNED TO</span>
+
+            <button *ngIf="canReassignResolver(ticket)" type="button" class="resolver-assignment"
+              (click)="onResolverClick($event, ticket); $event.stopPropagation()">
+
+              <span class="resolver-avatar">
+                <ion-icon name="person-outline"></ion-icon>
+              </span>
+
+              <span class="resolver-info">
+                <span class="resolver-name">
+                  {{ getResolverDisplay(ticket) | translate }}
+                </span>
+                <span class="resolver-role">Ticket Resolver</span>
+              </span>
+
+              <span class="resolver-action">
+                <ion-icon name="sync-outline"></ion-icon>
+              </span>
+
+            </button>
+
+            <div *ngIf="!canReassignResolver(ticket)" class="resolver-assignment resolver-static">
+              <span class="resolver-avatar">
+                <ion-icon name="person-outline"></ion-icon>
+              </span>
+
+              <span class="resolver-info">
+                <span class="resolver-name">
+                  {{ getResolverDisplay(ticket) | translate }}
+                </span>
+                <span class="resolver-role">Ticket Resolver</span>
+              </span>
+            </div>
+
+          </div>
         </div>
 
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
@@ -1429,7 +1478,8 @@
 
       <div class="tc-meta-bar">
         <div class="tc-meta-left">
-          <p class="ticket-card-p">Raiser : {{ ticket['ticket_owner'] | translate }}</p>
+          <p class="ticket-card-p">Raiser : {{ getTicketOwnerDisplay(ticket) | translate }}</p>
+
         </div>
         <span class="status-pill" [ngClass]="getTicketAgeClass(ticket)">
           {{ getTicketLifecycleLabel(ticket) }}
@@ -1437,7 +1487,8 @@
       </div>
 
       <p class="ticket-card-p">Station : {{ ticket['station_code'] | translate }}</p>
-      <p class="ticket-card-p">Resolver : {{ ticket['resolver_tag'] | translate }}</p>
+      <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
+
 
 
       <ng-container
@@ -1494,4 +1545,248 @@
     </ion-infinite-scroll-content>
   </ion-infinite-scroll>
 
+  <!-- <ion-modal [isOpen]="reassignModalOpen" (didDismiss)="reassignModalOpen = false" [initialBreakpoint]="0.78"
+    [breakpoints]="[0, 0.78, 0.95]" mode="ios">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-title>Select Vendor ({{ selectedReassignTicket?.district || 'District ' +
+            selectedReassignTicket?.district_id }})</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="reassignModalOpen = false">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+        <ion-toolbar>
+          <ion-searchbar mode="ios" placeholder="Search vendor name, ID, or mobile..." [(ngModel)]="vendorSearchTerm"
+            [debounce]="200" show-clear-button="focus">
+          </ion-searchbar>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding-horizontal">
+        <div *ngIf="loadingVendors" class="ion-text-center ion-padding">
+          <ion-spinner name="crescent" color="primary"></ion-spinner>
+          <p>Loading active vendors...</p>
+        </div>
+
+        <ion-list lines="full" *ngIf="!loadingVendors">
+          <ion-item button *ngFor="let vendor of filteredVendors" (click)="selectVendorForReassign(vendor)">
+            <ion-label>
+              <h2>{{ vendor['full_name'] || vendor['username'] }}</h2>
+              <p>ID: {{ vendor['username'] }} | {{ vendor['mobile_number'] }}</p>
+              <p *ngIf="!isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)"
+                style="color: #dc2626; font-size: 12px;">
+                Not assigned to {{ selectedReassignTicket?.district || ('District ' +
+                selectedReassignTicket?.district_id) }}
+              </p>
+              <p *ngIf="isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)"
+                style="color: #16a34a; font-size: 12px;">
+                Assigned to this district
+              </p>
+            </ion-label>
+            <ion-icon slot="end"
+              [name]="isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket) ? 'checkmark-circle' : 'alert-circle-outline'"
+              [color]="isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket) ? 'success' : 'danger'">
+            </ion-icon>
+          </ion-item>
+
+          <ion-item *ngIf="filteredVendors.length === 0" lines="none">
+            <ion-label class="ion-text-center" color="medium">No active vendors found</ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal> -->
+
+
+  <ion-modal [isOpen]="reassignModalOpen" (didDismiss)="reassignModalOpen = false" [initialBreakpoint]="0.78"
+    [breakpoints]="[0, 0.78, 0.95]" [handle]="true" mode="ios" cssClass="vendor-reassign-modal">
+
+    <ng-template>
+
+      <div class="vendor-modal-container">
+
+        <!-- Modal Header -->
+        <div class="vendor-modal-header">
+
+          <div class="vendor-header-top">
+
+            <div class="vendor-header-icon">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+
+            <div class="vendor-header-title">
+              <h2>Reassign Resolver</h2>
+
+              <p>Select a vendor for this ticket</p>
+            </div>
+
+            <button class="vendor-close-btn" type="button" (click)="reassignModalOpen = false">
+
+              <ion-icon name="close-outline"></ion-icon>
+
+            </button>
+
+          </div>
+
+          <!-- Ticket / District Information -->
+          <div class="vendor-ticket-info">
+
+            <div class="vendor-ticket-detail">
+              <span>District</span>
+
+              <strong>
+                {{ selectedReassignTicket?.district ||
+                ('District ' + selectedReassignTicket?.district_id) }}
+              </strong>
+            </div>
+
+            <div class="vendor-ticket-divider"></div>
+
+            <div class="vendor-ticket-detail">
+              <span>Ticket ID</span>
+
+              <strong>
+                {{ selectedReassignTicket?.t_id || '-' }}
+              </strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Search Section -->
+        <div class="vendor-search-section">
+
+          <div class="vendor-search-label">
+            <span>Available Vendors</span>
+
+            <span class="vendor-search-hint">
+              Select to reassign
+            </span>
+          </div>
+
+          <ion-searchbar class="vendor-custom-search" mode="ios" placeholder="Search name, vendor ID or mobile"
+            [(ngModel)]="vendorSearchTerm" [debounce]="200" show-clear-button="focus">
+          </ion-searchbar>
+
+        </div>
+
+        <!-- Vendor List -->
+        <ion-content class="vendor-list-content" [scrollY]="true">
+
+          <!-- Loading -->
+          <div *ngIf="loadingVendors" class="vendor-loading">
+
+            <ion-spinner name="crescent"></ion-spinner>
+
+            <p>Loading active vendors...</p>
+
+          </div>
+
+          <!-- Vendor Items -->
+          <div class="vendor-list" *ngIf="!loadingVendors">
+
+            <div class="vendor-list-item" *ngFor="let vendor of filteredVendors"
+              (click)="selectVendorForReassign(vendor)">
+
+              <!-- Vendor Avatar -->
+              <div class="vendor-avatar">
+
+                <ion-icon name="person-outline"></ion-icon>
+
+              </div>
+
+              <!-- Vendor Information -->
+              <div class="vendor-details">
+
+                <h3>
+                  {{ vendor['full_name'] || vendor['username'] }}
+                </h3>
+
+                <div class="vendor-meta">
+
+                  <span>
+                    <ion-icon name="id-card-outline"></ion-icon>
+                    {{ vendor['username'] }}
+                  </span>
+
+                  <span>
+                    <ion-icon name="call-outline"></ion-icon>
+                    {{ vendor['mobile_number'] }}
+                  </span>
+
+                </div>
+
+                <!-- District Assignment -->
+                <div class="vendor-assignment" [ngClass]="{
+                  'vendor-assigned':
+                  isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket),
+
+                  'vendor-not-assigned':
+                  !isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)
+                }">
+
+                  <ion-icon [name]="isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)
+                  ? 'checkmark-circle'
+                  : 'alert-circle-outline'">
+                  </ion-icon>
+
+                  <span>
+                    {{ isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)
+                    ? 'Assigned to this district'
+                    : 'Not assigned to this district' }}
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- Select Indicator -->
+              <div class="vendor-select-indicator">
+
+                <ion-icon [name]="isVendorAssignedToTicketDistrict(vendor, selectedReassignTicket)
+                ? 'chevron-forward-outline'
+                : 'alert-circle-outline'">
+                </ion-icon>
+
+              </div>
+
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="filteredVendors.length === 0" class="vendor-empty-state">
+
+              <div class="vendor-empty-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </div>
+
+              <h3>No Vendors Found</h3>
+
+              <p>
+                No active vendors match your search.
+              </p>
+
+            </div>
+
+          </div>
+
+        </ion-content>
+
+        <!-- Footer -->
+        <div class="vendor-modal-footer">
+
+          <ion-icon name="information-circle-outline"></ion-icon>
+
+          <span>
+            Select a vendor to update the ticket resolver.
+          </span>
+
+        </div>
+
+      </div>
+
+    </ng-template>
+
+  </ion-modal>
 </ion-content>

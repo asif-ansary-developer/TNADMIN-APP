@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { ActionSheetController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { ActionSheetController, AlertController, LoadingController, ModalController, NavController, ToastController } from '@ionic/angular';
 import { ApiService } from 'src/app/providers/api.service';
 import { DistrictSelectorPage } from '../district-selector/district-selector.page';
 import * as moment from 'moment';
@@ -41,6 +41,13 @@ export class ViewStatusAdmin2Page implements OnInit {
   loading_hq_tickets = true;
   loading_overall_tickets = false;
   loading_payment_tickets = false;
+
+  reassignModalOpen: boolean = false;
+  selectedReassignTicket: any = null;
+  activeVendors: any[] = [];
+  vendorSearchTerm: string = '';
+  loadingVendors: boolean = false;
+  reassigningVendor: boolean = false;
 
   tab = 'assigned_tickets';
   tab2 = 'HQ';
@@ -136,6 +143,8 @@ export class ViewStatusAdmin2Page implements OnInit {
     private cdr: ChangeDetectorRef,
     private refreshHelper: RefreshHelperService,
     private loadingCtrl: LoadingController,
+    private alertCtrl: AlertController,
+    private toastCtrl: ToastController,
   ) {
     this.role = localStorage.getItem('role');
     this.rr = localStorage.getItem('_role');
@@ -2164,5 +2173,179 @@ export class ViewStatusAdmin2Page implements OnInit {
         state: { ticket_id: ticketId },
       });
     }
+  }
+
+  getTicketOwnerDisplay(ticket: any): string {
+    return (
+      ticket?.ticket_owner_name ||
+      ticket?.raiser_name ||
+      ticket?.ticket_owner ||
+      '-'
+    );
+  }
+
+  getResolverDisplay(ticket: any): string {
+    return (
+      ticket?.resolver_name ||
+      ticket?.resolver ||
+      ticket?.resolver_tag ||
+      '-'
+    );
+  }
+
+
+  isTicketClosed(ticket: any): boolean {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const last = threads.length > 0 ? threads[threads.length - 1] : null;
+    return (
+      Number(last?.status) === 100 ||
+      Number(ticket?.ticket_status) === 100 ||
+      String(ticket?.tickets_valid_status || '').toLowerCase() === 'closed'
+    );
+  }
+
+
+
+  async onResolverClick(event: Event, ticket: any) {
+    event.stopPropagation(); // Prevents opening ticket-raiser-action
+    if (!this.canReassignResolver(ticket)) return;
+
+    const alert = await this.alertCtrl.create({
+      header: 'Reassign Resolver',
+      message: `Do you want to change the resolver / reassign ticket ${ticket['t_id']} to another vendor?`,
+      mode: 'ios',
+      buttons: [
+        { text: 'No', role: 'cancel' },
+        {
+          text: 'Yes',
+          handler: () => {
+            this.selectedReassignTicket = ticket;
+            this.vendorSearchTerm = '';
+            this.reassignModalOpen = true;
+            this.fetchActiveVendors();
+            this.cdr.detectChanges();
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  fetchActiveVendors() {
+    this.loadingVendors = true;
+    this.activeVendors = [];
+    this.api.get_active_vendors().subscribe({
+      next: (res: any) => {
+        this.loadingVendors = false;
+        const parsed = typeof res === 'string' ? JSON.parse(res) : res;
+        this.activeVendors = Array.isArray(parsed?.vendors)
+          ? parsed.vendors
+          : Array.isArray(parsed?.data)
+            ? parsed.data
+            : Array.isArray(parsed)
+              ? parsed
+              : [];
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loadingVendors = false;
+        console.error('Active vendors fetch error:', err);
+        this.showToast('Failed to load active vendors', 'danger');
+      },
+    });
+  }
+
+  get filteredVendors(): any[] {
+    const q = (this.vendorSearchTerm || '').trim().toLowerCase();
+    if (!q) return this.activeVendors;
+    return this.activeVendors.filter((v) => {
+      const name = String(v?.full_name || '').toLowerCase();
+      const user = String(v?.username || '').toLowerCase();
+      const mobile = String(v?.mobile_number || '').toLowerCase();
+      return name.includes(q) || user.includes(q) || mobile.includes(q);
+    });
+  }
+
+  isVendorAssignedToTicketDistrict(vendor: any, ticket: any): boolean {
+    const ticketDistrictId = String(ticket?.district_id || '').trim();
+    if (!ticketDistrictId) return false;
+
+    const ids: string[] = [];
+
+    // Check districts array: [{ district_id: "100", ... }]
+    if (Array.isArray(vendor?.districts)) {
+      vendor.districts.forEach((d: any) => {
+        if (d?.district_id != null && String(d.district_id).trim() !== '') {
+          ids.push(String(d.district_id).trim());
+        }
+      });
+    }
+
+    // Check comma-separated dist_list: "100,200"
+    if (vendor?.dist_list) {
+      String(vendor.dist_list)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((id) => ids.push(id));
+    }
+
+    return ids.includes(ticketDistrictId);
+  }
+
+  async selectVendorForReassign(vendor: any) {
+    if (!this.selectedReassignTicket || this.reassigningVendor) return;
+
+    const ticket = this.selectedReassignTicket;
+
+    if (!this.isVendorAssignedToTicketDistrict(vendor, ticket)) {
+      const distLabel = ticket?.district || `District ID ${ticket?.district_id || ''}`;
+      await this.showToast(
+        `This field staff is not assigned to the raised ticket district (${distLabel}).`,
+        'warning'
+      );
+      return;
+    }
+
+    const payload = {
+      ticket_id: ticket['t_id'],
+      new_vendor: vendor['username'],
+      old_vendor: ticket['resolver'] || '',
+      u_id: this.username || localStorage.getItem('username') || 'hq_master',
+    };
+
+    this.reassigningVendor = true;
+    const loader = await this.loadingCtrl.create({ message: 'Reassigning ticket...' });
+    await loader.present();
+
+    this.api.reassign_ticket_vendor(payload).subscribe({
+      next: async (res: any) => {
+        this.reassigningVendor = false;
+        await loader.dismiss();
+        this.reassignModalOpen = false;
+        await this.showToast(`Ticket ${ticket['t_id']} reassigned to ${vendor['full_name'] || vendor['username']}`, 'success');
+        this.display(); // Refresh list
+      },
+      error: async (err) => {
+        this.reassigningVendor = false;
+        await loader.dismiss();
+        console.error('Reassign vendor error:', err);
+        await this.showToast('Failed to reassign ticket. Please try again.', 'danger');
+      },
+    });
+  }
+
+  private async showToast(message: string, color: string = 'dark') {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2800,
+      position: 'bottom',
+      color,
+    });
+    await toast.present();
+  }
+  canReassignResolver(ticket: any): boolean {
+    const role = String(this.role || localStorage.getItem('role') || '');
+    return role === '1' && !this.isTicketClosed(ticket);
   }
 }

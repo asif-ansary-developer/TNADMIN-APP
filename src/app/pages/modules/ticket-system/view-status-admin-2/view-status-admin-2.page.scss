@@ -2874,3 +2874,736 @@ ion-row ion-label {
     border-left: 3px solid #64748b;
   }
 }
+
+.resolver-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  position: relative;
+  z-index: 5;
+}
+
+.resolver-capsule {
+  height: 26px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  --background: rgba(37, 99, 235, 0.08);
+  --color: #1d4ed8;
+  border: 1px solid #93c5fd;
+  border-radius: 999px;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 14px;
+    margin-left: 4px;
+  }
+
+  &:active {
+    --background: rgba(37, 99, 235, 0.18);
+  }
+}
+
+/* ==========================================
+   RESOLVER CAPSULE
+========================================== */
+
+.resolver-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.resolver-heading {
+  margin: 0 !important;
+  color: #64748b;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.resolver-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 220px;
+  min-height: 30px;
+  padding: 3px 9px 3px 4px;
+
+  border: 1px solid #b9d5ef;
+  border-radius: 30px;
+
+  background: linear-gradient(135deg,
+      #f4faff,
+      #e5f2ff);
+
+  box-shadow:
+    0 2px 5px rgba(21, 101, 168, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+
+  color: #15558c;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.96);
+    background: #dceeff;
+  }
+}
+
+.resolver-avatar {
+  width: 23px;
+  height: 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: linear-gradient(145deg,
+      #2b82c7,
+      #12518d);
+
+  color: #fff;
+
+  ion-icon {
+    font-size: 13px;
+  }
+}
+
+.resolver-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resolver-change-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #2878b7;
+
+  ion-icon {
+    font-size: 15px;
+  }
+}
+
+.resolver-static {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+
+/* ==========================================
+   VENDOR MODAL
+========================================== */
+
+ion-modal.vendor-reassign-modal {
+  --background: #f4f8fc;
+  --border-radius: 23px 23px 0 0;
+  --box-shadow: 0 -8px 35px rgba(15, 48, 78, 0.16);
+}
+
+.vendor-modal-container {
+  display: flex;
+  flex-direction: column;
+
+  height: 100%;
+  min-height: 0;
+
+  background: #f5f8fc;
+  overflow: hidden;
+}
+
+
+/* ==========================================
+   MODAL HEADER
+========================================== */
+
+.vendor-modal-header {
+  flex-shrink: 0;
+
+  padding: 19px 17px 15px;
+
+  background: linear-gradient(135deg,
+      #164d80 0%,
+      #1765a5 55%,
+      #2783c3 100%);
+
+  color: #fff;
+
+  border-radius: 23px 23px 0 0;
+}
+
+.vendor-header-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vendor-header-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.16);
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.15);
+
+  ion-icon {
+    font-size: 23px;
+    color: #fff;
+  }
+}
+
+.vendor-header-title {
+  flex: 1;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    color: #fff;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+}
+
+.vendor-close-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  background: rgba(255, 255, 255, 0.14);
+
+  color: #fff;
+
+  ion-icon {
+    font-size: 21px;
+  }
+}
+
+
+/* ==========================================
+   TICKET INFORMATION
+========================================== */
+
+.vendor-ticket-info {
+  display: flex;
+  align-items: center;
+
+  margin-top: 17px;
+  padding: 11px 13px;
+
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.vendor-ticket-detail {
+  flex: 1;
+  min-width: 0;
+
+  span {
+    display: block;
+    margin-bottom: 4px;
+
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  strong {
+    display: block;
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.vendor-ticket-divider {
+  width: 1px;
+  height: 29px;
+
+  margin: 0 13px;
+
+  background: rgba(255, 255, 255, 0.25);
+}
+
+
+/* ==========================================
+   SEARCH
+========================================== */
+
+.vendor-search-section {
+  flex-shrink: 0;
+
+  padding: 14px 15px 8px;
+
+  background: #f5f8fc;
+}
+
+.vendor-search-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 8px;
+
+  span:first-child {
+    color: #183d60;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .vendor-search-hint {
+    color: #8795a5;
+    font-size: 10px;
+  }
+}
+
+ion-searchbar.vendor-custom-search {
+  --background: #fff;
+  --color: #203c58;
+  --placeholder-color: #94a3b8;
+  --icon-color: #3979ad;
+  --clear-button-color: #64748b;
+
+  --border-radius: 11px;
+  --box-shadow: 0 2px 9px rgba(28, 71, 109, 0.06);
+
+  padding: 0;
+
+  border: 1px solid #dce7f1;
+  border-radius: 11px;
+
+  height: 43px;
+
+  .searchbar-input {
+    font-size: 12px !important;
+  }
+}
+
+
+/* ==========================================
+   VENDOR LIST
+========================================== */
+
+.vendor-list-content {
+  flex: 1;
+  min-height: 0;
+
+  --background: #f5f8fc;
+  --padding-start: 15px;
+  --padding-end: 15px;
+  --padding-bottom: 12px;
+}
+
+.vendor-list {
+  padding-top: 4px;
+}
+
+.vendor-list-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 12px 11px;
+  margin-bottom: 9px;
+
+  min-height: 82px;
+
+  border-radius: 13px;
+
+  background: linear-gradient(145deg,
+      #ffffff,
+      #fafdff);
+
+  border: 1px solid #e0eaf3;
+
+  box-shadow:
+    0 3px 9px rgba(31, 72, 110, 0.045),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.985);
+    background: #edf6ff;
+    border-color: #a8cbea;
+  }
+}
+
+.vendor-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: linear-gradient(145deg,
+      #e4f1fc,
+      #c8def2);
+
+  border: 1px solid #c1d9ed;
+
+  color: #21649a;
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.vendor-details {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #203e5b;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.vendor-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    font-size: 10px;
+    color: #718096;
+  }
+
+  ion-icon {
+    font-size: 12px;
+    color: #4c83b2;
+  }
+}
+
+
+/* ==========================================
+   DISTRICT ASSIGNMENT STATUS
+========================================== */
+
+.vendor-assignment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin-top: 8px;
+  padding: 3px 7px;
+
+  border-radius: 5px;
+
+  font-size: 9.5px;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 12px;
+  }
+}
+
+.vendor-assigned {
+  background: #e8f7ee;
+  color: #16804a;
+}
+
+.vendor-not-assigned {
+  background: #fff1ed;
+  color: #d04b36;
+}
+
+
+/* ==========================================
+   SELECT INDICATOR
+========================================== */
+
+.vendor-select-indicator {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background: #edf5fc;
+  color: #3478ac;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+
+/* ==========================================
+   LOADING & EMPTY STATE
+========================================== */
+
+.vendor-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 45px 15px;
+
+  ion-spinner {
+    width: 27px;
+    height: 27px;
+  }
+
+  p {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748b;
+  }
+}
+
+.vendor-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 40px 15px;
+
+  text-align: center;
+
+  .vendor-empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: #e6f1fb;
+    color: #3979ad;
+
+    ion-icon {
+      font-size: 28px;
+    }
+  }
+
+  h3 {
+    margin: 13px 0 5px;
+
+    font-size: 14px;
+    font-weight: 700;
+    color: #294762;
+  }
+
+  p {
+    margin: 0;
+    font-size: 11px;
+    color: #8795a5;
+  }
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.vendor-modal-footer {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 11px 15px;
+
+  padding-bottom: calc(11px + env(safe-area-inset-bottom));
+
+  background: #fff;
+
+  border-top: 1px solid #e4edf5;
+
+  color: #718096;
+
+  font-size: 10px;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #367db2;
+  }
+}
+
+.resolver-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.resolver-caption {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #8293a5;
+  line-height: 1;
+}
+
+.resolver-assignment {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 230px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 8px 5px 5px;
+
+  border: 1px solid #c7dff1;
+  border-radius: 11px;
+
+  background:
+    linear-gradient(145deg, #ffffff 0%, #f0f7fd 55%, #e4f1fb 100%);
+
+  box-shadow:
+    0 3px 8px rgba(24, 83, 130, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: inset 0 2px 5px rgba(24, 83, 130, 0.12);
+  }
+}
+
+.resolver-avatar {
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+
+  background: linear-gradient(145deg, #398bc5 0%, #14558d 100%);
+
+  box-shadow:
+    0 3px 6px rgba(20, 85, 141, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+
+  ion-icon {
+    font-size: 17px;
+    color: #ffffff;
+  }
+}
+
+.resolver-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.resolver-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #164e7d;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.resolver-role {
+  font-size: 9px;
+  font-weight: 600;
+  color: #8295a8;
+  line-height: 1;
+}
+
+.resolver-action {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+  color: #17669f;
+  background: #dceefa;
+  border: 1px solid #c6e0f2;
+
+  ion-icon {
+    font-size: 15px;
+  }
+}
+
+.resolver-static {
+  cursor: default;
+}
