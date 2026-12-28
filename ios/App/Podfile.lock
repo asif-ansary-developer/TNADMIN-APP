@@ -22,7 +22,7 @@ PODS:
     - IONGeolocationLib (= 2.0.0)
   - CapacitorHaptics (8.0.0):
     - Capacitor
-  - CapacitorKeyboard (8.0.0):
+  - CapacitorKeyboard (8.0.7):
     - Capacitor
   - CapacitorLocalNotifications (8.0.0):
     - Capacitor
@@ -138,7 +138,7 @@ SPEC CHECKSUMS:
   CapacitorFilesystem: 28403f5e7aeb696ca961372e3e1506c38c7e0add
   CapacitorGeolocation: 8a405e707de9aff6ac9eca7f408966a370f7ca33
   CapacitorHaptics: 2079d9fa04c5a71e18663b4722323c304c58245c
-  CapacitorKeyboard: d7868c079a4d5277a3deca27a10a488fcbbb8b69
+  CapacitorKeyboard: e8842aa9a4af901f1b8a685e7f6abac029fb5e4c
   CapacitorLocalNotifications: 177cfbf8228d9bd82a147e094cb7984d7afb9e29
   CapacitorNativeSettings: d512b84fdcc04948c32f267621079a0d7c0d452f
   CapacitorNetwork: 156f8096cbbce5337eb1769fcc0d6adc4b85d3f3

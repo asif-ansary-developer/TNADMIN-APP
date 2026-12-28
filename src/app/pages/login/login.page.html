@@ -79,11 +79,14 @@
 
 
 <ion-content class="login-content" [scrollY]="false">
-  <ion-button
+  <ion-button slot="fixed"
     [ngStyle]="{'display': new_request && phone_number.length == 10 && !isDistrictOfficialLogin ? 'flex' : 'none'}"
     id="info-trigger" class="more-btn" fill="clear">
     <ion-icon name="ellipsis-vertical-outline"></ion-icon>
   </ion-button>
+
+  <img slot="fixed" class="bg-top" src="../../../../assets/login/BG.svg" alt="" />
+  <img slot="fixed" class="bg-bottom" src="../../../../assets/login/BG2.svg" alt="" />
 
   <ion-popover trigger="info-trigger" triggerAction="click">
     <ng-template>

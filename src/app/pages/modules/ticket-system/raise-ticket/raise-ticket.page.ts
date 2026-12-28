@@ -44,6 +44,8 @@ export class RaiseTicketPage implements OnInit {
   role;
   paymentInvolved = '1';
 
+  raiserNames: string[] = ['HQ', 'HQ-Joy', 'HQ-Hari', 'HQ-Athish', 'HQ-Samiksha'];
+  selectedRaiserOption: string = 'HQ';
 
   images: {
     preview: string;
@@ -68,7 +70,18 @@ export class RaiseTicketPage implements OnInit {
     this.lang = localStorage.getItem('language');
     this.raiser_id = localStorage.getItem('username');
     this.role = localStorage.getItem('role');
-    this.raiserName = localStorage.getItem('name');
+    // this.raiserName = localStorage.getItem('name');
+    const storedName = localStorage.getItem('name');
+    if (storedName && this.raiserNames.includes(storedName)) {
+      this.selectedRaiserOption = storedName;
+      this.raiserName = storedName;
+    } else if (storedName) {
+      this.selectedRaiserOption = 'OTHER';
+      this.raiserName = storedName;
+    } else {
+      this.selectedRaiserOption = 'HQ';
+      this.raiserName = 'HQ';
+    }
 
     this.resolvingEntity = this.role == '1' ? 'ven' : '1';
   }
@@ -335,26 +348,30 @@ export class RaiseTicketPage implements OnInit {
     }
 
     const actionSheet = await this.actionSheetCtrl.create({
-      header: this.lang == 'en' ? 'Select Image Source' : 'படத்தைத் தேர்ந்தெடுக்கவும்',
-      mode: 'ios',
+      header: 'Select Image Source',
+      cssClass: 'custom-action-sheet',
       buttons: [
         {
           text: this.lang == 'en' ? 'Camera' : 'கேமரா',
           icon: 'camera-outline',
+          cssClass: 'action-btn-camera',
           handler: () => {
-            this.pickFromSource(CameraSource.Camera);
+            setTimeout(() => this.pickFromSource(CameraSource.Camera), 150);
           },
         },
+
         {
           text: this.lang == 'en' ? 'Gallery' : 'கேலரி',
           icon: 'images-outline',
+          cssClass: 'action-btn-gallery',
           handler: () => {
-            this.pickFromSource(CameraSource.Photos);
+            setTimeout(() => this.pickFromSource(CameraSource.Photos), 150);
           },
         },
         {
           text: this.lang == 'en' ? 'Cancel' : 'ரத்துசெய்',
           role: 'cancel',
+          cssClass: 'action-btn-cancel'
         },
       ],
     });
@@ -362,16 +379,65 @@ export class RaiseTicketPage implements OnInit {
     await actionSheet.present();
   }
 
+  // async pickFromSource(source: CameraSource) {
+  //   try {
+  //     const status = await Camera.checkPermissions();
+  //     const isCamera = source === CameraSource.Camera;
+
+  //     if ((isCamera && status.camera !== 'granted') || (!isCamera && status.photos !== 'granted')) {
+  //       const req = await Camera.requestPermissions({
+  //         permissions: isCamera ? ['camera'] : ['photos'],
+  //       });
+  //       if ((isCamera && req.camera !== 'granted') || (!isCamera && req.photos !== 'granted')) {
+  //         this.authService.showToast(
+  //           isCamera ? 'Please enable camera access' : 'Please enable gallery access'
+  //         );
+  //         return;
+  //       }
+  //     }
+
+  //     while (this.images.length < 3) {
+  //       const photo = await Camera.getPhoto({
+  //         quality: 50,
+  //         allowEditing: false,
+  //         source,
+  //         resultType: CameraResultType.DataUrl,
+  //       });
+
+  //       if (!photo?.dataUrl) {
+  //         break;
+  //       }
+
+  //       this.images = [...this.images, { preview: photo.dataUrl }];
+  //       this.cdr.detectChanges(); // Force immediate thumbnail render
+
+  //       if (this.images.length >= 3) {
+  //         this.authService.showToast('Maximum 3 images added');
+  //         break;
+  //       }
+
+  //       const addAnother = await this.askTakeAnotherPhoto(isCamera);
+  //       if (!addAnother) {
+  //         break;
+  //       }
+  //     }
+  //   } catch (err) {
+  //     console.log('Image selection stopped:', err);
+  //   }
+  // }
+
   async pickFromSource(source: CameraSource) {
     try {
       const status = await Camera.checkPermissions();
       const isCamera = source === CameraSource.Camera;
 
-      if ((isCamera && status.camera !== 'granted') || (!isCamera && status.photos !== 'granted')) {
+      const isAllowed = (perm: string) => perm === 'granted' || perm === 'limited';
+
+      if ((isCamera && !isAllowed(status.camera)) || (!isCamera && !isAllowed(status.photos))) {
         const req = await Camera.requestPermissions({
           permissions: isCamera ? ['camera'] : ['photos'],
         });
-        if ((isCamera && req.camera !== 'granted') || (!isCamera && req.photos !== 'granted')) {
+        if ((isCamera && !isAllowed(req.camera)) || (!isCamera && !isAllowed(req.photos))) {
           this.authService.showToast(
             isCamera ? 'Please enable camera access' : 'Please enable gallery access'
           );
@@ -392,7 +458,7 @@ export class RaiseTicketPage implements OnInit {
         }
 
         this.images = [...this.images, { preview: photo.dataUrl }];
-        this.cdr.detectChanges(); // Force immediate thumbnail render
+        this.cdr.detectChanges();
 
         if (this.images.length >= 3) {
           this.authService.showToast('Maximum 3 images added');
@@ -620,5 +686,15 @@ export class RaiseTicketPage implements OnInit {
           this.authService.showAlert('Failed!', 'Try again');
         },
       });
+  }
+
+
+  onRaiserOptionChange(event: any) {
+    const value = event.detail.value;
+    if (value === 'OTHER') {
+      this.raiserName = ''; // Clear so user can type a fresh custom name
+    } else {
+      this.raiserName = value;
+    }
   }
 }

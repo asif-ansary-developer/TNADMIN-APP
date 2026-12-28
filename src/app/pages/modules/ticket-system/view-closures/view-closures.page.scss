@@ -625,3 +625,23 @@ ion-note {
     }
   }
 }
+
+
+:host ::ng-deep .ios .payment-searchbar-direct {
+  .searchbar-input-container {
+    height: 44px;
+  }
+
+  .searchbar-search-icon {
+    top: 35%;
+    transform: translateY(-50%);
+    margin-top: 0;
+  }
+
+  input.searchbar-input {
+    height: 44px;
+    line-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

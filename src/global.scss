@@ -1038,3 +1038,135 @@ ion-popover.filter-popover {
     font-size: 13px;
   }
 }
+
+ion-action-sheet.custom-action-sheet {
+  --backdrop-opacity: 0.4;
+  --width: 100%;
+  --max-width: 100%;
+  --button-background: #ffffff;
+  --button-background-activated: #f1f5f9;
+  --button-background-hover: #f8fafc;
+  --color: #1e293b;
+
+  .action-sheet-wrapper {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  /* Pushes the entire action sheet above the device safe area / gesture bar */
+  .action-sheet-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+    padding-bottom: calc(16px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .action-sheet-group {
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+    overflow: hidden !important;
+  }
+
+  /* Header */
+  .action-sheet-title {
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    color: #64748b !important;
+    background: #ffffff !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    text-align: center !important;
+  }
+
+  /* Camera & Gallery buttons — formal icon & text sizing */
+  button.action-sheet-button:not(.action-sheet-cancel) {
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 20px !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+
+    &:last-child {
+      border-bottom: none !important;
+    }
+
+    &:active {
+      background: #f1f5f9 !important;
+    }
+
+    .action-sheet-button-inner {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 12px !important;
+      width: 100% !important;
+      font-size: 0.95rem !important;
+      font-weight: 500 !important;
+      color: #0f172a !important;
+    }
+
+    ion-icon,
+    .action-sheet-icon {
+      margin: 0 !important;
+      width: 20px !important;
+      height: 20px !important;
+      font-size: 20px !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      color: #334155 !important;
+      flex-shrink: 0 !important;
+    }
+  }
+
+  /* Formal white Cancel button */
+  .action-sheet-group-cancel {
+    margin-top: 8px !important;
+    padding: 0 !important;
+    height: 50px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+  }
+
+  button.action-sheet-cancel,
+  button.action-btn-cancel {
+    height: 100% !important;
+    min-height: 48px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    --background: #ffffff !important;
+
+    &:active {
+      background: #f1f5f9 !important;
+    }
+
+    .action-sheet-button-inner {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 100% !important;
+      font-size: 0.95rem !important;
+      font-weight: 600 !important;
+      color: #dc2626 !important;
+    }
+  }
+}

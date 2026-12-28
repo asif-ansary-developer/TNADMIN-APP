@@ -19,6 +19,7 @@ import { firstValueFrom } from 'rxjs';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { Location } from '@angular/common';
+import { Keyboard, KeyboardResize } from '@capacitor/keyboard';
 
 @Component({
   selector: 'app-login',
@@ -68,10 +69,12 @@ export class LoginPage implements OnInit {
     }, 200);
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     // this.logDeviceInfo();
     this.logDeviceId();
-
+    await Keyboard.setResizeMode({
+      mode: KeyboardResize.None
+    });
     this.pushSubscription();
   }
 

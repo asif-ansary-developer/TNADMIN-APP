@@ -29,7 +29,11 @@ export function setTranslateLoader(http: HttpClient) {
       // mode: 'ios',
       swipeBackEnabled: false,
       // navAnimation: pageTransition,
+      scrollAssist: false,
+      scrollPadding: false,
     }),
+
+
 
     TranslateModule.forRoot({
       loader: {

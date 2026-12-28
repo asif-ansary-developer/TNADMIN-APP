@@ -709,3 +709,110 @@ ion-input {
     margin-right: 6px;
   }
 }
+
+/* ==========================================
+   iOS KEYBOARD POSITION FIX
+   ========================================== */
+
+.login-content {
+  --overflow: hidden !important;
+  --keyboard-offset: 0px !important;
+}
+
+.login-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Prevent keyboard focus from shifting the login layout */
+.auth-screen,
+.flip-container,
+.flipper {
+  transform-origin: center center;
+}
+
+/* iOS specific */
+@supports (-webkit-touch-callout: none) {
+  .login-content {
+    --background: #ffffff;
+    --overflow: hidden;
+    --keyboard-offset: 0px;
+  }
+
+  .login-wrapper {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    padding: 20px 24px;
+    overflow: hidden;
+  }
+
+  .auth-screen {
+    flex-shrink: 0;
+  }
+}
+
+
+
+/* ==========================================
+   IOS LOGIN SCREEN - PREVENT KEYBOARD SHIFT
+   ========================================== */
+
+ion-content.login-content {
+  --background: #ffffff;
+  --overflow: hidden !important;
+  --keyboard-offset: 0px !important;
+}
+
+/* Keep login screen anchored to WebView viewport */
+.login-wrapper {
+  position: fixed !important;
+  inset: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px 24px;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+/* Disable Ionic content scrolling */
+.login-content::part(scroll) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Keep decorative backgrounds stationary */
+img.bg-top {
+  position: fixed !important;
+  top: 0 !important;
+}
+
+img.bg-bottom {
+  position: fixed !important;
+  bottom: 0 !important;
+}
+
+/* iOS WebKit */
+@supports (-webkit-touch-callout: none) {
+  .login-wrapper {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+}

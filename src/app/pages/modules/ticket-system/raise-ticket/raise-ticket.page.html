@@ -96,17 +96,34 @@
 
 
 
-    <ion-input [ngStyle]="{'display': role=='1' ? 'block':'none'}" label="{{ 'Raiser Name' | translate}}"
+    <!-- <ion-input [ngStyle]="{'display': role=='1' ? 'block':'none'}" label="{{ 'Raiser Name' | translate}}"
       label-placement="stacked" fill="outline" placeholder="Enter name of the raiser" #raiserCtrl="ngModel"
       [(ngModel)]="raiserName" clearInput="true" spellcheck="true" autocapitalize="words" minlength="2" maxlength="50"
-      required errorText="*Please enter raiser name" mode="md"></ion-input>
+      required errorText="*Please enter raiser name" mode="md"></ion-input> -->
 
 
+    <ng-container *ngIf="role == '1'">
+      <ion-select label="{{ 'Raiser Name' | translate }}" label-placement="stacked" fill="outline"
+        placeholder="Select raiser name" interface="popover" [(ngModel)]="selectedRaiserOption"
+        (ionChange)="onRaiserOptionChange($event)" name="raiserNameSelect" required mode="md">
+        <ion-select-option *ngFor="let name of raiserNames" [value]="name">
+          {{ name }}
+        </ion-select-option>
+        <ion-select-option value="OTHER">Other (Type manually)</ion-select-option>
+      </ion-select>
+
+      <!-- Shows when 'Other' is selected so user can type/edit -->
+      <ion-input *ngIf="selectedRaiserOption === 'OTHER'" style="margin-top: 10px;"
+        label="{{ 'Enter Custom Raiser Name' | translate }}" label-placement="stacked" fill="outline"
+        placeholder="Enter name of the raiser" [(ngModel)]="raiserName" name="customRaiserName" clearInput="true"
+        spellcheck="true" autocapitalize="words" minlength="2" maxlength="50" required mode="md">
+      </ion-input>
+    </ng-container>
 
 
 
     <!-- Attach images (Mandatory) -->
-    <div class="attach-wrapper" style="margin-top: 12px;">
+    <!-- <div class="attach-wrapper" style="margin-top: 12px;">
       <ion-label style="font-size: 13px; font-weight: 500; display: block; margin-bottom: 6px;">
         {{ 'Attach Image' | translate }}
         <span style="color: #eb445a; font-weight: bold;">*</span>
@@ -126,6 +143,38 @@
 
       <ion-text color="danger" *ngIf="images.length === 0"
         style="font-size: 12px; display: block; margin-top: 4px; color: #eb445a;">
+        * Please attach at least 1 image
+      </ion-text>
+    </div> -->
+
+    <div class="attach-wrapper">
+      <div class="attach-header">
+        <ion-label class="attach-title">
+          {{ 'Attach Image' | translate }}
+          <span class="required-star">*</span>
+          <span class="attach-limit">(Min 1, Max 3)</span>
+        </ion-label>
+        <span class="attach-counter" [class.full]="images.length >= 3">
+          {{ images.length }}/3
+        </span>
+      </div>
+
+      <div class="upload-dropzone" [class.disabled]="images.length >= 3" [class.has-error]="images.length === 0"
+        (click)="images.length < 3 && getPhoto()">
+        <div class="upload-icon-wrap">
+          <ion-icon name="cloud-upload-outline"></ion-icon>
+        </div>
+        <div class="upload-text">
+          <p class="upload-primary">
+            {{ images.length >= 3 ? 'Maximum images added' : 'Tap to upload image' }}
+          </p>
+          <p class="upload-sub">
+            {{ images.length >= 3 ? 'Remove an image to add another' : 'Camera or Gallery' }}
+          </p>
+        </div>
+      </div>
+
+      <ion-text color="danger" *ngIf="images.length === 0" class="attach-error">
         * Please attach at least 1 image
       </ion-text>
     </div>
@@ -162,7 +211,7 @@
     <ion-row class="ion-padding-top ion-padding-bottom ion-margin-bottom">
       <ion-col>
         <ion-button expand="block" (click)="raiseTicket()"
-          [disabled]="!stationCtrl.valid || !districtCtrl.valid || !talukCtrl.valid || !difficultyCtrl.valid || !detailCtrl.valid || !entityCtrl.valid || (role==1 && resolvingEntity=='ven'? !paymentCtrl.valid: false ) || (role==1 ? !raiserCtrl.valid: false) || images.length === 0">
+          [disabled]="!stationCtrl.valid || !districtCtrl.valid || !talukCtrl.valid || !difficultyCtrl.valid || !detailCtrl.valid || !entityCtrl.valid || (role==1 && resolvingEntity=='ven'? !paymentCtrl.valid: false ) || (role==1 ? (!raiserName || raiserName.trim().length < 2) : false) || images.length === 0">
           {{"Raise Ticket" | translate}}
         </ion-button>
       </ion-col>
