@@ -317,11 +317,20 @@ export class TicketResolverActionPage implements OnInit {
     this.getTicketActions();
   }
 
-  getTicket() {
+  async getTicket() {
+
+    const loadingEl = await this.loadingCtrl.create({
+      keyboardClose: true,
+      spinner: 'dots',
+      cssClass: 'loading-backdrop',
+      mode: 'ios',
+    });
+    await loadingEl.present();
     let params = {
       t_id: this.ticket_id,
     };
     this.api.get_cw_ticket_by_id(params).subscribe((data) => {
+      loadingEl.dismiss();
       var _data: any = data;
       if (_data.length != 0) {
         this.ticket = data[0];
@@ -339,7 +348,9 @@ export class TicketResolverActionPage implements OnInit {
       console.log('ticket ..', this.ticket);
 
       this.scrollToLastedEL();
-    });
+    },
+
+    );
     this.reply_text = null;
   }
 

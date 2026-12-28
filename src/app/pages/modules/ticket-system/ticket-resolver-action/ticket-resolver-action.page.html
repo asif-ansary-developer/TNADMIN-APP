@@ -723,6 +723,20 @@
 </ion-content>
 
 <ng-container *ngIf="ticket">
+
+
+
+  <!-- Shows directly above the footer when the ticket is closed -->
+  <div class="ticket-closed-banner" *ngIf="ticket['ticket_status'] == '0'">
+    <ion-icon name="lock-closed-outline"></ion-icon>
+    <div class="closed-text">
+      <strong>Ticket Closed</strong>
+      <span>This ticket is closed. Replies and escalations are disabled.</span>
+    </div>
+  </div>
+
+
+
   <ion-footer *ngIf="edit_per"
     [ngClass]="this.ticket['threads'].length >3 && this.ticket['ticket_status']!='0' && ticket['threads'][ticket['threads']?.length-1]['status']!=88 ? 'full-op': 'reduce-op'"
     [ngStyle]="action ? {'border-top-right-radius':'0'}: {}">

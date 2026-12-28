@@ -1844,49 +1844,49 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
   // Human-readable elapsed label (e.g., "5h ago", "2d 4h ago", or "Closed")
-  getElapsedLabel(ticket: any): string {
-    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
-    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
-    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
-      return 'Closed';
-    }
+  // getElapsedLabel(ticket: any): string {
+  //   const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+  //   const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+  //   if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+  //     return 'Closed';
+  //   }
 
-    const hours = this.getElapsedHours(ticket);
-    if (hours < 1) return 'Just now';
-    if (hours < 24) return `${hours}h ago`;
-    const days = Math.floor(hours / 24);
-    const remHours = hours % 24;
-    return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
-  }
+  //   const hours = this.getElapsedHours(ticket);
+  //   if (hours < 1) return 'Just now';
+  //   if (hours < 24) return `${hours}h ago`;
+  //   const days = Math.floor(hours / 24);
+  //   const remHours = hours % 24;
+  //   return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
+  // }
 
   // 3-Day (72h) Resolution Expiry Colour Coding:
   // Closed -> Grey | < 48h (Days 1–2) -> Green | 48h–72h (Day 3, nearing expiry) -> Amber | >= 72h (Expired) -> Red
-  getTicketAgeClass(ticket: any): string {
-    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
-    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
-    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
-      return 'age-closed';
-    }
+  // getTicketAgeClass(ticket: any): string {
+  //   const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+  //   const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+  //   if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+  //     return 'age-closed';
+  //   }
 
-    const hours = this.getElapsedHours(ticket);
-    if (hours >= 72) return 'age-critical'; // Expired (> 3 days) -> Red
-    if (hours >= 48) return 'age-warning';  // Day 3 (48h–72h, nearing expiry) -> Orange/Amber
-    return 'age-fresh';                     // Days 1–2 (< 48h) -> Green
-  }
+  //   const hours = this.getElapsedHours(ticket);
+  //   if (hours >= 72) return 'age-critical'; // Expired (> 3 days) -> Red
+  //   if (hours >= 48) return 'age-warning';  // Day 3 (48h–72h, nearing expiry) -> Orange/Amber
+  //   return 'age-fresh';                     // Days 1–2 (< 48h) -> Green
+  // }
 
   // Returns small status indicator: New (< 24h) | Ongoing (24h–72h) | Expired (>= 72h) | Closed
-  getTicketLifecycleLabel(ticket: any): string {
-    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
-    const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
-    if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
-      return 'Closed';
-    }
+  // getTicketLifecycleLabel(ticket: any): string {
+  //   const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+  //   const lastThread = threads.length > 0 ? threads[threads.length - 1] : null;
+  //   if (Number(lastThread?.status) === 100 || Number(ticket?.ticket_status) === 100) {
+  //     return 'Closed';
+  //   }
 
-    const hours = this.getElapsedHours(ticket);
-    if (hours >= 72) return 'Expired';
-    if (hours >= 24) return 'Ongoing';
-    return 'New';
-  }
+  //   const hours = this.getElapsedHours(ticket);
+  //   if (hours >= 72) return 'Expired';
+  //   if (hours >= 24) return 'Ongoing';
+  //   return 'New';
+  // }
 
 
 
@@ -2194,15 +2194,15 @@ export class ViewStatusAdmin2Page implements OnInit {
   }
 
 
-  isTicketClosed(ticket: any): boolean {
-    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
-    const last = threads.length > 0 ? threads[threads.length - 1] : null;
-    return (
-      Number(last?.status) === 100 ||
-      Number(ticket?.ticket_status) === 100 ||
-      String(ticket?.tickets_valid_status || '').toLowerCase() === 'closed'
-    );
-  }
+  // isTicketClosed(ticket: any): boolean {
+  //   const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+  //   const last = threads.length > 0 ? threads[threads.length - 1] : null;
+  //   return (
+  //     Number(last?.status) === 100 ||
+  //     Number(ticket?.ticket_status) === 100 ||
+  //     String(ticket?.tickets_valid_status || '').toLowerCase() === 'closed'
+  //   );
+  // }
 
 
 
@@ -2347,5 +2347,57 @@ export class ViewStatusAdmin2Page implements OnInit {
   canReassignResolver(ticket: any): boolean {
     const role = String(this.role || localStorage.getItem('role') || '');
     return role === '1' && !this.isTicketClosed(ticket);
+  }
+
+
+
+
+  isTicketClosed(ticket: any): boolean {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const last = threads.length > 0 ? threads[threads.length - 1] : null;
+    const status = String(ticket?.ticket_status ?? '').trim();
+
+    return (
+      status === '0' ||
+      status === '100' ||
+      Number(last?.status) === 100 ||
+      threads.some((th: any) => Number(th?.status) === 100) ||
+      String(ticket?.tickets_valid_status || '').toLowerCase() === 'closed'
+    );
+  }
+
+  getElapsedLabel(ticket: any): string {
+    if (this.isTicketClosed(ticket)) {
+      return 'Closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours < 1) return 'Just now';
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return remHours > 0 ? `${days}d ${remHours}h ago` : `${days}d ago`;
+  }
+
+  getTicketAgeClass(ticket: any): string {
+    if (this.isTicketClosed(ticket)) {
+      return 'age-closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours >= 72) return 'age-critical';
+    if (hours >= 48) return 'age-warning';
+    return 'age-fresh';
+  }
+
+  getTicketLifecycleLabel(ticket: any): string {
+    if (this.isTicketClosed(ticket)) {
+      return 'Closed';
+    }
+
+    const hours = this.getElapsedHours(ticket);
+    if (hours >= 72) return 'Expired';
+    if (hours >= 24) return 'Ongoing';
+    return 'New';
   }
 }
