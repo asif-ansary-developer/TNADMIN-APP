@@ -784,7 +784,7 @@
     </div>
 
 
-    <div class="btn-box" *ngIf="!action && role == 'ven'">
+    <!-- <div class="btn-box" *ngIf="!action && role == 'ven'">
       <ion-button id="more-actions-trigger" expand="block" mode="ios" style="--background: red">More</ion-button>
 
       <ion-popover trigger="more-actions-trigger" triggerAction="click">
@@ -799,8 +799,29 @@
 
         </ng-template>
       </ion-popover>
-    </div>
+    </div> -->
 
+
+    <div class="btn-box" *ngIf="!action && role == 'ven'">
+      <ion-button id="more-actions-trigger" expand="block" mode="ios" style="--background: red">
+        More
+      </ion-button>
+
+      <ion-popover class="more-actions-popover" trigger="more-actions-trigger" triggerAction="click" side="top"
+        alignment="center" size="auto" [dismissOnSelect]="true" style="--width: 260px; --offset-y: -8px;">
+        <ng-template>
+          <ion-content class="ion-padding">
+            <ion-button expand="block" (click)="entryRequest()">
+              Field entry request
+            </ion-button>
+            <ion-button expand="block" style="--background: red; margin-top: 10px;"
+              (click)="intermediate_action = true">
+              Intermediate Action request
+            </ion-button>
+          </ion-content>
+        </ng-template>
+      </ion-popover>
+    </div>
 
     <div class="btn-box" *ngIf="!action && role != 'ven'">
       <ion-button expand="block" mode="ios" style="--background: red" (click)="this.action='escalate'"

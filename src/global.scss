@@ -1170,3 +1170,9 @@ ion-action-sheet.custom-action-sheet {
     }
   }
 }
+
+ion-popover.more-actions-popover {
+  --width: 260px;
+  --min-width: 260px;
+  --max-width: 90vw;
+}

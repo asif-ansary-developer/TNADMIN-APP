@@ -2536,6 +2536,11 @@ ion-note {
   color: #1766a5;
   font-size: 10px;
   font-weight: 700;
+
+  span {
+    font-weight: 800;
+    font-size: 12px;
+  }
 }
 
 .ticket-issue-icon {
@@ -2551,6 +2556,8 @@ ion-note {
     color: #1975ba;
     font-size: 13px;
   }
+
+
 }
 
 /* Compact Collapse Action */
@@ -2870,6 +2877,9 @@ ion-footer {
 
 
 
+
+
+
 // Ticket Viewer side updation scss
 
 .viewer-action-wrapper {
@@ -2904,3 +2914,6 @@ ion-footer {
     margin-right: 8px;
   }
 }
+
+
+// ticket Resolver page 
