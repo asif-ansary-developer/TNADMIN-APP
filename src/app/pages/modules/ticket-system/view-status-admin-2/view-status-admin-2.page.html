@@ -507,7 +507,7 @@
       <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
 
 
-      <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
+      <!-- <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
         <ion-row class="closed-row">
           <ion-col> <ion-icon name="ellipse"></ion-icon> </ion-col>
           <ion-col>
@@ -567,7 +567,55 @@
             </ion-row>
           </ng-container>
         </ng-container>
+      </ng-container> -->
+
+
+      <ng-container *ngIf="getClosedThread(ticket) as closedTic; else assignedActiveThreads">
+        <ion-row class="closed-row">
+          <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
+          <ion-col>
+            <ion-label>
+              {{ closedTic['text'] || 'Ticket closed' }}
+              <span class="timestamp">
+                {{ _moment(closedTic['date']).format('DD-MM-yyyy') }}
+                {{ closedTic['time'] }}
+              </span>
+            </ion-label>
+          </ion-col>
+        </ion-row>
       </ng-container>
+
+      <ng-template #assignedActiveThreads>
+        <ng-container *ngFor="let tic of ticket['threads']">
+          <ng-container
+            *ngIf="tic['status']==0 || tic['status']==1 || tic['status']==3 || tic['status']==50 || tic['status']==48 || tic['status']==49 || tic['status']==88 || tic['status']==100">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" [ngClass]="tic['status']==2 ? 'on-progress' : ''"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label *ngIf="tic['status']==0">Ticket raised
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <ion-label *ngIf="tic['status']!=0">{{ tic['text'] }}
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+
+          <ng-container *ngIf="tic['status']==2 && ticket['threads'].length == 3">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" class="on-progress"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label>Yet to be Addressed
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+        </ng-container>
+      </ng-template>
     </ion-card>
 
 
@@ -895,7 +943,7 @@
           <p class="ticket-card-p" style="margin-top: 6px auto">Station : {{ticket['station_code'] | translate}}</p>
           <p class="ticket-card-p">Resolver : {{ getResolverDisplay(ticket) | translate }}</p>
 
-          <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
+          <!-- <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
             <ion-row class="closed-row">
               <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
               <ion-col>
@@ -939,7 +987,55 @@
                 </ion-row>
               </ng-container>
             </ng-container>
+          </ng-container> -->
+
+          <ng-container *ngIf="getClosedThread(ticket) as closedTic; else districtActiveThreads">
+            <ion-row class="closed-row">
+              <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label>
+                  {{ closedTic['text'] || 'Ticket closed' }}
+                  <span class="timestamp">
+                    {{ _moment(closedTic['date']).format('DD-MM-yyyy') }}
+                    {{ closedTic['time'] }}
+                  </span>
+                </ion-label>
+              </ion-col>
+            </ion-row>
           </ng-container>
+
+          <ng-template #districtActiveThreads>
+            <ng-container *ngFor="let tic of ticket['threads']">
+              <ng-container
+                *ngIf="tic['status']==0 || tic['status']==1 || tic['status']==3 || tic['status']==50 || tic['status']==48 || tic['status']==49 || tic['status']==88 || tic['status']==100">
+                <ion-row>
+                  <ion-col><ion-icon name="ellipse"
+                      [ngClass]="tic['status']==2 ? 'on-progress' : ''"></ion-icon></ion-col>
+                  <ion-col>
+                    <ion-label *ngIf="tic['status']==0">Ticket raised
+                      <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                    </ion-label>
+                    <ion-label *ngIf="tic['status']!=0">{{ tic['text'] }}
+                      <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                    </ion-label>
+                    <div class="vert-line"></div>
+                  </ion-col>
+                </ion-row>
+              </ng-container>
+
+              <ng-container *ngIf="tic['status']==2 && ticket['threads'].length == 3">
+                <ion-row>
+                  <ion-col><ion-icon name="ellipse" class="on-progress"></ion-icon></ion-col>
+                  <ion-col>
+                    <ion-label>Yet to be Addressed
+                      <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                    </ion-label>
+                    <div class="vert-line"></div>
+                  </ion-col>
+                </ion-row>
+              </ng-container>
+            </ng-container>
+          </ng-template>
         </ion-card>
       </ng-container>
     </div>
@@ -1211,7 +1307,7 @@
 
 
 
-      <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
+      <!-- <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
         <ion-row class="closed-row">
           <ion-col> <ion-icon name="ellipse"></ion-icon> </ion-col>
           <ion-col>
@@ -1267,7 +1363,54 @@
             </ion-row>
           </ng-container>
         </ng-container>
+      </ng-container> -->
+
+      <ng-container *ngIf="getClosedThread(ticket) as closedTic; else unassignedActiveThreads">
+        <ion-row class="closed-row">
+          <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
+          <ion-col>
+            <ion-label>
+              {{ closedTic['text'] || 'Ticket closed' }}
+              <span class="timestamp">
+                {{ _moment(closedTic['date']).format('DD-MM-yyyy') }}
+                {{ closedTic['time'] }}
+              </span>
+            </ion-label>
+          </ion-col>
+        </ion-row>
       </ng-container>
+
+      <ng-template #unassignedActiveThreads>
+        <ng-container *ngFor="let tic of ticket['threads']">
+          <ng-container
+            *ngIf="tic['status']==0 || tic['status']==1 || tic['status']==3 || tic['status']==50 || tic['status']==48 || tic['status']==49 || tic['status']==88 || tic['status']==100">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" [ngClass]="tic['status']==2 ? 'on-progress' : ''"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label *ngIf="tic['status']==0">Ticket raised
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <ion-label *ngIf="tic['status']!=0">{{ tic['text'] }}
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+
+          <ng-container *ngIf="tic['status']==2 && ticket['threads'].length == 3">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" class="on-progress"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label>Yet to be Addressed
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+        </ng-container>
+      </ng-template>
     </ion-card>
 
   </div>
@@ -1374,7 +1517,7 @@
 
 
 
-      <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
+      <!-- <ng-container *ngIf="ticket['threads'][ticket['threads']?.length-1]['status']==100">
         <ion-row class="closed-row">
           <ion-col> <ion-icon name="ellipse"></ion-icon> </ion-col>
           <ion-col>
@@ -1436,7 +1579,54 @@
             </ion-row>
           </ng-container>
         </ng-container>
+      </ng-container> -->
+
+      <ng-container *ngIf="getClosedThread(ticket) as closedTic; else paymentActiveThreads">
+        <ion-row class="closed-row">
+          <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
+          <ion-col>
+            <ion-label>
+              {{ closedTic['text'] || 'Ticket closed' }}
+              <span class="timestamp">
+                {{ _moment(closedTic['date']).format('DD-MM-yyyy') }}
+                {{ closedTic['time'] }}
+              </span>
+            </ion-label>
+          </ion-col>
+        </ion-row>
       </ng-container>
+
+      <ng-template #paymentActiveThreads>
+        <ng-container *ngFor="let tic of ticket['threads']">
+          <ng-container
+            *ngIf="tic['status']==0 || tic['status']==1 || tic['status']==3 || tic['status']==50 || tic['status']==48 || tic['status']==49 || tic['status']==88 || tic['status']==100">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" [ngClass]="tic['status']==2 ? 'on-progress' : ''"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label *ngIf="tic['status']==0">Ticket raised
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <ion-label *ngIf="tic['status']!=0">{{ tic['text'] }}
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+
+          <ng-container *ngIf="tic['status']==2 && ticket['threads'].length == 3">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" class="on-progress"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label>Yet to be Addressed
+                  <span class="timestamp"> {{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+        </ng-container>
+      </ng-template>
     </ion-card>
 
 
@@ -1491,7 +1681,7 @@
 
 
 
-      <ng-container
+      <!-- <ng-container
         *ngIf="ticket['threads']?.length && ticket['threads'][ticket['threads'].length - 1]['status'] == 100">
         <ion-row class="closed-row">
           <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
@@ -1537,7 +1727,55 @@
             </ion-row>
           </ng-container>
         </ng-container>
+      </ng-container> -->
+
+
+      <ng-container *ngIf="getClosedThread(ticket) as closedTic; else escalatedActiveThreads">
+        <ion-row class="closed-row">
+          <ion-col><ion-icon name="ellipse"></ion-icon></ion-col>
+          <ion-col>
+            <ion-label>
+              {{ closedTic['text'] || 'Ticket closed' }}
+              <span class="timestamp">
+                {{ _moment(closedTic['date']).format('DD-MM-yyyy') }}
+                {{ closedTic['time'] }}
+              </span>
+            </ion-label>
+          </ion-col>
+        </ion-row>
       </ng-container>
+
+      <ng-template #escalatedActiveThreads>
+        <ng-container *ngFor="let tic of ticket['threads']">
+          <ng-container
+            *ngIf="tic['status']==0 || tic['status']==1 || tic['status']==3 || tic['status']==50 || tic['status']==48 || tic['status']==49 || tic['status']==88 || tic['status']==100">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" [ngClass]="tic['status']==2 ? 'on-progress' : ''"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label *ngIf="tic['status']==0">Ticket raised
+                  <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <ion-label *ngIf="tic['status']!=0">{{ tic['text'] }}
+                  <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+
+          <ng-container *ngIf="tic['status']==2 && ticket['threads'].length == 3">
+            <ion-row>
+              <ion-col><ion-icon name="ellipse" class="on-progress"></ion-icon></ion-col>
+              <ion-col>
+                <ion-label>Yet to be Addressed
+                  <span class="timestamp">{{ _moment(tic['date']).format('DD-MM-yyyy') }} {{ tic['time'] }}</span>
+                </ion-label>
+                <div class="vert-line"></div>
+              </ion-col>
+            </ion-row>
+          </ng-container>
+        </ng-container>
+      </ng-template>
     </ion-card>
   </div>
   <ion-infinite-scroll [disabled]="isInfiniteScrollDisabled" (ionInfinite)="loadMore($event)">

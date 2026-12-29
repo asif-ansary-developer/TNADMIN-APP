@@ -785,17 +785,17 @@ export class ViewStatusAdmin2Page implements OnInit {
       event.target.complete();
     }
   }
-  findLastThread(threads) {
-    if (threads) {
-      const filteredThreads = threads.filter((thread) =>
-        [0, 1, 3, 50, 100].includes(thread.status)
-      );
-      if (filteredThreads.length > 0) {
-        return filteredThreads[filteredThreads.length - 1];
-      }
-    }
-    return null;
-  }
+  // findLastThread(threads) {
+  //   if (threads) {
+  //     const filteredThreads = threads.filter((thread) =>
+  //       [0, 1, 3, 50, 100].includes(thread.status)
+  //     );
+  //     if (filteredThreads.length > 0) {
+  //       return filteredThreads[filteredThreads.length - 1];
+  //     }
+  //   }
+  //   return null;
+  // }
 
 
   async presentDistrictSelector() {
@@ -2399,5 +2399,47 @@ export class ViewStatusAdmin2Page implements OnInit {
     if (hours >= 72) return 'Expired';
     if (hours >= 24) return 'Ongoing';
     return 'New';
+  }
+
+  findLastThread(threads: any[]) {
+    if (!Array.isArray(threads) || threads.length === 0) {
+      return null;
+    }
+
+    // First check if any thread has status == 100 (ticket closed)
+    const closedThreads = threads.filter((thread) => Number(thread?.status) === 100);
+    if (closedThreads.length > 0) {
+      // Prefer a closed thread that explicitly says "ticket closed", otherwise use the latest status 100 thread
+      const explicitClosed = closedThreads.find((thread) =>
+        String(thread?.response || thread?.message || thread?.action || thread?.remarks || thread?.status_text || '')
+          .toLowerCase()
+          .includes('ticket closed')
+      );
+      return explicitClosed || closedThreads[closedThreads.length - 1];
+    }
+
+    // Fallback: return the latest response in the allowed statuses
+    const filteredThreads = threads.filter((thread) =>
+      [0, 1, 3, 50, 100].includes(Number(thread?.status))
+    );
+    if (filteredThreads.length > 0) {
+      return filteredThreads[filteredThreads.length - 1];
+    }
+
+    return null;
+  }
+
+  getClosedThread(ticket: any) {
+    const threads = Array.isArray(ticket?.threads) ? ticket.threads : [];
+    const closedThreads = threads.filter((th: any) => Number(th?.status) === 100);
+    if (closedThreads.length === 0) {
+      return null;
+    }
+
+    // Prefer a thread whose text explicitly mentions "ticket closed", otherwise return the latest status 100 thread
+    const explicitClosed = closedThreads.find((th: any) =>
+      String(th?.text || '').toLowerCase().includes('ticket closed')
+    );
+    return explicitClosed || closedThreads[closedThreads.length - 1];
   }
 }
