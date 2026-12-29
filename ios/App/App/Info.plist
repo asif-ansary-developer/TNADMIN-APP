@@ -46,6 +46,9 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 
+	<key>NSLocationWhenInUseUsageDescription</key>
+<string>Location is required to show nearby inventory locations.</string>
+
 	<key>NSCameraUsageDescription</key>
 <string>This app needs access to the camera to capture photos for issue reporting.</string>
 

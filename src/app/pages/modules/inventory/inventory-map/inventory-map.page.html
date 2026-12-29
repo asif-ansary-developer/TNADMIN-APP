@@ -49,13 +49,7 @@
 
       </ion-item>
 
-      <!-- <ng-container *ngIf="filtered_e_search_list && activeIntput!='loc'">
-        <ion-item lines="none" *ngIf="filtered_e_search_list.length==0" name="list_data" class="ion-text-center">
-          <ion-label>
-            {{ "Not found" }}
-          </ion-label>
-        </ion-item>
-      </ng-container> -->
+
     </ion-list>
 
   </div>
@@ -90,13 +84,10 @@
     [initialBreakpoint]="1" [backdropBreakpoint]="0" [backdropDismiss]="true" [breakpoints]="[0,1]"
     handleBehavior="none" (ionBreakpointDidChange)="onBreakpointChange($event)" (didDismiss)="closeBottomModal(modal)">
     <ng-template>
-      <!-- <ion-content [scrollEvents]="true" style="z-index: 1;"> -->
+
 
       <div class="ion-no-padding modal-wrapper" style="max-height: 80vh ">
 
-        <!-- <ion-button class="close-bt" size="small" (click)="closeBottomModal(modal)">
-            <ion-icon name="close"></ion-icon>
-          </ion-button> -->
 
         <div style="
             /* max-height: calc(100% + 0px) !important; */
@@ -201,9 +192,7 @@
           <ion-label>
             <h4>Equipments</h4>
           </ion-label>
-          <!-- <ion-button>
-                <ion-button><ion-icon name="construct"></ion-icon></ion-button>
-              </ion-button> -->
+
 
           <div *ngIf="loading_equip_list" class="skeleton skeleton-card" style="height: 300px; margin-bottom: 22px">
           </div>
@@ -248,8 +237,547 @@
 
 
       </div>
-      <!-- </ion-content> -->
+
 
     </ng-template>
   </ion-modal>
 </ion-content>
+
+
+
+
+
+
+
+
+<!-- <ion-header class="ion-no-border floating-map-header">
+  <ion-toolbar mode="ios">
+
+    <ion-buttons slot="start">
+      <ion-back-button mode="ios" defaultHref="/home">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Inventory Map</ion-title>
+
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content [fullscreen]="true" class="inventory-map-content">
+
+  
+  <div id="map"></div>
+
+
+  
+  <div id="pac-input-div" class="inventory-search">
+
+    
+    <div class="search-switcher">
+
+      <button type="button" [class.selected]="activeIntput=='loc'"
+        (click)="activeIntput='loc';filtered_e_search_list=[]">
+
+        <ion-icon name="location-outline"></ion-icon>
+        <span>Location</span>
+
+      </button>
+
+      <button type="button" [class.selected]="activeIntput!='loc'" (click)="activeIntput='tools'">
+
+        <ion-icon name="construct-outline"></ion-icon>
+        <span>Equipment</span>
+
+      </button>
+
+    </div>
+
+
+    
+    <div class="search-field">
+
+      <ion-icon [name]="activeIntput=='loc' ? 'search-outline' : 'cube-outline'">
+      </ion-icon>
+
+
+     
+      <input id="pac-input" class="controls" type="text" #pacInput placeholder="Search location"
+        [style.display]="activeIntput=='loc' ? 'block' : 'none'" />
+
+
+      <input id="pac-input2" class="controls" type="text" #pacInput2 placeholder="Search equipment"
+        [style.display]="activeIntput!='loc' ? 'block' : 'none'" (input)="filterItems($event)" />
+
+    </div>
+
+  </div>
+
+
+  
+  <div class="search-list" *ngIf="filtered_e_search_list?.length!=0">
+
+    <ion-list>
+
+      <ion-item lines="none" *ngFor="let item of filtered_e_search_list"
+        (click)="getInventoryLocations(latitude,longitude,item);selected_item=item;filtered_e_search_list=[]">
+
+        <div class="search-result-icon">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+
+        <ion-label>
+          <h3>{{item.item_name}}</h3>
+          <p>Equipment</p>
+        </ion-label>
+
+        <ion-icon name="arrow-forward-outline" slot="end">
+        </ion-icon>
+
+      </ion-item>
+
+    </ion-list>
+
+  </div>
+
+
+  
+  <div class="filter-holder" *ngIf="activeIntput=='loc'">
+
+    
+    <ion-button class="main-filter" size="small" (click)="navigateToFilter()">
+
+      <ion-icon name="options-outline" slot="start"></ion-icon>
+      Filters
+      <ion-icon name="chevron-down-outline" slot="end"></ion-icon>
+
+    </ion-button>
+
+
+   
+    <ng-container *ngFor="let filter of filterService.inventory_source">
+
+      <ion-button *ngIf="filter['applied']" class="filter-chip" size="small" (click)="navigateToFilter()">
+
+        {{filter['source_name']}}
+
+      </ion-button>
+
+    </ng-container>
+
+
+    
+    <ng-container *ngFor="let filter of filterService.equipment_data">
+
+      <ion-button *ngIf="filter['applied']" class="filter-chip" size="small" (click)="navigateToFilter()">
+
+        {{filter['item_name']}}
+
+      </ion-button>
+
+    </ng-container>
+
+  </div>
+
+
+  
+  <ion-button class="locate-btn" mode="md" (click)="requestPermission()">
+
+    <ion-icon *ngIf="!requestingPermission" name="locate-outline">
+    </ion-icon>
+
+    <ion-img *ngIf="requestingPermission" src="../../../../../assets/modules/location_request/locate.gif">
+    </ion-img>
+
+  </ion-button>
+
+
+
+ 
+  <ion-modal class="inventory-sheet-modal" #modal id="modal" mode="ios" [isOpen]="isOpen && isOpenClick"
+    [initialBreakpoint]="1" [backdropBreakpoint]="0" [backdropDismiss]="true" [breakpoints]="[0,1]"
+    handleBehavior="none" (ionBreakpointDidChange)="onBreakpointChange($event)" (didDismiss)="closeBottomModal(modal)">
+
+    <ng-template>
+
+      <div class="inventory-sheet">
+
+        
+        <div class="sheet-header">
+
+          <div class="sheet-handle"></div>
+
+          <div class="sheet-heading">
+
+            <div class="sheet-title-content">
+
+              <span class="sheet-eyebrow">
+                INVENTORY MANAGEMENT
+              </span>
+
+              <h2>Location Details</h2>
+
+              <p>Inventory location and available resources</p>
+
+
+          
+              <div class="source-tags">
+
+                <span class="source-tag government" *ngIf="sourceType?.toLowerCase()?.includes('gov')">
+
+                  <ion-icon name="shield-checkmark-outline"></ion-icon>
+                  Government
+
+                </span>
+
+
+                <span class="source-tag private" *ngIf="sourceType?.toLowerCase()?.includes('private')">
+
+                  <ion-icon name="business-outline"></ion-icon>
+                  Private
+
+                </span>
+
+
+                <span class="source-tag other" *ngIf="sourceType && !sourceType.toLowerCase().includes('gov')
+                    && !sourceType.toLowerCase().includes('private')">
+
+                  <ion-icon name="layers-outline"></ion-icon>
+                  {{sourceType}}
+
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div class="location-badge">
+              <ion-icon name="location"></ion-icon>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        
+        <div class="sheet-body">
+
+
+         
+          <div class="quick-actions">
+
+         
+            <div class="action-card" (click)="openCallOptions()">
+
+              <div class="action-icon call-icon">
+                <ion-icon name="call-outline"></ion-icon>
+              </div>
+
+              <div class="action-content">
+                <h4>Call</h4>
+                <p>Contact in-charge</p>
+              </div>
+
+              <ion-icon name="chevron-forward-outline" class="action-arrow">
+              </ion-icon>
+
+            </div>
+
+
+           
+            <div class="action-card"
+              (click)="navigateToGoogleMaps(selected_place?.['latitude'],selected_place?.['longitude'])">
+
+              <div class="action-icon navigate-icon">
+                <ion-icon name="navigate-outline"></ion-icon>
+              </div>
+
+              <div class="action-content">
+                <h4>Navigate</h4>
+                <p>Get directions</p>
+              </div>
+
+              <ion-icon name="chevron-forward-outline" class="action-arrow">
+              </ion-icon>
+
+            </div>
+
+          </div>
+
+
+          <ion-action-sheet [isOpen]="callOptionsOpen" (didDismiss)="callOptionsOpen = false" [buttons]="callButtons"
+            mode="md">
+          </ion-action-sheet>
+
+
+
+          
+          <div class="detail-section">
+
+            <div class="section-heading">
+
+              <div class="section-icon">
+                <ion-icon name="map-outline"></ion-icon>
+              </div>
+
+              <h3>Location Information</h3>
+
+            </div>
+
+
+            <div class="detail-card">
+
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="location-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>Address</span>
+
+                  <p>
+                    {{selected_place?.['door_no']?.trim()}},
+                    {{selected_place?.['street_name']?.trim()}},
+                    {{selected_place?.['area_locality']?.trim()}},
+                    Tamil Nadu,
+                    {{selected_place?.['pincode']}}
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <div class="detail-divider"></div>
+
+
+              
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="flag-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>Landmark</span>
+
+                  <p>
+                    {{selected_place?.['landmark']?.trim() || 'Not available'}}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+       
+          <div class="detail-section">
+
+            <div class="section-heading">
+
+              <div class="section-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </div>
+
+              <h3>Contact Information</h3>
+
+            </div>
+
+
+            <div class="detail-card">
+
+          
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="person-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>Owner Name</span>
+
+                  <p>
+                    {{selected_place?.['owner_name'] || 'Not available'}}
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <div class="detail-divider"></div>
+
+
+             
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="layers-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>Inventory Source</span>
+
+                  <p>{{sourceType || 'Not available'}}</p>
+
+                </div>
+
+              </div>
+
+
+              <div class="detail-divider"></div>
+
+
+              
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>In-charge Name</span>
+
+                  <p>
+                    {{selected_place?.['incharge_name'] || 'Not available'}}
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <div class="detail-divider"></div>
+
+
+              
+              <div class="detail-row">
+
+                <div class="detail-icon">
+                  <ion-icon name="call-outline"></ion-icon>
+                </div>
+
+                <div class="detail-content">
+
+                  <span>Contact Number</span>
+
+                  <p>{{contactNumbers || 'Not available'}}</p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          
+          <div class="equipment-section">
+
+            <div class="equipment-heading">
+
+              <div>
+
+                <h3>Available Equipment</h3>
+
+                <p>Equipment available at this location</p>
+
+              </div>
+
+
+              <div class="equipment-count" *ngIf="!loading_equip_list">
+
+                {{selected_place_equip_list?.length || 0}}
+
+              </div>
+
+            </div>
+
+
+            
+            <div *ngIf="loading_equip_list" class="equipment-loading">
+
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+
+            </div>
+
+
+           
+            <div class="e-list-slide" *ngIf="!loading_equip_list && selected_place_equip_list?.length!=0">
+
+              <div class="equipment-card" *ngFor="let item of selected_place_equip_list">
+
+                <div class="equipment-image">
+
+                  <ion-img src="../../../../../assets/modules/inventory/equipment_imgs/_{{item.item_code}}.png">
+                  </ion-img>
+
+
+                 
+                  <span class="quantity-badge">
+                    {{item?.['count']}}
+                  </span>
+
+                </div>
+
+
+                <div class="equipment-info">
+
+                  <h4>{{item?.['item_name']}}</h4>
+
+                  <p>Available quantity</p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+
+
+            
+            <div class="empty-equipment" *ngIf="!loading_equip_list && selected_place_equip_list?.length==0">
+
+              <div class="empty-icon">
+                <ion-icon name="cube-outline"></ion-icon>
+              </div>
+
+              <h4>No Equipment Available</h4>
+
+              <p>
+                There is no equipment recorded at this location.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          
+          <div class="sheet-bottom-space"></div>
+
+        </div>
+
+      </div>
+
+    </ng-template>
+
+  </ion-modal>
+
+</ion-content> -->

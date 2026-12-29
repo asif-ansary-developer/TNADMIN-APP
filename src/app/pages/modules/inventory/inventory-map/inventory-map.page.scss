@@ -1,6 +1,7 @@
 #map {
   height: 100%;
 }
+
 #pac-input-div {
   position: absolute;
   z-index: 10;
@@ -24,11 +25,13 @@
     --box-shadow: none;
     --border-radius: 0;
     transition: 0.4s width ease-in-out;
+
     ion-icon {
       color: #fff;
       transform: scale(1.8);
     }
   }
+
   input {
     height: 40px;
   }
@@ -56,14 +59,17 @@
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+
   ion-item {
     border-bottom: 0.55px solid #e5e5e5;
   }
 }
+
 #pac-input:focus-visible,
 #pac-input2:focus-visible {
   outline: none;
 }
+
 #pac-input,
 #pac-input2 {
   margin: 0;
@@ -79,6 +85,7 @@
 .filter-holder::-webkit-scrollbar {
   display: none;
 }
+
 .filter-holder {
   position: absolute;
   z-index: 10;
@@ -98,9 +105,11 @@
       color: #fff;
     }
   }
+
   ion-button:first-child {
     margin-left: 12px;
   }
+
   ion-button:not(:first-child) {
     background: #f8feff;
     --background: none;
@@ -131,6 +140,7 @@
     font-weight: 500;
     color: var(--ion-color-primary);
   }
+
   ion-col {
     display: flex;
     flex-direction: column;
@@ -157,17 +167,20 @@
       flex-direction: column;
       width: 100%;
     }
+
     ion-button {
       height: 34px;
       width: 34px;
       --background: var(--ion-color-sec);
       pointer-events: none;
       margin: 10px 0;
+
       ion-icon {
         color: var(--ion-color-primary);
         transform: scale(1.2);
       }
     }
+
     ion-label {
       margin-left: 12px;
       font-weight: 500;
@@ -180,6 +193,7 @@ h4 {
   font-weight: 600;
   padding: 12px;
 }
+
 .e-list-slide {
   display: flex;
   overflow-x: auto;
@@ -194,11 +208,13 @@ h4 {
     margin: 10px 0;
     border: 1px solid #c8c7cc;
     outline: none;
+
     ion-img {
       height: 100%;
       width: 100%;
       transform: scale(2.8);
     }
+
     ion-label {
       font-size: 1rem;
     }
@@ -209,11 +225,14 @@ h4 {
     flex-direction: column;
   }
 }
+
 .e-list {
   width: 100%;
+
   ion-row:first-child ion-col {
     font-weight: 600;
   }
+
   ion-col {
     font-size: 1rem;
   }
@@ -249,12 +268,13 @@ h4 {
   }
 }
 
-.checkbox-multi-select {
-}
+.checkbox-multi-select {}
+
 .checkbox-wrapper {
   label-text-wrapper {
     margin: 2px 4px;
   }
+
   .native-wrapper {
     display: none;
   }
@@ -264,14 +284,14 @@ ion-modal {
   --height: auto;
   box-shadow: rgba(0, 0, 0, 0.12) 0px 0px 10px;
 }
+
 ion-modal::part(content) {
   //   background: var(--ion-color) !important;
-  background: linear-gradient(
-    to bottom,
-    // var(--ion-color-primary) 50%,
-    fff 50%,
-    #fff 100%
-  ) !important;
+  background: linear-gradient(to bottom,
+      // var(--ion-color-primary) 50%,
+      fff 50%,
+      #fff 100%) !important;
+
   .modal-handle {
     background: #fff !important;
   }
@@ -308,3 +328,1206 @@ ion-modal::part(content) {
     border-radius: 15px;
   }
 }
+
+
+
+
+
+
+
+
+
+// /* =====================================================
+//    TN-SMART INVENTORY MAP
+//    Modern Floating Map UI
+// ===================================================== */
+
+// :host {
+//   --inventory-primary: #1565a8;
+//   --inventory-dark: #104b83;
+//   --inventory-light: #eaf4fd;
+//   --inventory-border: #e4edf6;
+//   --inventory-text: #19334e;
+//   --inventory-muted: #8092a5;
+//   --inventory-bg: #f5f8fc;
+// }
+
+
+// /* =====================================================
+//    MAIN CONTENT AND MAP
+// ===================================================== */
+
+// .inventory-map-content {
+//   --background: #f5f8fc;
+// }
+
+// #map {
+//   position: absolute;
+//   inset: 0;
+//   width: 100%;
+//   height: 100%;
+//   z-index: 1;
+// }
+
+
+// /* =====================================================
+//    FLOATING TOOLBAR
+// ===================================================== */
+
+// .floating-map-header {
+//   position: absolute;
+//   top: calc(var(--ion-safe-area-top) + 7px);
+//   left: 12px;
+//   right: 12px;
+//   width: auto;
+//   z-index: 30;
+//   background: transparent;
+
+//   ion-toolbar {
+//     --background: rgba(255, 255, 255, 0.97);
+//     --border-width: 0;
+//     --min-height: 53px;
+//     --padding-start: 5px;
+//     --padding-end: 5px;
+
+//     border: 1px solid rgba(255, 255, 255, 0.95);
+//     border-radius: 16px;
+
+//     box-shadow:
+//       0 5px 20px rgba(20, 50, 80, 0.14);
+
+//     backdrop-filter: blur(18px);
+//     -webkit-backdrop-filter: blur(18px);
+//   }
+
+//   ion-title {
+//     color: #183a59;
+//     font-size: 17px;
+//     font-weight: 700;
+//   }
+
+//   ion-back-button {
+//     --color: #174e7d;
+//     --icon-font-size: 22px;
+//   }
+// }
+
+
+// /* =====================================================
+//    FLOATING SEARCH PANEL
+// ===================================================== */
+
+// .inventory-search {
+//   position: absolute;
+
+//   top: calc(var(--ion-safe-area-top) + 68px);
+//   left: 12px;
+//   right: 12px;
+
+//   z-index: 20;
+//   width: auto;
+
+//   display: flex;
+//   flex-direction: column;
+//   gap: 0;
+
+//   padding: 7px;
+
+//   background: rgba(255, 255, 255, 0.97);
+
+//   border: 1px solid rgba(255, 255, 255, 0.95);
+//   border-radius: 17px;
+
+//   box-shadow:
+//     0 6px 22px rgba(20, 50, 80, 0.14);
+
+//   backdrop-filter: blur(18px);
+//   -webkit-backdrop-filter: blur(18px);
+
+//   overflow: hidden;
+// }
+
+
+// /* =====================================================
+//    LOCATION / EQUIPMENT SWITCH
+// ===================================================== */
+
+// .search-switcher {
+//   width: 100%;
+
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   gap: 5px;
+
+//   padding: 3px;
+
+//   background: #f0f4f8;
+//   border-radius: 11px;
+
+//   button {
+//     height: 38px;
+
+//     display: flex;
+//     justify-content: center;
+//     align-items: center;
+//     gap: 7px;
+
+//     padding: 0 8px;
+
+//     border: none;
+//     border-radius: 9px;
+
+//     background: transparent;
+
+//     color: #718397;
+//     font-size: 12px;
+//     font-weight: 600;
+
+//     white-space: nowrap;
+
+//     transition:
+//       background 0.25s ease,
+//       color 0.25s ease,
+//       box-shadow 0.25s ease;
+
+//     ion-icon {
+//       font-size: 17px;
+//     }
+
+//     &.selected {
+//       color: #fff;
+
+//       background:
+//         linear-gradient(135deg, #176bb1, #104b83);
+
+//       box-shadow:
+//         0 3px 9px rgba(21, 101, 168, 0.23);
+//     }
+//   }
+// }
+
+
+// /* =====================================================
+//    SEARCH INPUT
+// ===================================================== */
+
+// .search-field {
+//   width: 100%;
+//   height: 43px;
+
+//   display: flex;
+//   align-items: center;
+//   gap: 10px;
+
+//   padding: 0 10px;
+
+//   >ion-icon {
+//     flex-shrink: 0;
+//     font-size: 19px;
+//     color: #3976b8;
+//   }
+
+//   input {
+//     flex: 1;
+
+//     width: 100%;
+//     min-width: 0;
+//     height: 40px;
+
+//     margin: 0;
+//     padding: 0;
+
+//     border: none;
+//     outline: none;
+
+//     background: transparent;
+
+//     color: #193b59;
+//     font-size: 13px;
+//     font-weight: 500;
+
+//     &::placeholder {
+//       color: #9aa8b7;
+//       font-weight: 400;
+//     }
+
+//     &:focus {
+//       outline: none;
+//       border: none;
+//       box-shadow: none;
+//     }
+//   }
+// }
+
+
+// /* =====================================================
+//    EQUIPMENT SEARCH RESULTS
+// ===================================================== */
+
+// .search-list {
+//   position: absolute;
+
+//   top: calc(var(--ion-safe-area-top) + 162px);
+//   left: 12px;
+//   right: 12px;
+
+//   z-index: 25;
+
+//   width: auto;
+//   max-height: 280px;
+
+//   overflow-y: auto;
+
+//   border-radius: 0 0 15px 15px;
+
+//   background: #fff;
+
+//   box-shadow:
+//     0 8px 25px rgba(20, 50, 80, 0.17);
+
+//   ion-list {
+//     padding: 5px;
+//     background: transparent;
+//   }
+
+//   ion-item {
+//     --background: transparent;
+//     --padding-start: 8px;
+//     --inner-padding-end: 8px;
+//     --min-height: 58px;
+
+//     border-bottom: 1px solid #edf1f6;
+
+//     &:last-child {
+//       border-bottom: none;
+//     }
+
+//     ion-label h3 {
+//       color: var(--inventory-text);
+//       font-size: 13px;
+//       font-weight: 600;
+//     }
+
+//     ion-label p {
+//       margin-top: 4px;
+//       color: var(--inventory-muted);
+//       font-size: 11px;
+//     }
+
+//     >ion-icon {
+//       color: #93a5b8;
+//     }
+//   }
+// }
+
+// .search-result-icon {
+//   width: 36px;
+//   height: 36px;
+
+//   flex-shrink: 0;
+
+//   margin-right: 10px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 11px;
+
+//   color: var(--inventory-primary);
+//   background: var(--inventory-light);
+
+//   ion-icon {
+//     font-size: 19px;
+//   }
+// }
+
+
+// /* =====================================================
+//    FILTER CHIPS
+// ===================================================== */
+
+// .filter-holder {
+//   position: absolute;
+
+//   top: calc(var(--ion-safe-area-top) + 164px);
+//   left: 0;
+//   right: 0;
+
+//   z-index: 10;
+
+//   width: 100%;
+
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+
+//   padding: 5px 12px 10px;
+
+//   overflow-x: auto;
+//   overflow-y: hidden;
+
+//   scrollbar-width: none;
+//   -ms-overflow-style: none;
+
+//   &::-webkit-scrollbar {
+//     display: none;
+//   }
+
+//   ion-button {
+//     flex-shrink: 0;
+
+//     height: 34px;
+//     min-height: 34px;
+
+//     margin: 0;
+
+//     font-size: 11px;
+//     font-weight: 600;
+
+//     text-transform: none;
+//     letter-spacing: 0;
+
+//     --border-radius: 10px;
+//   }
+
+//   .main-filter {
+//     --background: #1565a8;
+//     --color: #fff;
+
+//     --box-shadow:
+//       0 3px 10px rgba(21, 101, 168, 0.2);
+
+//     ion-icon {
+//       font-size: 15px;
+//     }
+//   }
+
+//   .filter-chip {
+//     --background: #fff;
+//     --color: #31536f;
+
+//     border: 1px solid #dce8f3;
+//     border-radius: 10px;
+
+//     --box-shadow:
+//       0 2px 8px rgba(20, 54, 85, 0.08);
+//   }
+// }
+
+
+// /* =====================================================
+//    CURRENT LOCATION BUTTON
+// ===================================================== */
+
+// .locate-btn {
+//   position: absolute;
+
+//   z-index: 15;
+
+//   right: 15px;
+//   bottom: calc(var(--ion-safe-area-bottom) + 28px);
+
+//   width: 49px;
+//   height: 49px;
+
+//   margin: 0;
+
+//   --background: #fff;
+//   --background-activated: #eaf3fc;
+
+//   --border-radius: 16px;
+
+//   --box-shadow:
+//     0 5px 17px rgba(20, 50, 80, 0.20);
+
+//   ion-icon {
+//     font-size: 23px;
+//     color: #1565a8;
+//   }
+
+//   ion-img {
+//     width: 25px;
+//     height: 25px;
+//     object-fit: contain;
+//   }
+// }
+
+
+// /* =====================================================
+//    BOTTOM SHEET MODAL
+// ===================================================== */
+
+// ion-modal.inventory-sheet-modal {
+//   --height: 80%;
+//   --width: 100%;
+
+//   --border-radius: 25px 25px 0 0;
+
+//   --background: #f5f8fc;
+
+//   --box-shadow:
+//     0 -8px 35px rgba(15, 47, 77, 0.16);
+// }
+
+// ion-modal.inventory-sheet-modal::part(content) {
+//   background: #f5f8fc;
+
+//   border-radius: 25px 25px 0 0;
+
+//   overflow: hidden;
+// }
+
+
+// /* =====================================================
+//    BOTTOM SHEET MAIN CONTAINER
+// ===================================================== */
+
+// .inventory-sheet {
+//   width: 100%;
+
+//   height: 80vh;
+//   max-height: 80vh;
+
+//   display: flex;
+//   flex-direction: column;
+
+//   background: #f5f8fc;
+
+//   overflow: hidden;
+// }
+
+
+// /* =====================================================
+//    BOTTOM SHEET HEADER
+// ===================================================== */
+
+// .sheet-header {
+//   flex-shrink: 0;
+
+//   padding: 10px 18px 17px;
+
+//   background: #fff;
+
+//   border-bottom: 1px solid #eaf0f6;
+// }
+
+// .sheet-handle {
+//   width: 38px;
+//   height: 4px;
+
+//   margin: 0 auto 19px;
+
+//   border-radius: 10px;
+
+//   background: #d6e0e9;
+// }
+
+// .sheet-heading {
+//   display: flex;
+//   align-items: center;
+//   justify-content: space-between;
+
+//   gap: 12px;
+// }
+
+// .sheet-title-content {
+//   flex: 1;
+//   min-width: 0;
+
+//   .sheet-eyebrow {
+//     color: var(--inventory-primary);
+
+//     font-size: 9px;
+//     font-weight: 700;
+
+//     letter-spacing: 1.5px;
+//   }
+
+//   h2 {
+//     margin: 5px 0;
+
+//     color: var(--inventory-text);
+
+//     font-size: 19px;
+//     font-weight: 700;
+//   }
+
+//   p {
+//     margin: 0;
+
+//     color: var(--inventory-muted);
+
+//     font-size: 11px;
+//     line-height: 1.5;
+//   }
+// }
+
+// .location-badge {
+//   width: 45px;
+//   height: 45px;
+
+//   flex-shrink: 0;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 15px;
+
+//   color: var(--inventory-primary);
+
+//   background:
+//     linear-gradient(145deg, #e8f3fd, #d4e8f9);
+
+//   ion-icon {
+//     font-size: 23px;
+//   }
+// }
+
+
+// /* =====================================================
+//    GOVERNMENT / PRIVATE SOURCE TAGS
+// ===================================================== */
+
+// .source-tags {
+//   display: flex;
+//   flex-wrap: wrap;
+//   gap: 7px;
+
+//   margin-top: 11px;
+// }
+
+// .source-tag {
+//   min-height: 26px;
+
+//   padding: 5px 10px;
+
+//   display: inline-flex;
+//   align-items: center;
+//   gap: 5px;
+
+//   border-radius: 8px;
+
+//   font-size: 10px;
+//   font-weight: 700;
+
+//   ion-icon {
+//     font-size: 14px;
+//   }
+// }
+
+// .source-tag.government {
+//   color: #16734a;
+
+//   background: #e5f5ec;
+
+//   border: 1px solid #ccebd9;
+// }
+
+// .source-tag.private {
+//   color: #1765a7;
+
+//   background: #e7f1fc;
+
+//   border: 1px solid #d0e3f6;
+// }
+
+// .source-tag.other {
+//   color: #6c5a9c;
+
+//   background: #f0edfa;
+
+//   border: 1px solid #e1daf4;
+// }
+
+
+// /* =====================================================
+//    BOTTOM SHEET SCROLL AREA
+// ===================================================== */
+
+// .sheet-body {
+//   flex: 1;
+//   min-height: 0;
+
+//   overflow-y: auto;
+//   overflow-x: hidden;
+
+//   overscroll-behavior: contain;
+
+//   padding: 16px 16px 0;
+
+//   scrollbar-width: none;
+
+//   &::-webkit-scrollbar {
+//     display: none;
+//   }
+// }
+
+// .sheet-bottom-space {
+//   height: calc(var(--ion-safe-area-bottom) + 28px);
+//   flex-shrink: 0;
+// }
+
+
+// /* =====================================================
+//    QUICK ACTION CARDS
+// ===================================================== */
+
+// .quick-actions {
+//   display: grid;
+
+//   grid-template-columns: repeat(2, minmax(0, 1fr));
+
+//   gap: 11px;
+
+//   margin-bottom: 22px;
+// }
+
+// .action-card {
+//   min-width: 0;
+//   min-height: 70px;
+
+//   padding: 11px;
+
+//   display: flex;
+//   align-items: center;
+
+//   gap: 9px;
+
+//   background: #fff;
+
+//   border: 1px solid #e5edf5;
+//   border-radius: 15px;
+
+//   box-shadow:
+//     0 3px 12px rgba(30, 67, 101, 0.045);
+
+//   cursor: pointer;
+
+//   transition: transform 0.2s ease;
+
+//   &:active {
+//     transform: scale(0.97);
+//   }
+
+//   .action-content {
+//     flex: 1;
+//     min-width: 0;
+//   }
+
+//   h4 {
+//     margin: 0 0 4px;
+
+//     color: var(--inventory-text);
+
+//     font-size: 12px;
+//     font-weight: 700;
+//   }
+
+//   p {
+//     margin: 0;
+
+//     color: var(--inventory-muted);
+
+//     font-size: 9px;
+//     white-space: nowrap;
+//   }
+
+//   .action-arrow {
+//     flex-shrink: 0;
+
+//     color: #9cabb9;
+
+//     font-size: 14px;
+//   }
+// }
+
+// .action-icon {
+//   width: 36px;
+//   height: 36px;
+
+//   flex-shrink: 0;
+
+//   border-radius: 12px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   ion-icon {
+//     font-size: 19px;
+//   }
+// }
+
+// .call-icon {
+//   background: #e7f5ed;
+//   color: #21965a;
+// }
+
+// .navigate-icon {
+//   background: #e7f1fc;
+//   color: #176ab0;
+// }
+
+
+// /* =====================================================
+//    DETAIL SECTIONS
+// ===================================================== */
+
+// .detail-section {
+//   margin-bottom: 22px;
+// }
+
+// .section-heading {
+//   display: flex;
+//   align-items: center;
+
+//   gap: 9px;
+
+//   margin-bottom: 11px;
+
+//   h3 {
+//     margin: 0;
+
+//     color: var(--inventory-text);
+
+//     font-size: 14px;
+//     font-weight: 700;
+//   }
+// }
+
+// .section-icon {
+//   width: 29px;
+//   height: 29px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 9px;
+
+//   color: var(--inventory-primary);
+//   background: #e5f0fb;
+
+//   ion-icon {
+//     font-size: 16px;
+//   }
+// }
+
+
+// /* =====================================================
+//    DETAIL INFORMATION CARD
+// ===================================================== */
+
+// .detail-card {
+//   padding: 4px 13px;
+
+//   background: #fff;
+
+//   border: 1px solid #e7eef5;
+//   border-radius: 15px;
+
+//   box-shadow:
+//     0 3px 12px rgba(30, 67, 101, 0.035);
+// }
+
+// .detail-row {
+//   display: flex;
+//   align-items: flex-start;
+
+//   gap: 11px;
+
+//   padding: 13px 0;
+// }
+
+// .detail-icon {
+//   width: 32px;
+//   height: 32px;
+
+//   flex-shrink: 0;
+
+//   border-radius: 10px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   color: #3976b8;
+//   background: #edf5fc;
+
+//   ion-icon {
+//     font-size: 17px;
+//   }
+// }
+
+// .detail-content {
+//   flex: 1;
+//   min-width: 0;
+
+//   span {
+//     display: block;
+
+//     margin-bottom: 5px;
+
+//     color: #8293a5;
+
+//     font-size: 10px;
+//     font-weight: 500;
+//   }
+
+//   p {
+//     margin: 0;
+
+//     color: #29435d;
+
+//     font-size: 12px;
+//     font-weight: 600;
+
+//     line-height: 1.6;
+
+//     overflow-wrap: anywhere;
+//   }
+// }
+
+// .detail-divider {
+//   height: 1px;
+
+//   margin-left: 43px;
+
+//   background: #edf1f5;
+// }
+
+
+// /* =====================================================
+//    EQUIPMENT SECTION
+// ===================================================== */
+
+// .equipment-section {
+//   margin-bottom: 15px;
+// }
+
+// .equipment-heading {
+//   display: flex;
+//   align-items: center;
+//   justify-content: space-between;
+
+//   margin-bottom: 12px;
+
+//   h3 {
+//     margin: 0;
+
+//     color: var(--inventory-text);
+
+//     font-size: 15px;
+//     font-weight: 700;
+//   }
+
+//   p {
+//     margin: 5px 0 0;
+
+//     color: var(--inventory-muted);
+
+//     font-size: 10px;
+//   }
+// }
+
+// .equipment-count {
+//   min-width: 30px;
+//   height: 30px;
+
+//   padding: 0 9px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 10px;
+
+//   color: var(--inventory-primary);
+//   background: #e4f0fc;
+
+//   font-size: 12px;
+//   font-weight: 700;
+// }
+
+
+// /* =====================================================
+//    HORIZONTAL EQUIPMENT LIST
+// ===================================================== */
+
+// .e-list-slide {
+//   display: flex;
+
+//   gap: 12px;
+
+//   padding: 2px 2px 12px;
+
+//   overflow-x: auto;
+//   overflow-y: hidden;
+
+//   scrollbar-width: none;
+
+//   scroll-snap-type: x mandatory;
+
+//   &::-webkit-scrollbar {
+//     display: none;
+//   }
+// }
+
+
+// /* =====================================================
+//    EQUIPMENT CARD
+// ===================================================== */
+
+// .equipment-card {
+//   width: 145px;
+//   min-width: 145px;
+
+//   overflow: hidden;
+
+//   border-radius: 16px;
+
+//   border: 1px solid #e2ebf4;
+
+//   background: #fff;
+
+//   box-shadow:
+//     0 4px 13px rgba(27, 62, 96, 0.07);
+
+//   scroll-snap-align: start;
+
+//   transition: transform 0.2s ease;
+
+//   &:active {
+//     transform: scale(0.97);
+//   }
+// }
+
+
+// /* EQUIPMENT IMAGE */
+
+// .equipment-image {
+//   position: relative;
+
+//   height: 105px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   padding: 13px;
+
+//   background:
+//     linear-gradient(145deg, #f2f7fc, #e9f2fb);
+
+//   ion-img {
+//     width: 100%;
+//     height: 100%;
+
+//     object-fit: contain;
+//   }
+// }
+
+
+// /* QUANTITY BADGE */
+
+// .quantity-badge {
+//   position: absolute;
+
+//   top: 8px;
+//   right: 8px;
+
+//   min-width: 27px;
+//   height: 25px;
+
+//   padding: 0 7px;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 8px;
+
+//   color: #fff;
+//   background: #1565a8;
+
+//   font-size: 10px;
+//   font-weight: 700;
+
+//   box-shadow:
+//     0 2px 7px rgba(21, 101, 168, 0.22);
+// }
+
+
+// /* EQUIPMENT TEXT */
+
+// .equipment-info {
+//   padding: 11px 10px 13px;
+
+//   h4 {
+//     margin: 0;
+
+//     color: #26435f;
+
+//     font-size: 11px;
+//     font-weight: 700;
+
+//     line-height: 1.4;
+
+//     min-height: 30px;
+//   }
+
+//   p {
+//     margin: 5px 0 0;
+
+//     color: #8b9cad;
+
+//     font-size: 9px;
+//   }
+// }
+
+
+// /* =====================================================
+//    EQUIPMENT EMPTY STATE
+// ===================================================== */
+
+// .empty-equipment {
+//   padding: 28px 15px;
+
+//   text-align: center;
+
+//   background: #fff;
+
+//   border: 1px dashed #d5e2ef;
+//   border-radius: 15px;
+
+//   h4 {
+//     margin: 10px 0 5px;
+
+//     color: #29435d;
+
+//     font-size: 13px;
+//     font-weight: 700;
+//   }
+
+//   p {
+//     margin: 0;
+
+//     color: #8b9cad;
+
+//     font-size: 10px;
+//     line-height: 1.5;
+//   }
+// }
+
+// .empty-icon {
+//   width: 48px;
+//   height: 48px;
+
+//   margin: auto;
+
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+
+//   border-radius: 15px;
+
+//   color: #6797c2;
+//   background: #edf5fc;
+
+//   ion-icon {
+//     font-size: 25px;
+//   }
+// }
+
+
+// /* =====================================================
+//    EQUIPMENT LOADING
+// ===================================================== */
+
+// .equipment-loading {
+//   display: flex;
+//   gap: 12px;
+
+//   overflow: hidden;
+
+//   .skeleton-card {
+//     width: 145px;
+//     min-width: 145px;
+//     height: 165px;
+
+//     margin: 0;
+
+//     border-radius: 15px;
+
+//     background:
+//       linear-gradient(90deg,
+//         #e9eef4 25%,
+//         #f5f8fb 50%,
+//         #e9eef4 75%);
+
+//     background-size: 200% 100%;
+
+//     animation: skeleton-loading 1.4s infinite;
+//   }
+// }
+
+// @keyframes skeleton-loading {
+//   from {
+//     background-position: 100% 0;
+//   }
+
+//   to {
+//     background-position: -100% 0;
+//   }
+// }
+
+
+// /* =====================================================
+//    RESPONSIVE - SMALL DEVICES
+// ===================================================== */
+
+// @media (max-width: 360px) {
+
+//   .floating-map-header ion-title {
+//     font-size: 15px;
+//   }
+
+//   .search-switcher button {
+//     font-size: 11px;
+//     gap: 5px;
+//   }
+
+//   .search-switcher button ion-icon {
+//     font-size: 15px;
+//   }
+
+//   .action-card {
+//     padding: 9px 7px;
+//     gap: 6px;
+//   }
+
+//   .action-icon {
+//     width: 31px;
+//     height: 31px;
+//   }
+
+//   .sheet-heading .sheet-title-content h2 {
+//     font-size: 17px;
+//   }
+
+// }
+
+
+// /* =====================================================
+//    SAFE AREA - IOS
+// ===================================================== */
+
+// @supports (-webkit-touch-callout: none) {
+
+//   .sheet-bottom-space {
+//     height: calc(var(--ion-safe-area-bottom) + 35px);
+//   }
+
+// }

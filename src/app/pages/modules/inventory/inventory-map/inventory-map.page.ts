@@ -105,66 +105,154 @@ export class InventoryMapPage implements OnInit {
     const mapEl = document.getElementById('map');
     const input = document.getElementById('pac-input') as HTMLInputElement;
 
+    // this.map = new google.maps.Map(mapEl, {
+    //   center: { lat: 11.153932759472983, lng: 78.2554193920195 },
+    //   zoom: 7,
+    //   mapTypeControl: false,
+    //   streetViewControl: false,
+    //   fullscreenControl: false,
+    // });
+
     this.map = new google.maps.Map(mapEl, {
       center: { lat: 11.153932759472983, lng: 78.2554193920195 },
       zoom: 7,
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: false,
+      styles: [
+        { elementType: 'geometry', stylers: [{ color: '#f5f7fa' }] },
+        { elementType: 'labels.text.fill', stylers: [{ color: '#475569' }] },
+        { elementType: 'labels.text.stroke', stylers: [{ color: '#ffffff' }] },
+        {
+          featureType: 'road',
+          elementType: 'geometry',
+          stylers: [{ color: '#ffffff' }],
+        },
+        {
+          featureType: 'road.highway',
+          elementType: 'geometry',
+          stylers: [{ color: '#e2e8f0' }],
+        },
+        {
+          featureType: 'water',
+          elementType: 'geometry',
+          stylers: [{ color: '#bfdbfe' }],
+        },
+        {
+          featureType: 'poi.park',
+          elementType: 'geometry',
+          stylers: [{ color: '#dcfce7' }],
+        },
+      ],
     });
 
     const infowindow = new google.maps.InfoWindow();
     let districtPolygons: any = [];
 
+    // forkJoin([
+    //   this.http.get<any>('assets/geojson/map_country.geojson'),
+    //   this.http.get<any>('assets/geojson/districts.geojson'),
+    // ]).subscribe(([mapCountryData, districtsData]) => {
+    //   this.country_geojson = mapCountryData;
+    //   this.district_geojson = districtsData;
+
+    //   const countryLayer = new google.maps.Data();
+    //   countryLayer.addGeoJson(this.country_geojson);
+    //   countryLayer.setStyle({
+    //     fillOpacity: 0,
+    //     strokeColor: '#000000',
+    //     fillColor: 'transparent',
+    //     strokeWeight: 1,
+    //   });
+    //   countryLayer.setMap(this.map);
+
+    //   const districtLayer = new google.maps.Data();
+    //   districtLayer.addGeoJson(this.district_geojson);
+    //   districtLayer.setStyle({
+    //     fillOpacity: 0.5,
+    //     fillColor: '#ffffff',
+    //     strokeColor: '#505050',
+    //     strokeWeight: 1,
+    //   });
+    //   districtLayer.setMap(this.map);
+
+    //   this.district_geojson.features.forEach((feature) => {
+    //     const geometry = feature.geometry;
+
+    //     if (geometry.type === 'Polygon') {
+    //       const coords = geometry.coordinates[0].map((coord: number[]) => ({
+    //         lat: coord[1],
+    //         lng: coord[0],
+    //       }));
+    //       districtPolygons.push(new google.maps.Polygon({ paths: coords }));
+    //     } else if (geometry.type === 'MultiPolygon') {
+    //       geometry.coordinates.forEach((polygonCoords: number[][][]) => {
+    //         const coords = polygonCoords[0].map((coord: number[]) => ({
+    //           lat: coord[1],
+    //           lng: coord[0],
+    //         }));
+    //         districtPolygons.push(new google.maps.Polygon({ paths: coords }));
+    //       });
+    //     }
+    //   });
+    //   this.mapState = true;
+    // });
+
+
     forkJoin([
       this.http.get<any>('assets/geojson/map_country.geojson'),
       this.http.get<any>('assets/geojson/districts.geojson'),
-    ]).subscribe(([mapCountryData, districtsData]) => {
-      this.country_geojson = mapCountryData;
-      this.district_geojson = districtsData;
+    ]).subscribe({
+      next: ([mapCountryData, districtsData]) => {
+        this.country_geojson = mapCountryData;
+        this.district_geojson = districtsData;
 
-      const countryLayer = new google.maps.Data();
-      countryLayer.addGeoJson(this.country_geojson);
-      countryLayer.setStyle({
-        fillOpacity: 0,
-        strokeColor: '#000000',
-        fillColor: 'transparent',
-        strokeWeight: 1,
-      });
-      countryLayer.setMap(this.map);
+        const countryLayer = new google.maps.Data();
+        countryLayer.addGeoJson(this.country_geojson);
+        countryLayer.setStyle({
+          fillOpacity: 0,
+          strokeColor: '#000000',
+          fillColor: 'transparent',
+          strokeWeight: 1,
+        });
+        countryLayer.setMap(this.map);
 
-      const districtLayer = new google.maps.Data();
-      districtLayer.addGeoJson(this.district_geojson);
-      districtLayer.setStyle({
-        fillOpacity: 0.5,
-        fillColor: '#ffffff',
-        strokeColor: '#505050',
-        strokeWeight: 1,
-      });
-      districtLayer.setMap(this.map);
+        const districtLayer = new google.maps.Data();
+        districtLayer.addGeoJson(this.district_geojson);
+        districtLayer.setStyle({
+          fillOpacity: 0.5,
+          fillColor: '#ffffff',
+          strokeColor: '#505050',
+          strokeWeight: 1,
+        });
+        districtLayer.setMap(this.map);
 
-      this.district_geojson.features.forEach((feature) => {
-        const geometry = feature.geometry;
+        this.district_geojson.features.forEach((feature) => {
+          const geometry = feature.geometry;
 
-        if (geometry.type === 'Polygon') {
-          const coords = geometry.coordinates[0].map((coord: number[]) => ({
-            lat: coord[1],
-            lng: coord[0],
-          }));
-          districtPolygons.push(new google.maps.Polygon({ paths: coords }));
-        } else if (geometry.type === 'MultiPolygon') {
-          geometry.coordinates.forEach((polygonCoords: number[][][]) => {
-            const coords = polygonCoords[0].map((coord: number[]) => ({
+          if (geometry.type === 'Polygon') {
+            const coords = geometry.coordinates[0].map((coord: number[]) => ({
               lat: coord[1],
               lng: coord[0],
             }));
             districtPolygons.push(new google.maps.Polygon({ paths: coords }));
-          });
-        }
-      });
-      this.mapState = true;
+          } else if (geometry.type === 'MultiPolygon') {
+            geometry.coordinates.forEach((polygonCoords: number[][][]) => {
+              const coords = polygonCoords[0].map((coord: number[]) => ({
+                lat: coord[1],
+                lng: coord[0],
+              }));
+              districtPolygons.push(new google.maps.Polygon({ paths: coords }));
+            });
+          }
+        });
+        this.mapState = true;
+      },
+      error: (err) => {
+        console.error('GeoJSON load failed:', err);
+        this.mapState = true;
+      },
     });
-
     const tamilNaduBounds = new google.maps.LatLngBounds(
       new google.maps.LatLng(8.0, 76.0), // southwest corner
       new google.maps.LatLng(13.5, 80.5) // northeast corner
@@ -539,48 +627,106 @@ export class InventoryMapPage implements OnInit {
     this.navCtrl.navigateForward('inventory/inventory-map/inventory-filter');
   }
 
+  // requestPermission() {
+  //   this.showLoader();
+
+  //   this.requestingPermission = true;
+  //   Geolocation.checkPermissions()
+  //     .then((status) => {
+  //       console.log('First status...', JSON.stringify(status));
+
+  //       if (
+  //         status.location == 'granted' &&
+  //         status.coarseLocation === 'granted'
+  //       ) {
+  //         this.permission = true;
+  //         this.turnOnGPS();
+  //       } else {
+  //         console.log('default status...', JSON.stringify(status));
+  //         this.permission = false;
+  //         Geolocation.requestPermissions().then((permissionStatus) => {
+  //           console.log(
+  //             'req permission status...',
+  //             JSON.stringify(permissionStatus)
+  //           );
+
+  //           if (
+  //             permissionStatus.location == 'granted' &&
+  //             permissionStatus.coarseLocation == 'granted'
+  //           ) {
+  //             this.permission = true;
+  //             this.turnOnGPS();
+  //           } else {
+  //             this.permission = false;
+  //             this.requestingPermission = false;
+  //             this.authService.showToast('Please enable Location permission!');
+  //             this.dismissLoader();
+  //           }
+  //         });
+  //       }
+  //     })
+  //     .catch((err) => {
+  //       this.permission = false;
+  //       this.authService.showAlert(null, 'Please enable Location service!');
+
+  //       this.dismissLoader();
+  //       this.requestingPermission = false;
+  //     });
+  // }
+
   requestPermission() {
     this.showLoader();
-
     this.requestingPermission = true;
+
     Geolocation.checkPermissions()
       .then((status) => {
         console.log('First status...', JSON.stringify(status));
 
-        if (
-          status.location == 'granted' &&
-          status.coarseLocation === 'granted'
-        ) {
+        const isGranted = this.platform.is('android')
+          ? status.location === 'granted' && status.coarseLocation === 'granted'
+          : status.location === 'granted';
+
+        if (isGranted) {
           this.permission = true;
           this.turnOnGPS();
         } else {
           console.log('default status...', JSON.stringify(status));
           this.permission = false;
-          Geolocation.requestPermissions().then((permissionStatus) => {
-            console.log(
-              'req permission status...',
-              JSON.stringify(permissionStatus)
-            );
 
-            if (
-              permissionStatus.location == 'granted' &&
-              permissionStatus.coarseLocation == 'granted'
-            ) {
-              this.permission = true;
-              this.turnOnGPS();
-            } else {
+          Geolocation.requestPermissions()
+            .then((permissionStatus) => {
+              console.log(
+                'req permission status...',
+                JSON.stringify(permissionStatus)
+              );
+
+              const isReqGranted = this.platform.is('android')
+                ? permissionStatus.location === 'granted' &&
+                permissionStatus.coarseLocation === 'granted'
+                : permissionStatus.location === 'granted';
+
+              if (isReqGranted) {
+                this.permission = true;
+                this.turnOnGPS();
+              } else {
+                this.permission = false;
+                this.requestingPermission = false;
+                this.authService.showToast('Please enable Location permission!');
+                this.dismissLoader();
+              }
+            })
+            .catch((err) => {
+              console.error('Request permission error:', err);
               this.permission = false;
               this.requestingPermission = false;
-              this.authService.showToast('Please enable Location permission!');
               this.dismissLoader();
-            }
-          });
+            });
         }
       })
       .catch((err) => {
+        console.error('Check permission error:', err);
         this.permission = false;
         this.authService.showAlert(null, 'Please enable Location service!');
-
         this.dismissLoader();
         this.requestingPermission = false;
       });
@@ -669,6 +815,7 @@ export class InventoryMapPage implements OnInit {
             }
 
             this.getInventoryLocations(this.latitude, this.longitude);
+            this.dismissLoader();
             clearInterval(timer);
             this.requestingPermission = false;
           }
@@ -682,29 +829,8 @@ export class InventoryMapPage implements OnInit {
       });
   }
 
-  async showLoader() {
-    if (!this.isLoading) {
-      this.isLoading = true;
-      this.loader = await this.loadingCtrl.create({
-        spinner: 'dots',
-        mode: 'ios',
-      });
-      this.loader.present().then(() => {});
-    }
-  }
 
-  dismissLoader() {
-    const timer = setInterval(() => {
-      if (this.isLoading && this.loader) {
-        if (this.isLoading) {
-          this.loader.dismiss();
-        }
-        this.isLoading = false;
-        this.loader = null;
-        clearInterval(timer);
-      }
-    });
-  }
+
 
   ngOnDestroy() {
     this.dismissLoader();
@@ -746,6 +872,31 @@ export class InventoryMapPage implements OnInit {
       console.log(this.filtered_e_search_list);
     } else {
       this.filtered_e_search_list = this.filterService.equipment_data;
+    }
+  }
+
+  async showLoader() {
+    if (this.isLoading) return;
+    this.isLoading = true;
+    this.loader = await this.loadingCtrl.create({
+      spinner: 'dots',
+      mode: 'ios',
+    });
+    // If dismissLoader() was called while create() was awaiting
+    if (!this.isLoading) {
+      await this.loader.dismiss().catch(() => { });
+      this.loader = null;
+      return;
+    }
+    await this.loader.present();
+  }
+
+  async dismissLoader() {
+    this.isLoading = false;
+    if (this.loader) {
+      const activeLoader = this.loader;
+      this.loader = null;
+      await activeLoader.dismiss().catch(() => { });
     }
   }
 }
