@@ -223,7 +223,7 @@
 
 </ion-content>
 
-<ion-footer class="ion-no-border" *ngIf="ticket && !isTicketClosed">
+<ion-footer class="ion-no-border" *ngIf="ticket && canShowActionCompleted">
   <div class="viewer-action-wrapper">
     <ion-button class="viewer-action-btn" expand="block" mode="ios" (click)="confirmActionTaken()">
       <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>

@@ -425,171 +425,6 @@ export class ReportsLogsComponent implements OnInit {
 
 
 
-  // async openPreview(report: ReportItem): Promise<void> {
-  //   if (Capacitor.isNativePlatform()) {
-  //     this.showToast('Opening PDF...');
-  //     try {
-  //       const result = await Filesystem.downloadFile({
-  //         url: encodeURI(report.url),
-  //         path: report.title,
-  //         directory: Directory.Cache,
-  //         recursive: true,
-  //       });
-
-  //       const fileUri = result.path || (await Filesystem.getUri({
-  //         path: report.title,
-  //         directory: Directory.Cache,
-  //       })).uri;
-
-  //       await FileOpener.open({
-  //         filePath: fileUri,
-  //         contentType: 'application/pdf',
-  //         openWithDefault: false,
-  //       });
-  //     } catch (err: any) {
-  //       console.error('Native preview failed:', err);
-  //       this.showToast('Open failed: ' + (err?.message || 'error'));
-  //     }
-  //     return;
-  //   }
-
-  //   // Web: direct PDF URL (Google Docs Viewer fails on internal/restricted servers)
-  //   this.activeReport = report;
-  //   this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(report.url);
-  //   this.showPreviewModal = true;
-  // }
-
-  // async downloadPdf(report: ReportItem): Promise<void> {
-  //   this.showToast('Downloading PDF...');
-
-  //   const fileName = report.title;
-  //   const mimeType = 'application/pdf';
-
-  //   try {
-  //     if (Capacitor.isNativePlatform()) {
-  //       const result = await Filesystem.downloadFile({
-  //         url: encodeURI(report.url),
-  //         path: fileName,
-  //         directory: Directory.Documents,
-  //         recursive: true,
-  //       });
-
-  //       const filePath = result.path || (await Filesystem.getUri({
-  //         path: fileName,
-  //         directory: Directory.Documents,
-  //       })).uri;
-
-  //       try {
-  //         await FileOpener.open({
-  //           filePath,
-  //           contentType: mimeType,
-  //           openWithDefault: false,
-  //         });
-  //       } catch (openErr) {
-  //         await Share.share({
-  //           title: fileName,
-  //           url: filePath,
-  //           dialogTitle: 'Open or Save Report',
-  //         });
-  //       }
-
-  //       this.showToast('Saved to Documents!');
-  //     } else {
-
-  //       try {
-  //         const blob = await this.http
-  //           .get(report.url, { responseType: 'blob' })
-  //           .toPromise();
-  //         if (!blob) throw new Error('Empty response');
-  //         this.triggerBlobDownload(blob, fileName);
-  //       } catch {
-  //         window.open(report.url, '_blank');
-  //       }
-  //       this.showToast('Opened!');
-  //     }
-  //   } catch (err: any) {
-  //     console.error('Download failed:', err);
-  //     this.showToast('Download failed: ' + (err?.message || 'error'));
-  //   }
-  // }
-
-
-  // async openPreview(report: ReportItem): Promise<void> {
-  //   if (Capacitor.isNativePlatform()) {
-  //     this.showToast('Opening PDF...');
-  //     try {
-  //       const blob = await this.http
-  //         .get(report.url, { responseType: 'blob' })
-  //         .toPromise();
-  //       if (!blob || blob.size === 0) throw new Error('Empty PDF received');
-
-  //       const base64Data = await this.blobToBase64(blob);
-  //       const saved = await Filesystem.writeFile({
-  //         path: report.title,
-  //         data: base64Data,
-  //         directory: Directory.Cache,
-  //         recursive: true,
-  //       });
-
-  //       try {
-  //         await FileOpener.open({
-  //           filePath: saved.uri,
-  //           contentType: 'application/pdf',
-  //           openWithDefault: false,
-  //         });
-  //       } catch (openErr) {
-  //         console.warn('FileOpener failed, falling back to Share:', openErr);
-  //         await Share.share({
-  //           title: report.title,
-  //           url: saved.uri,
-  //           dialogTitle: 'Open PDF',
-  //         });
-  //       }
-  //     } catch (err: any) {
-  //       console.error('Native preview failed:', err);
-  //       this.showToast('Open failed: ' + (err?.message || 'Unable to load PDF'));
-  //     }
-  //     return;
-  //   }
-
-  //   // Web preview
-  //   this.activeReport = report;
-  //   this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(report.url);
-  //   this.showPreviewModal = true;
-  // }
-
-  // async downloadPdf(report: ReportItem): Promise<void> {
-  //   this.showToast('Downloading PDF...');
-  //   const fileName = report.title;
-  //   const mimeType = 'application/pdf';
-
-  //   try {
-  //     const blob = await this.http
-  //       .get(report.url, { responseType: 'blob' })
-  //       .toPromise();
-  //     if (!blob || blob.size === 0) throw new Error('Empty PDF received');
-
-  //     if (Capacitor.isNativePlatform()) {
-  //       const base64Data = await this.blobToBase64(blob);
-  //       await this.saveAndShareNativeFile(fileName, base64Data, mimeType);
-  //       this.showToast('Saved to Documents!');
-  //     } else {
-  //       this.triggerBlobDownload(blob, fileName);
-  //       this.showToast('Download completed!');
-  //     }
-  //   } catch (err: any) {
-  //     console.error('Download failed:', err);
-
-  //     // Web fallback if CORS blocks blob fetch
-  //     if (!Capacitor.isNativePlatform()) {
-  //       window.open(report.url, '_blank');
-  //       this.showToast('Opened in new tab');
-  //     } else {
-  //       this.showToast('Download failed: ' + (err?.message || 'error'));
-  //     }
-  //   }
-  // }
-
 
   private getSafeFileName(title: string): string {
     const clean = (title || 'report.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -614,37 +449,131 @@ export class ReportsLogsComponent implements OnInit {
   }
 
 
+  // async openPreview(report: ReportItem): Promise<void> {
+  //   if (!Capacitor.isNativePlatform()) {
+  //     this.activeReport = report;
+  //     this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(encodeURI(report.url));
+  //     this.showPreviewModal = true;
+  //     return;
+  //   }
+
+  //   this.showToast('Opening PDF...');
+  //   try {
+  //     const safeName = this.getSafeFileName(report.title);
+  //     const blob = await this.fetchPdfWithRetry(report.url);
+  //     const base64Data = await this.blobToBase64(blob);
+
+  //     const saved = await Filesystem.writeFile({
+  //       path: safeName,
+  //       data: base64Data,
+  //       directory: Directory.Cache,
+  //       recursive: true,
+  //     });
+
+  //     try {
+  //       await FileOpener.open({
+  //         filePath: saved.uri,
+  //         contentType: 'application/pdf',
+  //         openWithDefault: false,
+  //       });
+  //     } catch {
+  //       await Share.share({
+  //         title: safeName,
+  //         url: saved.uri,
+  //         dialogTitle: 'Open PDF',
+  //       });
+  //     }
+  //   } catch (err: any) {
+  //     console.error('Native preview failed:', err);
+  //     this.showToast('Could not open PDF: ' + (err?.message || 'Please try again'));
+  //   }
+  // }
+
+  // async downloadPdf(report: ReportItem): Promise<void> {
+  //   this.showToast('Downloading PDF...');
+  //   const safeName = this.getSafeFileName(report.title);
+  //   const mimeType = 'application/pdf';
+
+  //   try {
+  //     const blob = await this.fetchPdfWithRetry(report.url);
+
+  //     if (Capacitor.isNativePlatform()) {
+  //       const base64Data = await this.blobToBase64(blob);
+  //       await this.saveAndShareNativeFile(safeName, base64Data, mimeType);
+  //       this.showToast('Saved to Documents!');
+  //     } else {
+  //       this.triggerBlobDownload(blob, safeName);
+  //       this.showToast('Download completed!');
+  //     }
+  //   } catch (err: any) {
+  //     console.error('Download failed:', err);
+  //     if (!Capacitor.isNativePlatform()) {
+  //       window.open(encodeURI(report.url), '_blank');
+  //       this.showToast('Opened PDF in a new tab');
+  //     } else {
+  //       this.showToast('Download failed: ' + (err?.message || 'Please try again'));
+  //     }
+  //   }
+  // }
+
+  private async fetchPdfWithRetry(url: string): Promise<Blob> {
+    try {
+      return await this.fetchValidPdfBlob(url);
+    } catch (firstErr) {
+      // One quick retry for flaky mobile networks
+      return await this.fetchValidPdfBlob(url);
+    }
+  }
+
+  private async downloadNativePdf(report: ReportItem, directory: Directory): Promise<string> {
+    const safeName = this.getSafeFileName(report.title);
+    const safeUrl = report.url.replace(
+      report.title,
+      encodeURIComponent(report.title)
+    );
+
+    // Remove any stale/corrupted file with the same name first
+    try {
+      await Filesystem.deleteFile({ path: safeName, directory });
+    } catch { }
+
+    const result = await Filesystem.downloadFile({
+      url: safeUrl,
+      path: safeName,
+      directory,
+      recursive: true,
+    });
+
+    if (result.path) {
+      return result.path;
+    }
+
+    const uriRes = await Filesystem.getUri({ path: safeName, directory });
+    return uriRes.uri;
+  }
+
   async openPreview(report: ReportItem): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
+      const safeUrl = report.url.replace(report.title, encodeURIComponent(report.title));
       this.activeReport = report;
-      this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(encodeURI(report.url));
+      this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(safeUrl);
       this.showPreviewModal = true;
       return;
     }
 
     this.showToast('Opening PDF...');
     try {
-      const safeName = this.getSafeFileName(report.title);
-      const blob = await this.fetchPdfWithRetry(report.url);
-      const base64Data = await this.blobToBase64(blob);
-
-      const saved = await Filesystem.writeFile({
-        path: safeName,
-        data: base64Data,
-        directory: Directory.Cache,
-        recursive: true,
-      });
-
+      const fileUri = await this.downloadNativePdf(report, Directory.Cache);
       try {
         await FileOpener.open({
-          filePath: saved.uri,
+          filePath: fileUri,
           contentType: 'application/pdf',
           openWithDefault: false,
         });
       } catch {
         await Share.share({
-          title: safeName,
-          url: saved.uri,
+          title: this.getSafeFileName(report.title),
+          url: fileUri,
           dialogTitle: 'Open PDF',
         });
       }
@@ -657,36 +586,40 @@ export class ReportsLogsComponent implements OnInit {
   async downloadPdf(report: ReportItem): Promise<void> {
     this.showToast('Downloading PDF...');
     const safeName = this.getSafeFileName(report.title);
-    const mimeType = 'application/pdf';
+    const safeUrl = report.url.replace(report.title, encodeURIComponent(report.title));
 
     try {
-      const blob = await this.fetchPdfWithRetry(report.url);
-
       if (Capacitor.isNativePlatform()) {
-        const base64Data = await this.blobToBase64(blob);
-        await this.saveAndShareNativeFile(safeName, base64Data, mimeType);
+        const fileUri = await this.downloadNativePdf(report, Directory.Documents);
+        if (Capacitor.getPlatform() === 'android') {
+          try {
+            await FileOpener.open({
+              filePath: fileUri,
+              contentType: 'application/pdf',
+              openWithDefault: false,
+            });
+          } catch {
+            await Share.share({
+              title: safeName,
+              url: fileUri,
+              dialogTitle: 'Open or Save Report',
+            });
+          }
+        } else {
+          await Share.share({
+            title: safeName,
+            url: fileUri,
+            dialogTitle: 'Save or Open Report',
+          });
+        }
         this.showToast('Saved to Documents!');
       } else {
-        this.triggerBlobDownload(blob, safeName);
-        this.showToast('Download completed!');
+        window.open(safeUrl, '_blank');
+        this.showToast('Opened PDF!');
       }
     } catch (err: any) {
       console.error('Download failed:', err);
-      if (!Capacitor.isNativePlatform()) {
-        window.open(encodeURI(report.url), '_blank');
-        this.showToast('Opened PDF in a new tab');
-      } else {
-        this.showToast('Download failed: ' + (err?.message || 'Please try again'));
-      }
-    }
-  }
-
-  private async fetchPdfWithRetry(url: string): Promise<Blob> {
-    try {
-      return await this.fetchValidPdfBlob(url);
-    } catch (firstErr) {
-      // One quick retry for flaky mobile networks
-      return await this.fetchValidPdfBlob(url);
+      this.showToast('Download failed: ' + (err?.message || 'Please try again'));
     }
   }
 }

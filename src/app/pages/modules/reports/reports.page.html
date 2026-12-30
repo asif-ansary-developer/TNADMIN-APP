@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border safe-header">
-  <ion-toolbar class="app-toolbar" mode="md">
+  <ion-toolbar class="app-toolbar" mode="ios">
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home" text=""></ion-back-button>
     </ion-buttons>
@@ -81,9 +81,22 @@
           </ion-select>
         </div>
 
-        <div class="filter-field full-span">
+        <!-- <div class="filter-field full-span">
           <label>Created Date</label>
           <input type="date" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()" />
+        </div> -->
+
+        <div class="filter-field full-span">
+          <label>Created Date</label>
+          <ion-datetime-button datetime="report-date"></ion-datetime-button>
+
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime id="report-date" presentation="date" [(ngModel)]="selectedDate" (ionChange)="onDateChange()"
+                [showDefaultButtons]="true" [showClearButton]="false" doneText="Done"
+                cancelText="Cancel"></ion-datetime>
+            </ng-template>
+          </ion-modal>
         </div>
       </div>
 

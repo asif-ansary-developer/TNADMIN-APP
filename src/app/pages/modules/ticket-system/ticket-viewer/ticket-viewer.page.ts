@@ -320,4 +320,17 @@ export class TicketViewerPage implements OnInit, AfterViewInit, OnDestroy {
           });
       });
   }
+
+  get isTicketEscalated(): boolean {
+    if (!this.ticket || !Array.isArray(this.ticket['threads'])) {
+      return false;
+    }
+    return this.ticket['threads'].some(
+      (tic: any) => Number(tic?.status) === 50
+    );
+  }
+
+  get canShowActionCompleted(): boolean {
+    return this.isTicketEscalated && !this.isTicketClosed;
+  }
 }
