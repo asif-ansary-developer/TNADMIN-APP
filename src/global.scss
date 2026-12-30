@@ -1176,3 +1176,125 @@ ion-popover.more-actions-popover {
   --min-width: 260px;
   --max-width: 90vw;
 }
+
+
+
+
+// // Toast for download success and stop in chat box module
+
+
+// ion-toast.toast-success-white,
+// ion-toast.toast-stopped-black {
+//   --border-radius: 16px;
+//   --box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.12);
+//   --max-width: 92vw;
+//   font-weight: 700;
+//   transform: translateY(10px);
+// }
+
+// ion-toast.toast-success-white::part(container) {
+//   background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+//   border: 1.5px solid rgba(255, 255, 255, 0.35);
+//   border-left: 5px solid #a7f3d0;
+//   border-radius: 16px;
+//   padding: 6px 8px;
+// }
+
+// ion-toast.toast-success-white::part(message) {
+//   color: #ffffff;
+//   font-size: 13.5px;
+//   font-weight: 700;
+//   letter-spacing: 0.2px;
+// }
+
+// ion-toast.toast-success-white::part(icon) {
+//   font-size: 22px;
+//   color: #d1fae5;
+//   margin-inline-end: 8px;
+// }
+
+
+// ion-toast.toast-stopped-black::part(container) {
+//   background: linear-gradient(135deg, #991b1b 0%, #ef4444 100%);
+//   border: 1.5px solid rgba(255, 255, 255, 0.35);
+//   border-left: 5px solid #fecaca;
+//   border-radius: 16px;
+//   padding: 6px 8px;
+// }
+
+// ion-toast.toast-stopped-black::part(message) {
+//   color: #ffffff;
+//   font-size: 13.5px;
+//   font-weight: 700;
+//   letter-spacing: 0.2px;
+// }
+
+// ion-toast.toast-stopped-black::part(icon) {
+//   font-size: 22px;
+//   color: #fee2e2;
+//   margin-inline-end: 8px;
+// }
+
+
+
+// Compact toast for download success and stop
+ion-toast.toast-success-white,
+ion-toast.toast-stopped-black {
+  --height: 30px;
+  --min-height: 30px;
+  --max-width: 88vw;
+  --border-radius: 16px;
+  --box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.12);
+  transform: translateY(6px);
+}
+
+ion-toast.toast-success-white::part(container),
+ion-toast.toast-stopped-black::part(container) {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  display: flex;
+  align-items: center;
+}
+
+ion-toast.toast-success-white::part(message),
+ion-toast.toast-stopped-black::part(message) {
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 600;
+  padding: 0 !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+ion-toast.toast-success-white::part(icon),
+ion-toast.toast-stopped-black::part(icon) {
+  font-size: 14px !important;
+  width: 14px;
+  height: 14px;
+  margin: 0 6px 0 0 !important;
+}
+
+// Success theme (Green)
+ion-toast.toast-success-white::part(container) {
+  background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-left: 3.5px solid #a7f3d0;
+}
+
+ion-toast.toast-success-white::part(icon) {
+  color: #d1fae5;
+}
+
+// Stopped theme (Red)
+ion-toast.toast-stopped-black::part(container) {
+  background: linear-gradient(135deg, #991b1b 0%, #ef4444 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-left: 3.5px solid #fecaca;
+}
+
+ion-toast.toast-stopped-black::part(icon) {
+  color: #fee2e2;
+}

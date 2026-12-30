@@ -986,17 +986,34 @@ export class TicketInboxPage implements OnInit {
 
 
 
+  // private async showToast(
+  //   message: string,
+  //   color: string = 'dark',
+  //   position: 'top' | 'bottom' = 'top',
+  //   customClass: string = 'export-status-toast'
+  // ) {
+  //   const toast = await this.toastCtrl.create({
+  //     message,
+  //     duration: 4500,
+  //     position,
+  //     color,
+  //     cssClass: customClass,
+  //   });
+  //   await toast.present();
+  // }
   private async showToast(
     message: string,
     color: string = 'dark',
     position: 'top' | 'bottom' = 'top',
-    customClass: string = 'export-status-toast'
+    customClass: string = 'export-status-toast',
+    icon?: string
   ) {
     const toast = await this.toastCtrl.create({
       message,
       duration: 4500,
       position,
       color,
+      icon,
       cssClass: customClass,
     });
     await toast.present();
@@ -1016,13 +1033,14 @@ export class TicketInboxPage implements OnInit {
       'Download stopped',
       'light',
       'top',
-      'toast-stopped-black'
+      'toast-stopped-black',
+      'stop-circle'
     );
   }
 
+
   async downloadReport(format: 'xlsx' | 'csv' | 'pdf') {
     if (this.loading) {
-
       this.showToast('Please wait until data finishes loading.', 'warning');
       return;
     }
@@ -1035,48 +1053,23 @@ export class TicketInboxPage implements OnInit {
     this.exportCancelled = false;
     this.exportFailed = false;
     this.exporting = true;
-    this.exportProgress = 1;
-    this.exportStatusText = `Downloading ${format.toUpperCase()}...`;
-
-    const allRows: any[] = [];
-    let page = 1;
-    let totalExpected = this.totalCount || 0;
+    this.exportProgress = 25;
+    this.exportStatusText = `Fetching ${format.toUpperCase()} data...`;
 
     try {
-      while (page <= 50 && !this.exportCancelled) {
-        const params = this.buildApiParams(false);
-        params.page = page;
+      // Pass all active filters + page=1 + download=1 (no pagination loop)
+      const params = this.buildApiParams(false);
+      params.page = 1;
+      params.download = 1;
 
-        const res: any = await this.fetchExportPage(params);
-        if (this.exportCancelled) return;
-
-        const rows = Array.isArray(res)
-          ? res
-          : Array.isArray(res?.data)
-            ? res.data
-            : [];
-
-        if (res && typeof res.total_count === 'number' && res.total_count > 0) {
-          totalExpected = res.total_count;
-        }
-
-        if (rows.length === 0) break;
-        if (allRows.length > 0 && rows[0]?.t_id === allRows[0]?.t_id) break;
-
-        allRows.push(...rows);
-
-        // Real percentage (capped at 90% until file generation starts)
-        if (totalExpected > 0) {
-          this.exportProgress = Math.min(90, Math.max(1, Math.round((allRows.length / totalExpected) * 90)));
-        } else {
-          this.exportProgress = Math.min(90, this.exportProgress + 10);
-        }
-
-        if (totalExpected > 0 && allRows.length >= totalExpected) break;
-        page++;
-      }
-
+      const res: any = await this.fetchExportPage(params);
       if (this.exportCancelled) return;
+
+      const allRows: any[] = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+          ? res.data
+          : [];
 
       if (allRows.length === 0) {
         this.exporting = false;
@@ -1085,21 +1078,8 @@ export class TicketInboxPage implements OnInit {
         return;
       }
 
-      this.exportProgress = 95;
+      this.exportProgress = 85;
       this.exportStatusText = `Generating ${format.toUpperCase()}...`;
-
-      // await this.showToast(
-      //   `${format.toUpperCase()} report ready (${allRows.length} records) — opening file...`,
-      //   'success',
-      //   'top'
-      // );
-
-      await this.showToast(
-        'Download completed successfully',
-        'success',
-        'top',
-        'toast-success-white'
-      );
 
       if (format === 'xlsx') {
         await this.generateExcel(allRows);
@@ -1110,6 +1090,16 @@ export class TicketInboxPage implements OnInit {
       }
 
       this.exportProgress = 100;
+
+      // On success
+      await this.showToast(
+        'Download completed successfully',
+        'success',
+        'top',
+        'toast-success-white',
+        'checkmark-circle'
+      );
+
     } catch (err: any) {
       if (this.exportCancelled) return;
       console.error('Export failed:', err);

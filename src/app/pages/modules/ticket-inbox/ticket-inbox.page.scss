@@ -1676,7 +1676,7 @@ ion-modal.export-sheet-modal {
     ion-spinner {
         width: 18px;
         height: 18px;
-        --color: #ffffff;
+        color: #ffffff !important;
     }
 
     ion-icon {
