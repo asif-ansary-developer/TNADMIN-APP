@@ -766,8 +766,8 @@
       <ion-select interface="action-sheet" placeholder="{{'Select a department to Escalate/Reassign' | translate}}"
         [(ngModel)]="escalate_dept" required (ionChange)="escalate()">
         <ion-select-option *ngIf="role != '96'" value="96">DM Tahsildar</ion-select-option>
-        <ion-select-option *ngIf="role != '94'" value="94">DRO</ion-select-option>
-        <ion-select-option *ngIf="role != '98'" value="98">Collector</ion-select-option>
+        <!-- <ion-select-option *ngIf="role != '94'" value="94">DRO</ion-select-option>
+        <ion-select-option *ngIf="role != '98'" value="98">Collector</ion-select-option> -->
         <ion-select-option *ngIf="role != '1'" value="1">HQ</ion-select-option>
         <ion-select-option *ngIf="['96', '94', '98', '1'].includes(role) && !ticket['ticket_owner'].startsWith('ven')"
           value="ven">Vendor</ion-select-option>
